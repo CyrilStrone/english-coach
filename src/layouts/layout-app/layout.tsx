@@ -6,7 +6,7 @@ import { useOnlineStatus } from '@local/core/hooks/use-online-status';
 import { cn } from '@local/lib/utils';
 
 import { Link, Outlet, useRouterState } from '@tanstack/react-router';
-import { BookOpen, BookOpenCheck, ChartNoAxesColumn, GraduationCap, Sparkles, WifiOff } from 'lucide-react';
+import { BookOpen, BookOpenCheck, ChartNoAxesColumn, GraduationCap, Layers, Sparkles, WifiOff } from 'lucide-react';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -21,6 +21,11 @@ const NAV_ITEMS = [
     to: '/theory',
     key: 'theory',
     icon: BookOpen,
+  },
+  {
+    to: '/cards',
+    key: 'cards',
+    icon: Layers,
   },
   {
     to: '/progress',

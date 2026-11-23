@@ -76,7 +76,7 @@ function BlankSlot({
     <button
       aria-label={`${t('blank', { number })}: ${value ?? t('empty')}`}
       className={cn(
-        'mx-1 inline-flex min-h-8 min-w-24 max-w-full items-center justify-center gap-1 rounded-lg border border-dashed px-2.5 py-0.5 align-middle text-sm font-medium transition-colors',
+        'mx-1 inline-flex min-h-8 min-w-24 max-w-full items-center justify-center gap-1 rounded-lg border border-dashed px-2.5 py-0.5 align-middle text-sm font-medium leading-none transition-colors',
         value
           ? 'border-primary/40 bg-accent/60 text-accent-foreground'
           : 'border-muted-foreground/40 bg-muted/30 text-muted-foreground hover:border-primary/50 hover:bg-accent/30',
@@ -95,7 +95,7 @@ function BlankSlot({
       {value ? (
         <>
           <span className='truncate'>{value}</span>
-          <X className='size-3 text-muted-foreground' />
+          <X className='size-3 shrink-0 text-muted-foreground' />
         </>
       ) : (
         <span className='text-xs'>···</span>

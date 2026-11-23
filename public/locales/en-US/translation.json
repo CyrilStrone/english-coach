@@ -2,11 +2,12 @@
   "app": {
     "name": "English Coach",
     "tagline": "Practice English with AI",
-    "localOnly": "Tests and results are stored only in this browser."
+    "localOnly": "Tests, cards, and results are stored only in this browser."
   },
   "nav": {
     "practice": "Practice",
     "theory": "Theory",
+    "cards": "Cards",
     "progress": "Progress",
     "ai": "AI"
   },
@@ -21,6 +22,8 @@
     "error": "Error",
     "optional": "optional",
     "notSet": "Not set",
+    "noData": "No data",
+    "noAnswer": "No answer",
     "level": "Level",
     "topic": "Topic",
     "model": "Model",
@@ -145,13 +148,13 @@
     },
     "data": {
       "title": "Data",
-      "description": "Tests and results are stored locally in your browser.",
+      "description": "Tests, cards, and results are stored locally in your browser.",
       "used": "Storage used: {{size}}",
       "export": "Download backup",
       "exported": "Backup downloaded",
       "clear": "Delete all data",
       "clearTitle": "Delete all data?",
-      "clearDescription": "All tests, attempts, and settings will be deleted. The API key will also be removed. This cannot be undone.",
+      "clearDescription": "All tests, attempts, card sessions, and settings will be deleted. The API key will also be removed. This cannot be undone.",
       "cleared": "All data deleted"
     },
     "errors": {
@@ -162,6 +165,7 @@
       "network_cors": "The browser could not send the request. This is usually CORS: the provider must allow browser requests.",
       "timeout": "The AI request took too long. Try another model or retry later.",
       "invalid_output": "The model returned an invalid test. Regenerate or choose a stronger model.",
+      "structured_outputs_unsupported": "The provider does not support the requested JSON response format. Try another model or provider.",
       "provider_error": "The provider returned an error. Check its status and try again.",
       "unknown": "Unknown AI error."
     }
@@ -268,6 +272,93 @@
       "retry": "Retry evaluation"
     }
   },
+  "cards": {
+    "title": "Cards",
+    "subtitle": "Short tasks: pick the right word or spot the mistake.",
+    "providerMissing": {
+      "title": "Set up AI first",
+      "text": "Card generation needs a verified provider and model.",
+      "action": "Go to AI"
+    },
+    "mode": {
+      "title": "Mode",
+      "description": "One topic or a mix of studied topics.",
+      "topic": "Topic",
+      "review": "Review"
+    },
+    "topic": {
+      "suggested": "Recommended",
+      "choose": "Choose a topic",
+      "selectedHint": "Topic selected. Set up the deck and start."
+    },
+    "review": {
+      "description": "We mix studied topics, starting with weak and overdue ones.",
+      "empty": "Nothing to review yet",
+      "emptyText": "Take a test or a card deck on at least one topic first.",
+      "emptyAction": "Go to practice",
+      "noCards": "No cards yet",
+      "recall": "Recall: {{value}}%"
+    },
+    "settings": {
+      "title": "Deck",
+      "description": "Card count, task types, and level.",
+      "level": "Level",
+      "count": "Cards in the deck",
+      "types": "Task types",
+      "typesMode": {
+        "mixed": "Mixed",
+        "fill": "Fill the gap",
+        "spot": "Spot the mistake"
+      }
+    },
+    "summary": {
+      "topic": "Deck",
+      "review": "Review",
+      "cards": "{{count}} cards",
+      "reviewTopics": "Topics in the deck: {{count}}",
+      "count": "Cards",
+      "types": "Type"
+    },
+    "generate": {
+      "action": "Generate cards",
+      "generating": "Generating cards…",
+      "success": "Deck is ready",
+      "cancelled": "Generation cancelled",
+      "hint": "Usually takes 10–30 seconds. Do not close the tab."
+    },
+    "game": {
+      "progress": "Card {{current}} of {{total}}",
+      "fillPrompt": "Choose the right word",
+      "spotPrompt": "Spot the mistake",
+      "correct": "Correct",
+      "incorrect": "Not quite",
+      "expected": "Correct answer: {{answer}}",
+      "zeroArticle": "zero article",
+      "next": "Next",
+      "finish": "See result",
+      "exit": "Exit",
+      "keyboardHintFill": "1–4 to choose, Enter to continue",
+      "keyboardHintSpot": "Pick the wrong word, Enter to continue"
+    },
+    "result": {
+      "score": "Score",
+      "correct": "Correct",
+      "mode": "Mode",
+      "modeTopic": "Topic",
+      "modeReview": "Review",
+      "byTopic": "By topic",
+      "byTopicHint": "Correct cards for each topic.",
+      "mistakes": "Mistakes",
+      "mistakesHint": "Mistakes: {{count}}",
+      "noMistakes": "No mistakes — great work.",
+      "yourAnswer": "Your answer",
+      "expectedAnswer": "Correct",
+      "empty": "empty",
+      "setup": "Settings",
+      "again": "Again",
+      "progress": "Go to progress"
+    }
+  },
   "result": {
     "title": "Result",
     "score": "Test score",
@@ -370,6 +461,14 @@
     "topics": "Topics",
     "attempts": "Attempt history",
     "allTopics": "All topics",
+    "unfinished": {
+      "title": "Unfinished tests",
+      "description": "Tests that have not been checked yet.",
+      "inProgress": "In progress",
+      "ready": "Not started",
+      "continue": "Continue",
+      "pendingText": "Finish the test you started to see the result."
+    },
     "noData": "No results yet",
     "noDataText": "Generate and take your first test to see your topic mastery.",
     "noAttempts": "No attempts yet.",
@@ -378,6 +477,10 @@
     "nextReview": "Review",
     "lastAttempt": "Last attempt",
     "attemptsCount": "Attempts: {{count}}",
+    "recall": "Recall",
+    "cardsCount": "Cards: {{count}}",
+    "cards": "Cards",
+    "cardSessions": "Sessions: {{count}}",
     "viewTopic": "Open topic",
     "new": "Not started",
     "needs_review": "Needs review",
@@ -394,7 +497,7 @@
   },
   "boundary": {
     "title": "Something went wrong",
-    "text": "Try reloading the page. Your tests and results are stored locally.",
+    "text": "Try reloading the page. Your tests, cards, and results are stored locally.",
     "reload": "Reload"
   }
 }

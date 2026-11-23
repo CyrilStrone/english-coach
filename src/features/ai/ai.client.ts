@@ -1,6 +1,6 @@
-import type { z } from 'zod';
+import { z } from 'zod';
 
-import { AiServiceError, normalizeAiError } from './ai.errors';
+import { AiServiceError, isResponseFormatUnsupported, normalizeAiError } from './ai.errors';
 
 export interface AiProviderConfig {
   baseUrl: string;
@@ -42,37 +42,99 @@ async function createModel(config: AiProviderConfig, apiKey: string) {
 export async function callStructured<TSchema extends z.ZodType>(
   options: CallOptions & { schema: TSchema; schemaName: string },
 ): Promise<z.infer<TSchema>> {
+  const modelKey = `${options.config.baseUrl}|${options.config.model}`;
+  const useJsonFallback = !options.config.supportsStructuredOutputs || jsonOnlyProviders.has(modelKey);
+
   try {
-    const [{ generateText, Output }, model] = await Promise.all([
-      import('ai'),
-      createModel(options.config, options.apiKey),
-    ]);
-
-    const result = await generateText({
-      model,
-      system: options.system,
-      prompt: options.prompt,
-      temperature: options.config.temperature,
-      maxOutputTokens: options.config.maxOutputTokens,
-      abortSignal: buildSignal(options.signal),
-      output: Output.object({
-        name: options.schemaName,
-        schema: options.schema,
-      }),
-    });
-
-    return result.output as z.infer<TSchema>;
+    if (useJsonFallback) return await generateWithJsonSchema(options);
+    return await generateWithStructuredOutput(options);
   } catch (error) {
-    if (error instanceof AiServiceError) throw error;
+    if (options.config.supportsStructuredOutputs && isResponseFormatUnsupported(error)) {
+      jsonOnlyProviders.add(modelKey);
 
-    if (error && typeof error === 'object' && 'text' in error) {
-      const text = typeof error.text === 'string' ? error.text : '';
-      const message = error instanceof Error ? error.message : 'Model returned invalid structured output';
-      throw new AiServiceError('invalid_output', message, text.slice(0, 4000));
+      try {
+        return await generateWithJsonSchema(options);
+      } catch (fallbackError) {
+        throw toServiceError(fallbackError);
+      }
     }
 
-    throw normalizeAiError(error);
+    throw toServiceError(error);
   }
+}
+
+/** Providers that already rejected json_schema in this session. */
+const jsonOnlyProviders = new Set<string>();
+
+function toServiceError(error: unknown): AiServiceError {
+  if (error instanceof AiServiceError) return error;
+
+  if (error && typeof error === 'object' && 'text' in error) {
+    const text = typeof (error as { text?: unknown }).text === 'string' ? (error as { text: string }).text : '';
+    const message = error instanceof Error ? error.message : 'Model returned invalid structured output';
+    return new AiServiceError('invalid_output', message, text.slice(0, 4000));
+  }
+
+  return normalizeAiError(error);
+}
+
+async function generateWithStructuredOutput<TSchema extends z.ZodType>(
+  options: CallOptions & { schema: TSchema; schemaName: string },
+): Promise<z.infer<TSchema>> {
+  const [{ generateText, Output }, model] = await Promise.all([
+    import('ai'),
+    createModel(options.config, options.apiKey),
+  ]);
+
+  const result = await generateText({
+    model,
+    system: options.system,
+    prompt: options.prompt,
+    temperature: options.config.temperature,
+    maxOutputTokens: options.config.maxOutputTokens,
+    abortSignal: buildSignal(options.signal),
+    output: Output.object({
+      name: options.schemaName,
+      schema: options.schema,
+    }),
+  });
+
+  return result.output as z.infer<TSchema>;
+}
+
+/**
+ * Fallback for providers without json_schema support: ask for JSON only,
+ * send the schema inside the prompt, and validate the result locally.
+ */
+async function generateWithJsonSchema<TSchema extends z.ZodType>(
+  options: CallOptions & { schema: TSchema; schemaName: string },
+): Promise<z.infer<TSchema>> {
+  const [{ generateText, Output }, model] = await Promise.all([
+    import('ai'),
+    createModel(options.config, options.apiKey),
+  ]);
+  const jsonSchema = z.toJSONSchema(options.schema);
+
+  const result = await generateText({
+    model,
+    system: `${options.system} Return only a raw JSON object that conforms to the JSON Schema in the user message. Do not wrap it in markdown fences.`,
+    prompt: `${options.prompt}\n\nReturn a JSON object that matches this JSON Schema exactly:\n${JSON.stringify(jsonSchema)}`,
+    temperature: options.config.temperature,
+    maxOutputTokens: options.config.maxOutputTokens,
+    abortSignal: buildSignal(options.signal),
+    output: Output.json(),
+  });
+
+  const parsed = options.schema.safeParse(result.output);
+  if (!parsed.success) {
+    throw new AiServiceError(
+      'invalid_output',
+      'Model returned JSON that does not match the schema',
+      parsed.error.message,
+    );
+  }
+
+  return parsed.data;
 }
 
 export async function testProviderConnection(options: CallOptions): Promise<{ text: string; latencyMs: number }> {

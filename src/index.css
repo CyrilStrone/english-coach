@@ -122,6 +122,19 @@
   }
 }
 
+/*
+  Radix Select wraps its content in react-remove-scroll and locks the document:
+  body[data-scroll-locked] receives overflow: hidden and a scrollbar-wide margin-right.
+  That hides the page scrollbar and shifts the layout sideways. The gutter above already
+  reserves the track, so the lock only does damage here.
+*/
+html body[data-scroll-locked] {
+  /* biome-ignore lint/complexity/noImportantStyles: undo the margin Radix injects for the hidden scrollbar. */
+  margin-right: 0 !important;
+  /* biome-ignore lint/complexity/noImportantStyles: undo the Radix scroll lock so the page scrollbar stays put. */
+  overflow: visible !important;
+}
+
 @layer components {
   .surface-grid {
     background-image:

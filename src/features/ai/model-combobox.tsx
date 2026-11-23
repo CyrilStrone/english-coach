@@ -67,8 +67,12 @@ export function ModelCombobox({
           <ChevronsUpDown className='size-4 shrink-0 text-muted-foreground' />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className='w-[var(--radix-popover-trigger-width)] p-0'>
-        <Command shouldFilter={false}>
+      <PopoverContent
+        align='start'
+        className='w-[var(--radix-popover-trigger-width)] overflow-hidden p-0'
+        sideOffset={4}
+      >
+        <Command className='rounded-none' shouldFilter={false}>
           <CommandInput onValueChange={setSearch} placeholder={t('modelSearch')} value={search} />
           <CommandList>
             <CommandEmpty>{t('modelsEmpty')}</CommandEmpty>

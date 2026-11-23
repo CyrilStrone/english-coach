@@ -27,7 +27,7 @@ export function MasteryBadge({
 }) {
   const { t } = useTranslation('translation', { keyPrefix: 'mastery' });
   const band = getMasteryBand(value);
-  const display = value === null ? '—' : `${value}%`;
+  const display = `${value ?? 0}%`;
   const confidence = getMasteryConfidence(attempts ?? (value === null ? 0 : 1));
   const description =
     value === null ? t('noData') : `${t('aria', { value: display })} · ${t(`confidence.${confidence}`)}`;

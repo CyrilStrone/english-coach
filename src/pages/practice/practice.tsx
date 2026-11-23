@@ -299,9 +299,11 @@ export function PagePractice() {
               </CardTitle>
               <CardDescription>{t('settings.description')}</CardDescription>
             </CardHeader>
-            <CardContent className='grid gap-4 sm:grid-cols-3'>
+            <CardContent className='grid items-start gap-4 md:grid-cols-3'>
               <div className='space-y-2'>
-                <Label htmlFor='test-level'>{t('settings.level')}</Label>
+                <Label className='flex min-h-10 items-start leading-5' htmlFor='test-level'>
+                  {t('settings.level')}
+                </Label>
                 <Select onValueChange={(value) => setLevel(value as TopicLevel)} value={level}>
                   <SelectTrigger id='test-level'>
                     <SelectValue />
@@ -316,7 +318,7 @@ export function PagePractice() {
                 </Select>
               </div>
               <div className='space-y-2'>
-                <Label>{t('settings.writingTasks')}</Label>
+                <Label className='flex min-h-10 items-start leading-5'>{t('settings.writingTasks')}</Label>
                 <NumberStepper
                   decreaseLabel={tCommon('decrease')}
                   increaseLabel={tCommon('increase')}
@@ -328,7 +330,7 @@ export function PagePractice() {
                 />
               </div>
               <div className='space-y-2'>
-                <Label>{t('settings.clozeExercises')}</Label>
+                <Label className='flex min-h-10 items-start leading-5'>{t('settings.clozeExercises')}</Label>
                 <NumberStepper
                   decreaseLabel={tCommon('decrease')}
                   increaseLabel={tCommon('increase')}

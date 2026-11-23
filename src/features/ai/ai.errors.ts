@@ -6,6 +6,7 @@ export const AI_ERROR_CODES = [
   'network_cors',
   'timeout',
   'invalid_output',
+  'structured_outputs_unsupported',
   'provider_error',
   'unknown',
 ] as const;
@@ -35,6 +36,31 @@ function readStatus(error: unknown): number | null {
   return null;
 }
 
+function errorText(error: unknown) {
+  const parts: string[] = [];
+  if (error instanceof Error) parts.push(error.message);
+  if (error && typeof error === 'object') {
+    for (const key of ['responseBody', 'body', 'data', 'text']) {
+      const value = (error as Record<string, unknown>)[key];
+      if (typeof value === 'string') parts.push(value);
+    }
+  }
+  return parts.join(' ').toLowerCase();
+}
+
+/** True when the provider rejects the JSON schema response format itself. */
+export function isResponseFormatUnsupported(error: unknown) {
+  const text = errorText(error);
+
+  return (
+    (text.includes('response_format') || text.includes('json_schema')) &&
+    (text.includes('unavailable') ||
+      text.includes('not support') ||
+      text.includes('unsupported') ||
+      text.includes('not available'))
+  );
+}
+
 export function normalizeAiError(error: unknown): AiServiceError {
   if (error instanceof AiServiceError) return error;
 
@@ -48,6 +74,14 @@ export function normalizeAiError(error: unknown): AiServiceError {
 
   if (error instanceof Error && error.name === 'AbortError') {
     return new AiServiceError('timeout', error.message);
+  }
+
+  if (isResponseFormatUnsupported(error)) {
+    return new AiServiceError(
+      'structured_outputs_unsupported',
+      'Provider does not support the JSON schema response format',
+      errorText(error),
+    );
   }
 
   const status = readStatus(error);

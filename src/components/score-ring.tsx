@@ -51,7 +51,7 @@ export function ScoreRing({
         />
       </svg>
       <div className='absolute inset-0 flex flex-col items-center justify-center'>
-        <span className='text-2xl font-semibold tabular-nums'>{value === null ? '—' : Math.round(value)}</span>
+        <span className='text-2xl font-semibold tabular-nums'>{Math.round(value ?? 0)}</span>
         {label && (
           <span className='text-[10px] font-medium tracking-wide text-muted-foreground uppercase'>{label}</span>
         )}

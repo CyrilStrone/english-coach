@@ -9,3 +9,7 @@ export const validateILayoutRouteRootSearch = (search: Record<string, unknown>):
 export const practiceSearchSchema = z.object({
   topic: z.string().optional(),
 });
+
+export const cardsSearchSchema = z.object({
+  topic: z.string().optional(),
+});

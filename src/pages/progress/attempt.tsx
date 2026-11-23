@@ -20,6 +20,7 @@ export function PageAttempt() {
   const { attemptId } = useParams({ strict: false }) as { attemptId?: string };
   const { t, i18n } = useTranslation('translation', { keyPrefix: 'result' });
   const { t: tProgress } = useTranslation('translation', { keyPrefix: 'progress' });
+  const { t: tCommon } = useTranslation('translation', { keyPrefix: 'common' });
   const { tests, attempts } = useStorage();
   const { data: attemptRows } = useLiveQuery((q) => q.from({ attempt: attempts }));
   const { data: testRows } = useLiveQuery((q) => q.from({ test: tests }));
@@ -87,7 +88,7 @@ export function PageAttempt() {
               <div className='flex items-center justify-between gap-3 text-sm'>
                 <span className='text-muted-foreground'>{t('mastery')}</span>
                 <span className='font-semibold'>
-                  {attempt.masteryBefore ?? '—'} → {attempt.masteryAfter}
+                  {attempt.masteryBefore ?? tCommon('noData')} → {attempt.masteryAfter}
                 </span>
               </div>
               <div className='flex items-center justify-between gap-3 text-sm'>
@@ -198,14 +199,16 @@ export function PageAttempt() {
                             {t('yourAnswer')}
                           </p>
                           <p className='mt-1 whitespace-pre-wrap text-sm leading-6'>
-                            {attempt.answers.writing[task.id] || '—'}
+                            {attempt.answers.writing[task.id] || tCommon('noAnswer')}
                           </p>
                         </div>
                         <div className='rounded-xl border border-success/20 bg-success/5 p-3'>
                           <p className='text-[11px] font-medium tracking-wide text-success uppercase'>
                             {t('corrected')}
                           </p>
-                          <p className='mt-1 whitespace-pre-wrap text-sm leading-6'>{result.corrected || '—'}</p>
+                          <p className='mt-1 whitespace-pre-wrap text-sm leading-6'>
+                            {result.corrected || tCommon('noData')}
+                          </p>
                         </div>
                       </div>
                       {result.feedback && (
@@ -251,7 +254,7 @@ export function PageAttempt() {
                                 )}
                                 key={`${sentence.id}-${segment.id}`}
                               >
-                                {item?.given || '—'}
+                                {item?.given || tCommon('noAnswer')}
                               </span>
                             );
                           })}

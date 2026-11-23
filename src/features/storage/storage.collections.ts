@@ -1,3 +1,4 @@
+import { CardSessionSchema } from '@local/features/cards/cards.schema';
 import type { AppSettings } from '@local/features/settings/settings.schema';
 import type { Attempt, GeneratedTest } from '@local/features/tests/test.schema';
 
@@ -44,15 +45,28 @@ function createAttemptsCollection(db: IndexedDBInstance) {
   );
 }
 
+function createCardSessionsCollection(db: IndexedDBInstance) {
+  return createCollection(
+    indexedDBCollectionOptions({
+      db,
+      name: 'card-sessions',
+      schema: CardSessionSchema,
+      getKey: (item) => item.id,
+    }),
+  );
+}
+
 export type SettingsCollection = ReturnType<typeof createSettingsCollection>;
 export type TestsCollection = ReturnType<typeof createTestsCollection>;
 export type AttemptsCollection = ReturnType<typeof createAttemptsCollection>;
+export type CardSessionsCollection = ReturnType<typeof createCardSessionsCollection>;
 
 export interface AppStorage {
   db: IndexedDBInstance;
   settings: SettingsCollection;
   tests: TestsCollection;
   attempts: AttemptsCollection;
+  cardSessions: CardSessionsCollection;
 }
 
 let storagePromise: Promise<AppStorage> | null = null;
@@ -86,15 +100,16 @@ function readLegacySettings() {
 async function initStorage(): Promise<AppStorage> {
   const db = await createIndexedDB({
     name: 'english-coach',
-    version: 1,
-    stores: ['tests', 'attempts'],
+    version: 2,
+    stores: ['tests', 'attempts', 'card-sessions'],
   });
 
   const settings = createSettingsCollection();
   const tests = createTestsCollection(db);
   const attempts = createAttemptsCollection(db);
+  const cardSessions = createCardSessionsCollection(db);
 
-  await Promise.all([settings.preload(), tests.preload(), attempts.preload()]);
+  await Promise.all([settings.preload(), tests.preload(), attempts.preload(), cardSessions.preload()]);
 
   if (!settings.get('app')) {
     const legacySettings = readLegacySettings();
@@ -104,7 +119,7 @@ async function initStorage(): Promise<AppStorage> {
 
   window.localStorage.removeItem('english-coach:settings:v1');
 
-  return { db, settings, tests, attempts };
+  return { db, settings, tests, attempts, cardSessions };
 }
 
 export function getAppStorage(): Promise<AppStorage> {

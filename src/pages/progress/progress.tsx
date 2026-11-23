@@ -5,6 +5,7 @@ import { Badge } from '@local/components/ui/badge';
 import { Button } from '@local/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@local/components/ui/card';
 import { Progress } from '@local/components/ui/progress';
+import { buildCardProgress, getOverallRecall, summarizeCardSessions } from '@local/features/cards/cards.progress';
 import { buildTopicProgress } from '@local/features/progress/progress';
 import { getOverallMastery, isReviewDue } from '@local/features/scoring/scoring';
 import { useStorage } from '@local/features/storage/storage.provider';
@@ -13,7 +14,7 @@ import { formatDate, formatDuration, localizedText } from '@local/lib/utils';
 
 import { useLiveQuery } from '@tanstack/react-db';
 import { Link } from '@tanstack/react-router';
-import { ArrowRight, BookOpenCheck, CalendarClock, ChartNoAxesColumn, Sparkles } from 'lucide-react';
+import { ArrowRight, BookOpenCheck, CalendarClock, ChartNoAxesColumn, Clock3, Layers, Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -47,8 +48,10 @@ export function PageProgress() {
   const { t, i18n } = useTranslation('translation', { keyPrefix: 'progress' });
   const { t: tCommon } = useTranslation('translation', { keyPrefix: 'common' });
   const { t: tResult } = useTranslation('translation', { keyPrefix: 'result' });
-  const { attempts } = useStorage();
+  const { attempts, tests, cardSessions } = useStorage();
   const { data: attemptRows } = useLiveQuery((q) => q.from({ attempt: attempts }));
+  const { data: testRows } = useLiveQuery((q) => q.from({ test: tests }));
+  const { data: cardSessionRows } = useLiveQuery((q) => q.from({ cardSession: cardSessions }));
   const [selectedTopicId, setSelectedTopicId] = useState<string | null>(null);
 
   const allAttempts = useMemo(
@@ -57,6 +60,18 @@ export function PageProgress() {
     [attemptRows],
   );
   const progress = useMemo(() => buildTopicProgress(TOPICS, allAttempts), [allAttempts]);
+  const cardProgress = useMemo(() => buildCardProgress(TOPICS, cardSessionRows ?? []), [cardSessionRows]);
+  const cardProgressByTopic = useMemo(() => new Map(cardProgress.map((item) => [item.topicId, item])), [cardProgress]);
+  const cardSummary = useMemo(() => summarizeCardSessions(cardSessionRows ?? []), [cardSessionRows]);
+  const overallRecall = useMemo(() => getOverallRecall(cardProgress), [cardProgress]);
+  const unfinishedTests = useMemo(
+    () =>
+      [...(testRows ?? [])]
+        .filter((test) => test.status !== 'completed')
+        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+        .slice(0, 5),
+    [testRows],
+  );
   const overall = getOverallMastery(
     allAttempts,
     TOPICS.map((topic) => topic.id),
@@ -66,6 +81,7 @@ export function PageProgress() {
     ? allAttempts.filter((attempt) => attempt.topicId === selectedTopicId)
     : allAttempts;
   const selectedTopic = selectedTopicId ? TOPICS.find((topic) => topic.id === selectedTopicId) : null;
+  const pendingTest = unfinishedTests[0];
 
   return (
     <div className='space-y-8'>
@@ -92,6 +108,20 @@ export function PageProgress() {
                 </p>
                 <p className='text-xl font-semibold tabular-nums'>{allAttempts.length}</p>
               </div>
+              <div className='col-span-2 flex min-h-16 items-center justify-between gap-3 rounded-xl border bg-background/60 p-3'>
+                <div>
+                  <p className='flex items-center gap-1.5 text-[11px] leading-4 text-muted-foreground'>
+                    <Layers className='size-3.5 shrink-0' />
+                    {t('cards')}
+                  </p>
+                  <p className='mt-1 text-[11px] leading-4 text-muted-foreground'>
+                    {t('cardSessions', { count: cardSummary.sessions })}
+                  </p>
+                </div>
+                <p className='text-xl font-semibold tabular-nums'>
+                  {overallRecall === null ? tCommon('noData') : `${overallRecall}%`}
+                </p>
+              </div>
             </div>
           </CardContent>
         </Card>
@@ -107,6 +137,7 @@ export function PageProgress() {
           <CardContent className='space-y-3'>
             {progress.map((item) => {
               const active = selectedTopicId === item.topic.id;
+              const cards = cardProgressByTopic.get(item.topic.id);
               return (
                 <button
                   className={`w-full rounded-2xl border p-4 text-left transition-colors ${
@@ -130,12 +161,24 @@ export function PageProgress() {
                       </p>
                       <div className='mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground'>
                         <span>
-                          {t('best')}: <strong className='text-foreground'>{item.best ?? '—'}</strong>
+                          {t('best')}: <strong className='text-foreground'>{item.best ?? tCommon('noData')}</strong>
                         </span>
                         <span>
-                          {t('last')}: <strong className='text-foreground'>{item.lastScore ?? '—'}</strong>
+                          {t('last')}:{' '}
+                          <strong className='text-foreground'>{item.lastScore ?? tCommon('noData')}</strong>
                         </span>
                         <span>{t('attemptsCount', { count: item.count })}</span>
+                        {cards && cards.cards > 0 && (
+                          <>
+                            <span>
+                              {t('recall')}:{' '}
+                              <strong className='text-foreground'>
+                                {cards.recall === null ? tCommon('noData') : `${cards.recall}%`}
+                              </strong>
+                            </span>
+                            <span>{t('cardsCount', { count: cards.cards })}</span>
+                          </>
+                        )}
                         {item.nextReviewAt && (
                           <span>
                             {t('nextReview')}: {formatDate(item.nextReviewAt, i18n.language, { dateStyle: 'medium' })}
@@ -155,6 +198,54 @@ export function PageProgress() {
           </CardContent>
         </Card>
       </div>
+
+      {unfinishedTests.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className='flex items-center gap-2'>
+              <Clock3 className='size-4 text-primary' />
+              {t('unfinished.title')}
+            </CardTitle>
+            <CardDescription>{t('unfinished.description')}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className='divide-y'>
+              {unfinishedTests.map((test) => {
+                const topic = TOPICS.find((item) => item.id === test.topicId);
+                const inProgress = test.status === 'in_progress';
+
+                return (
+                  <Link
+                    className='flex items-center justify-between gap-3 py-3 transition-colors first:pt-0 last:pb-0 hover:text-primary'
+                    key={test.id}
+                    params={{ testId: test.id }}
+                    to='/practice/$testId'
+                  >
+                    <div className='min-w-0'>
+                      <div className='flex flex-wrap items-center gap-2'>
+                        <p className='truncate font-medium'>
+                          {topic ? localizedText(topic.title, i18n.language) : test.title}
+                        </p>
+                        <Badge variant='outline'>{test.level}</Badge>
+                        <Badge variant={inProgress ? 'warning' : 'secondary'}>
+                          {inProgress ? t('unfinished.inProgress') : t('unfinished.ready')}
+                        </Badge>
+                      </div>
+                      <p className='mt-1 text-xs text-muted-foreground'>
+                        {formatDate(test.createdAt, i18n.language, { dateStyle: 'medium', timeStyle: 'short' })}
+                      </p>
+                    </div>
+                    <span className='flex shrink-0 items-center gap-1.5 text-sm text-muted-foreground'>
+                      {inProgress ? t('unfinished.continue') : tCommon('start')}
+                      <ArrowRight className='size-4' />
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader className='flex-row items-start justify-between gap-4'>
@@ -176,13 +267,22 @@ export function PageProgress() {
               </span>
               <div>
                 <p className='font-medium'>{t('noData')}</p>
-                <p className='mt-1 text-sm text-muted-foreground'>{t('noDataText')}</p>
+                <p className='mt-1 text-sm text-muted-foreground'>
+                  {pendingTest ? t('unfinished.pendingText') : t('noDataText')}
+                </p>
               </div>
               <Button asChild>
-                <Link to='/practice'>
-                  {tCommon('generate')}
-                  <ArrowRight />
-                </Link>
+                {pendingTest ? (
+                  <Link params={{ testId: pendingTest.id }} to='/practice/$testId'>
+                    {pendingTest.status === 'in_progress' ? t('unfinished.continue') : tCommon('start')}
+                    <ArrowRight />
+                  </Link>
+                ) : (
+                  <Link to='/practice'>
+                    {tCommon('generate')}
+                    <ArrowRight />
+                  </Link>
+                )}
               </Button>
             </div>
           ) : visibleAttempts.length === 0 ? (

@@ -19,11 +19,11 @@ function Command({ className, ...props }: React.ComponentProps<typeof CommandPri
 
 function CommandInput({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.Input>) {
   return (
-    <div className='flex items-center gap-2 border-b px-2 pb-2' data-slot='command-input-wrapper'>
+    <div className='flex h-11 items-center gap-2 border-b px-3' data-slot='command-input-wrapper'>
       <Search className='size-4 shrink-0 text-muted-foreground' />
       <CommandPrimitive.Input
         className={cn(
-          'flex h-9 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50',
+          'flex h-11 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50',
           className,
         )}
         data-slot='command-input'

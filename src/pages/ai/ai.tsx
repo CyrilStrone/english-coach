@@ -99,7 +99,7 @@ export function PageAi() {
   const { t: tCommon } = useTranslation('translation', { keyPrefix: 'common' });
   const { t: tAiErrors } = useTranslation('translation', { keyPrefix: 'ai.errors' });
   const { t: tPwa } = useTranslation('translation', { keyPrefix: 'pwa' });
-  const { settings: settingsCollection, tests, attempts } = useStorage();
+  const { settings: settingsCollection, tests, attempts, cardSessions } = useStorage();
   const { data: settingsRows } = useLiveQuery((q) => q.from({ settings: settingsCollection }));
   const liveSettings = settingsRows?.find((row) => row.id === 'app') ?? null;
 
@@ -316,7 +316,11 @@ export function PageAi() {
 
   const handleExport = async () => {
     try {
-      const [testsData, attemptsData] = await Promise.all([tests.utils.exportData(), attempts.utils.exportData()]);
+      const [testsData, attemptsData, cardSessionsData] = await Promise.all([
+        tests.utils.exportData(),
+        attempts.utils.exportData(),
+        cardSessions.utils.exportData(),
+      ]);
       const payload = {
         app: 'english-coach',
         version: 1,
@@ -324,6 +328,7 @@ export function PageAi() {
         settings: form ? { ...form, apiKey: undefined } : null,
         tests: testsData,
         attempts: attemptsData,
+        cardSessions: cardSessionsData,
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -341,7 +346,11 @@ export function PageAi() {
   const handleClear = async () => {
     try {
       setBusy('clearing');
-      await Promise.all([tests.utils.clearObjectStore(), attempts.utils.clearObjectStore()]);
+      await Promise.all([
+        tests.utils.clearObjectStore(),
+        attempts.utils.clearObjectStore(),
+        cardSessions.utils.clearObjectStore(),
+      ]);
       settingsCollection.utils.clearStorage();
       window.localStorage.removeItem('english-coach:settings:v1');
       clearApiKey();

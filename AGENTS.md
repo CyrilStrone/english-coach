@@ -72,6 +72,7 @@ npm run build
 - `src/features/ai/` — provider client, prompts, schemas and AI service
 - `src/features/storage/` — TanStack DB collections and API-key storage
 - `src/features/tests/` — test schemas, cloze helpers and components
+- `src/features/cards/` — card deck schemas, generation, local grading and recall stats
 - `src/features/theory/` — Markdown rendering, native theory diagrams and theory registry
 - `src/features/scoring/` — score and review calculation
 - `src/features/progress/` — topic progress projection
@@ -116,6 +117,7 @@ Rules:
 - Use TanStack DB for persisted app data.
 - `settings` uses `localStorageCollectionOptions`.
 - `tests` and `attempts` use IndexedDB collections.
+- `cardSessions` uses an IndexedDB collection and never changes attempt mastery.
 - Do not put the API key in TanStack DB, exports, logs, or generated tests.
 - Keep the topic result derived from the latest attempt rather than duplicating it in a second collection.
 - Validate all AI-generated rows with Zod before inserting them.

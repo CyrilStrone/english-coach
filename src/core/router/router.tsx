@@ -11,7 +11,7 @@ import {
   redirect,
 } from '@tanstack/react-router';
 
-import { practiceSearchSchema, validateILayoutRouteRootSearch } from './router.search';
+import { cardsSearchSchema, practiceSearchSchema, validateILayoutRouteRootSearch } from './router.search';
 
 export const LayoutRouteRoot = createRootRoute({
   component: LayoutApp,
@@ -39,6 +39,13 @@ export const PageRouteTest = createRoute({
   getParentRoute: () => LayoutRouteRoot,
   component: lazyRouteComponent(() => import('@local/pages/practice'), 'PageTestRunner'),
   path: '/practice/$testId',
+});
+
+export const PageRouteCards = createRoute({
+  getParentRoute: () => LayoutRouteRoot,
+  component: lazyRouteComponent(() => import('@local/pages/cards'), 'PageCards'),
+  path: '/cards',
+  validateSearch: cardsSearchSchema,
 });
 
 export const PageRouteTheory = createRoute({
@@ -75,6 +82,7 @@ const routeTree = LayoutRouteRoot.addChildren({
   IndexRoute,
   PageRoutePractice,
   PageRouteTest,
+  PageRouteCards,
   PageRouteTheory,
   PageRouteTheoryTopic,
   PageRouteProgress,
