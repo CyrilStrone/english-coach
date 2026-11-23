@@ -10,12 +10,8 @@ const LanguageContext = createContext<ILanguageContext | null>(null);
 
 export const useLanguage = (props: IUseLanguageDependencies): ILanguageContext => {
   const context = useContextSelector(LanguageContext, (v) => {
-    return v
-      ? props.reduce((acc, prop) => {
-          acc[prop] = v[prop];
-          return acc;
-        }, {} as any)
-      : null;
+    if (!v) return null;
+    return Object.fromEntries(props.map((prop) => [prop, v[prop]])) as unknown as ILanguageContext;
   });
   if (!context) {
     throw new Error('useLanguage must be used within an ProviderLanguage');

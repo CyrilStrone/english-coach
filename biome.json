@@ -4,6 +4,7 @@
     "ignoreUnknown": false,
     "includes": [
       "src/**",
+      "!src/**/*.md",
       "*.ts",
       "*.tsx",
       "*.js",
@@ -51,6 +52,11 @@
         "useImportType": "off"
       },
       "recommended": true
+    }
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
     }
   },
   "assist": {

@@ -1,0 +1,1 @@
+export { PageAi } from './ai';

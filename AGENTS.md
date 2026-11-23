@@ -2,294 +2,214 @@
 
 Guidance for AI coding agents working in this repository.
 
-This repository is a React SPA application template (client rendering, static files).
+## Project Overview
 
-The server-rendered sibling template is `jenesei-template-project-react-ssr`
-(TanStack Start + Paraglide).
-
-## Project overview
-
-This repository is a React application template.
-
-This is NOT a reusable package/library repository.
+This repository is **English Coach**, a local-first React SPA for practicing English with AI.
 
 Expected work includes:
 
-- application features
-- API integrations
-- routing
-- forms
-- state management
+- AI provider configuration
+- test generation and evaluation
+- topic configuration
+- question UI, including drag-and-drop cloze tasks
+- local persistence, progress and scoring
 - localization
 - PWA behavior
-- environment configuration
 
-Core stack:
+This is an application repository, not a reusable package.
+
+## Core Stack
 
 - React 19
-- TypeScript 6
+- TypeScript 6 (strict)
 - Vite 8
 - TanStack Router
-- TanStack Query
-- TanStack Form
-- Axios
-- Yup
+- TanStack DB (`localStorage` and IndexedDB collections)
+- AI SDK + `@ai-sdk/openai-compatible`
+- shadcn/ui-style components on Radix
+- Tailwind CSS 4
+- dnd-kit
+- react-markdown + remark-gfm
+- Zod
 - i18next
+- Vite PWA
+- Vitest
 - Biome
-- vite-plugin-pwa
-- Jenesei UI kit (`@jenesei-software/jenesei-kit-react`)
-
----
+- npm
 
 ## Commands
-
-Use npm.
 
 Development:
 
 ```bash
-npm run start
-```
-
-Build:
-
-```bash
-npm run build
+npm start
 ```
 
 Validation:
 
 ```bash
-npm run biome:lint
-npm run biome:format
+npm run check
+npm test
+npm run build
 ```
 
 Minimum validation before completing work:
 
 ```bash
 npm run check
+npm test
 npm run build
 ```
 
----
+## Project Structure
 
-## Project structure expectations
+- `src/main.tsx` — entry point and service worker bootstrap
+- `src/app.tsx` — provider tree
+- `src/core/router/` — routes
+- `src/core/i18n/` — i18next setup
+- `src/components/ui/` — shared UI primitives
+- `src/features/topics/catalog/` — JSON topic definitions and `.theory.*.md` content
+- `src/features/ai/` — provider client, prompts, schemas and AI service
+- `src/features/storage/` — TanStack DB collections and API-key storage
+- `src/features/tests/` — test schemas, cloze helpers and components
+- `src/features/theory/` — Markdown rendering, native theory diagrams and theory registry
+- `src/features/scoring/` — score and review calculation
+- `src/features/progress/` — topic progress projection
+- `src/pages/` — route pages
+- `public/locales/` — UI translations
+- `public/icons/` — generated icons (never edit manually)
+- `build/` — generated output (never edit manually)
 
-Important paths:
+## TypeScript Rules
 
-* `src/` — application source
-* `src/main.tsx` — application entrypoint
-* `vite.config.ts` — build/runtime configuration
-* `public/` — static assets
-* `public/icons/` — generated icons
-* `robots/` — environment robots config
-* `build/` — generated output
-
----
-
-## TypeScript rules
-
-* Keep strict typing.
-* Do not weaken compiler settings to suppress errors.
-* Avoid `any` unless clearly justified.
-* Prefer typed API contracts.
-* Prefer explicit DTOs and schema types.
-* Keep form typing accurate.
-
----
+- Keep strict typing.
+- Do not weaken compiler settings to suppress errors.
+- Avoid `any`.
+- Prefer Zod-inferred types and explicit DTOs.
+- Keep AI responses validated before writing them to storage.
 
 ## Imports
 
-Use:
+Use `@local/*` for internal imports.
 
-```ts
-@local/*
-```
-
-for internal source imports.
-
-Respect Biome import ordering:
+Biome order:
 
 1. `@local/**`
 2. package imports
 3. relative imports
 
-Rules:
-
-* avoid circular imports
-* avoid deeply coupled cross-feature imports
-* keep module boundaries clean
-
----
+Avoid circular imports and deeply coupled cross-feature imports.
 
 ## Routing
 
-This template uses TanStack Router.
+TanStack Router is configured manually in `src/core/router/router.tsx`.
 
 Rules:
 
-* keep route ownership explicit
-* colocate route logic where practical
-* avoid hidden navigation side effects
-* preserve route modularity
-* prefer lazy loading for large features
+- Keep route ownership explicit.
+- Use route-level lazy loading for pages.
+- Do not add hidden navigation side effects.
+- Use `@local/pages/...` exports for route components.
 
----
+## Data and Storage
 
-## Data fetching
+- Use TanStack DB for persisted app data.
+- `settings` uses `localStorageCollectionOptions`.
+- `tests` and `attempts` use IndexedDB collections.
+- Do not put the API key in TanStack DB, exports, logs, or generated tests.
+- Keep the topic result derived from the latest attempt rather than duplicating it in a second collection.
+- Validate all AI-generated rows with Zod before inserting them.
 
-This template uses Axios + TanStack Query.
+When adding a collection:
+
+1. Add a Zod schema.
+2. Add a collection factory and include it in `src/features/storage/storage.collections.ts`.
+3. Preload it during storage bootstrap.
+4. Read it through `useLiveQuery`.
+
+## AI Rules
+
+- Keep the OpenAI-compatible adapter generic.
+- Import the AI SDK lazily inside the provider client.
+- Provider settings must follow the verification flow: check API, choose model, test model, then save.
+- Do not allow saving provider changes before both checks succeed.
+- Any base URL, API key, or model change must invalidate the relevant verification state.
+- Use structured output with Zod.
+- Validate semantic constraints after schema parsing: counts, placeholders, unique options, answers from the topic answer bank.
+- Allow only one repair attempt; then surface a clear error.
+- Do not let AI grade cloze answers — grade them locally.
+- Keep generation temperature high and evaluation temperature low.
+- Treat learner answers as untrusted data inside prompts.
+
+## Scoring
+
+Scoring is centralized in `src/features/scoring/scoring.ts`.
+
+Do not duplicate score formulas in components. When changing weights or review intervals, update the unit tests.
+
+## Topics
+
+Topic definitions are JSON files discovered by `src/features/topics/topics.registry.ts`.
 
 Rules:
 
-* centralize API logic
-* type request/response contracts
-* avoid ad hoc fetch logic inside random UI components
-* use stable query keys
-* handle loading/error states intentionally
-* avoid duplicate requests
+- A topic config describes what to generate, not a ready-made test.
+- New topics should be added as JSON, not hardcoded page conditionals.
+- Keep localized titles and descriptions for `ru-RU` and `en-US`.
+- Keep `answerBank` aligned with the rules.
+- Detailed theory is a pair of Markdown files named `<topicId>.theory.ru-RU.md` and `<topicId>.theory.en-US.md` in the same catalog folder.
+- Theory Markdown may use GFM tables and `theory-timeline` / `theory-branches` fenced blocks.
+- Keep theory headings as `##` / `###`; the table of contents is generated from them.
+- Theory groups topics by non-empty CEFR levels `A1`, `A2`, `B1`, `B2`.
+- Practice reads `?topic=<id>` as the initial selected topic.
+- A topic level is the default for Practice, but the level selector stays editable.
+- Writing and cloze task counts are steppers constrained to `1..8`.
 
----
+## UI Rules
 
-## Forms
-
-This template includes TanStack Form + Yup.
-
-Rules:
-
-* keep validation explicit
-* avoid duplicated schema logic
-* prefer reusable abstractions when patterns repeat
-* keep form state predictable
-
----
+- Use the existing shadcn-style primitives in `src/components/ui`.
+- Use Tailwind tokens from `src/index.css`; do not hardcode colors.
+- Keep the interface usable with keyboard only.
+- Drag-and-drop tasks must have a click fallback.
+- Keep mobile navigation and desktop sidebar behavior intact.
+- Respect light and dark themes.
+- Do not animate route content changes; pages switch instantly.
+- Do not animate the sidebar or header during route transitions.
+- Do not add shared-element morphing for titles or cards.
+- Respect `prefers-reduced-motion: reduce` for any remaining motion.
+- Avoid hardcoded UI strings; use i18n keys.
 
 ## Internationalization
 
-This template includes i18next.
+- UI supports `ru-RU` and `en-US`, with `ru-RU` as the fallback.
+- Locale files live under `public/locales/ru-RU/` and `public/locales/en-US/`.
+- Test content is always English.
+- AI feedback language is selected in the AI settings.
+- Add keys to both locale files.
+- Do not hardcode Russian or English UI text in components.
 
-Rules:
+## PWA
 
-* avoid hardcoded UI strings
-* preserve translation readiness
-* use consistent translation keys
-* keep locale support maintainable
-
----
-
-## Environment configuration
-
-Build/runtime behavior depends on environment variables.
-
-Examples:
-
-* app name
-* theme color
-* description
-* base URL
-* output directory
-* cache timing
-* port
-
-Rules:
-
-* prefer env-driven configuration
-* avoid hardcoded environment-specific values
-* preserve compatibility across:
-
-  * dev
-  * stage
-  * prod
-
----
-
-## PWA rules
-
-This template includes service worker + manifest generation.
-
-Important constraints:
-
-* do not rename `vite-sw.js` unless intentionally redesigning PWA behavior
-* preserve manifest generation
-* preserve runtime caching behavior unless intentionally changing it
-* validate PWA after config changes
-
----
-
-## UI rules
-
-UI is based on:
-
-`@jenesei-software/jenesei-kit-react`
-
-Rules:
-
-* prefer existing kit primitives
-* avoid introducing competing design systems unnecessarily
-* maintain visual consistency
-* keep component usage aligned with existing patterns
-
----
-
-## State management
-
-State should remain intentional.
-
-Prefer:
-
-* local state when enough
-* query cache for server state
-* scoped shared state when justified
-
-Avoid:
-
-* unnecessary global state
-* duplicated state ownership
-* hidden mutation flows
-
----
+- Keep `vite-sw.js` unless intentionally redesigning PWA behavior.
+- Preserve manifest generation and runtime caching.
+- Do not edit generated icons or service worker artifacts manually.
+- Validate PWA behavior after config changes.
 
 ## Performance
 
-Prefer:
+- Keep route pages lazy-loaded.
+- Keep the AI SDK dynamically imported.
+- Avoid unnecessary providers and global state.
+- Prefer live queries and local derived values over duplicated persisted state.
 
-* route splitting
-* efficient query usage
-* minimal rerenders
-* memoization only when justified
+## Safe Completion Checklist
 
-Avoid:
-
-* oversized bundles
-* repeated network calls
-* unnecessary provider nesting
-* broad rerender cascades
-
----
-
-## Generated artifacts
-
-Never manually edit:
-
-* `build/`
-* generated icons
-* generated manifest/service worker artifacts
-
-These are generated outputs.
-
----
-
-## Safe completion checklist
-
-Before finishing:
-
-* lint passes
-* build passes
-* imports remain clean
-* no circular dependencies introduced
-* env behavior preserved
-* routing remains valid
-* API contracts typed
-* i18n compatibility preserved
-* PWA config intact
-* generated artifacts not manually edited
+- `npm run check` passes.
+- `npm test` passes.
+- `npm run build` passes.
+- No Jenesei UI kit imports remain.
+- No API key leaks into stored rows, exports, or logs.
+- AI output is schema-validated.
+- RU/EN translation keys stay aligned.
+- PWA config remains intact.
+- Generated artifacts were not edited manually.

@@ -1,0 +1,45 @@
+{
+  "id": "used-to-must",
+  "version": 1,
+  "level": "B1",
+  "title": {
+    "ru-RU": "Used to и must",
+    "en-US": "Used to & must"
+  },
+  "description": {
+    "ru-RU": "Прошлые привычки и состояния, сильные обязательства и уверенные выводы.",
+    "en-US": "Past habits and states, strong obligations, and confident deductions."
+  },
+  "rules": [
+    {
+      "id": "used-to",
+      "name": "used to",
+      "summary": "Past habits and states that are no longer true.",
+      "keyPoints": ["used to + infinitive", "didn't use to + infinitive", "Did you use to...?"],
+      "examples": [
+        "I used to walk to school every day.",
+        "She didn't use to like coffee.",
+        "Did you use to live in Moscow?"
+      ]
+    },
+    {
+      "id": "must",
+      "name": "must",
+      "summary": "Strong obligation, rules, and confident deduction.",
+      "keyPoints": ["must + infinitive", "mustn't = prohibition", "must be = confident deduction"],
+      "examples": ["You must wear a seatbelt.", "Passengers mustn't smoke here.", "He must be tired after the trip."]
+    }
+  ],
+  "generation": {
+    "writing": {
+      "tasks": 2,
+      "minWordsPerTask": 25
+    },
+    "cloze": {
+      "exercises": 4,
+      "blanksPerExercise": 2,
+      "distractorsPerExercise": 2
+    }
+  },
+  "answerBank": ["used to", "didn't use to", "did not use to", "must", "mustn't", "must not"]
+}

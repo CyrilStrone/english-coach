@@ -1,280 +1,210 @@
-# Jenesei Template for React SPA
+# English Coach
 
-A production-ready React SPA template used as a starting point for Jenesei frontend projects.
-
-The SPA variant renders in the browser and ships as static files. The server-rendered
-variant on TanStack Start with Paraglide lives in
-[`jenesei-template-project-react-ssr`](https://github.com/jenesei-software/jenesei-template-project-react-ssr).
-
-The template includes routing, data fetching, localization, PWA support, environment-based builds, app metadata injection, icon generation, robots.txt handling, and a strict formatting/linting setup.
+A local-first English practice app. It generates tests with an OpenAI-compatible AI provider, grades them, and tracks one mastery score per topic.
 
 ## Stack
 
 - React 19
-- Vite 8
 - TypeScript 6
+- Vite 8
 - TanStack Router
-- TanStack Query
-- TanStack Form
-- i18next and react-i18next
-- Jenesei Kit React
+- TanStack DB
+- AI SDK + OpenAI-compatible provider
+- shadcn/ui-style components on Radix + Tailwind CSS 4
+- dnd-kit
+- react-markdown + remark-gfm
+- Zod
+- i18next / react-i18next
 - Vite PWA
+- Vitest
 - Biome
-- Yarn
 
 ## Requirements
 
-- Node.js `24.8.0`
-- Yarn
-
-Use the Node version from `.nvmrc`:
-
-```bash
-nvm use
-```
+- Node.js `24.8.0` (see `.nvmrc`)
+- npm
 
 ## Getting Started
 
-Install dependencies:
-
 ```bash
-yarn install
+npm install
+npm start
 ```
 
-Start the local development server:
-
-```bash
-yarn start
-```
-
-By default, Vite starts on port `3000`. The port can be changed with `VITE_PORT`.
+Vite starts on port `3000` by default. Change it with `VITE_PORT`.
 
 ## Scripts
 
 | Command | Description |
 | --- | --- |
-| `yarn start` | Start the Vite dev server. |
-| `yarn build` | Type-check, then build into `VITE_OUTPUT_DIR`. |
-| `yarn check` | Run the same checks as the release pipeline: Biome then `tsc`. |
-| `yarn typecheck` | Type-check only. |
-| `yarn biome:lint` | Run Biome lint. |
-| `yarn biome:format` | Format source files with Biome. |
-| `yarn bundle-visualizer` | Open the Vite bundle visualizer. |
+| `npm start` | Start the Vite dev server. |
+| `npm run build` | Type-check, then build into `VITE_OUTPUT_DIR`. |
+| `npm run check` | Run Biome and `tsc`. |
+| `npm run typecheck` | Type-check only. |
+| `npm test` | Run Vitest once. |
+| `npm run test:watch` | Run Vitest in watch mode. |
+| `npm run biome:lint` | Run Biome lint. |
+| `npm run biome:format` | Format source files with Biome. |
 
-There are no per-environment scripts. The environment comes from `VITE_NODE_ENV`,
-not from a `--mode` flag, so one build script serves every environment.
-
-## Environment
-
-The project uses `VITE_*` variables. Values live in the deployment platform, not in
-the repository, so the same commit produces a different bundle per environment.
-
-Required keys are listed in `.env.template`. No other env file is committed. Copy the
-template to `.env.local` for local work.
-
-| Variable | Purpose |
-| --- | --- |
-| `VITE_DEFAULT_DESCRIPTION` | Default application description for metadata and PWA manifest. |
-| `VITE_DEFAULT_NAME` | Full application name. |
-| `VITE_DEFAULT_NAME_SHORT` | Short application name. |
-| `VITE_DEFAULT_THEME_COLOR` | Theme and background color used by the PWA manifest. |
-| `VITE_BASE_PATH` | Public base path for Vite assets, HTML icons, TanStack Router, PWA scope, and start URL. |
-| `VITE_API_URL` | Main API base URL. |
-| `VITE_API_SOCKET_URL` | WebSocket URL. |
-| `VITE_CORE_URL` | Core domain value used by the app. |
-| `VITE_AVAILABILITY_COOKIE_NAME` | Cookie name used for auth availability checks. |
-| `VITE_NODE_ENV` | One of `prod`, `dev`, `test`. Controls the robots meta. |
-| `VITE_QUERY_STALE_TIME` | Default TanStack Query stale time in milliseconds. |
-| `VITE_BUILD_INFO_EXPIRATION_TIME` | Build info expiration value used by environment configuration. |
-| `VITE_PORT` | Local Vite dev server port. |
-| `VITE_OUTPUT_DIR` | Build output directory. |
-
-`VITE_NODE_ENV` must be one of the three values above. Anything else fails the build
-on purpose.
-
-The application version is not an env variable. Vite reads `version` from
-`package.json` and exposes it to the bundle as `__APP_VERSION__`, so it always matches
-the released version.
-
-## Project Structure
+## App Structure
 
 ```text
 src/
-  app.tsx                     Application provider tree
-  main.tsx                    React entry point and service worker bootstrap
-  classes/
-    class-sw/                 Service worker lifecycle helper
-  components/                 Shared UI components
-  contexts/                   React context providers and hooks
+  components/ui/              shadcn-style primitives
+  contexts/                   language, theme, PWA
   core/
-    consts/                   Shared constants
-    envs/                     Environment variable mapping
-    functions/                Shared utility functions
     i18n/                     i18next setup
-    logger/                   Logging helper
-    query/                    TanStack Query client
     router/                   TanStack Router setup
-    types/                    Shared TypeScript types
-  layouts/                    Root, router, public, private, and error layouts
-  pages/                      Public and private route pages
+  features/
+    ai/                       provider client, prompts, schemas, service
+    progress/                 topic progress projection
+    scoring/                  score formula and review scheduling
+    settings/                 provider settings schema
+    storage/                  TanStack DB collections, API-key storage
+    tests/                    test schemas, cloze helpers, cloze UI
+    theory/                   Markdown renderer, native theory diagrams, theory registry
+    topics/
+      catalog/*.json          topic definitions
+      catalog/*.theory.*.md   detailed theory content
+      topics.registry.ts      JSON discovery and validation
+  layouts/
+  pages/
+    ai/
+    practice/
+    progress/
 ```
 
-Public assets are stored in `public/`.
+## Routes
 
-Localization files are stored in:
+- `/practice` — choose a topic, generate a test, continue an unfinished test
+- `/practice/:testId` — take a test
+- `/theory` — topic library
+- `/theory/:topicId` — detailed theory with tables, diagrams, and a table of contents
+- `/progress` — topic mastery and attempt history
+- `/progress/attempts/:attemptId` — detailed result
+- `/ai` — provider, model, connection test, data management
+
+There is no authentication. The app is a static SPA with local browser storage.
+
+## Page Transitions
+
+Page content uses a small CSS enter animation (`.page-enter`) keyed by the current pathname. The sidebar and header never animate, and there is no shared-element morphing between routes.
+
+The animation is disabled when `prefers-reduced-motion: reduce` is set.
+
+## Adding a Topic
+
+Add a JSON file to `src/features/topics/catalog/`. The registry discovers it automatically and validates it with `TopicConfigSchema`.
+
+The config contains the topic rules, examples, allowed cloze answers, task counts, and scoring weights. It is a description of what to generate, not a ready-made test.
+
+Start from `used-to-must.json`.
+
+Detailed theory lives next to the JSON config:
 
 ```text
-public/locales/en/translation.json
-public/locales/ru/translation.json
+used-to-must.theory.ru-RU.md
+used-to-must.theory.en-US.md
 ```
 
-Robots is a single file at `public/robots.txt`.
+Markdown supports GFM tables, nested lists, blockquotes, and the `theory-timeline` / `theory-branches` fenced blocks. The theory page builds its table of contents from `##` and `###` headings automatically and groups topics by non-empty CEFR levels `A1`, `A2`, `B1`, `B2`.
 
-## Routing
+## Data Storage
 
-Routing is configured with TanStack Router in `src/core/router/router.tsx`.
+TanStack DB is the only data layer:
 
-Current route groups:
+- `settings` — `localStorageCollectionOptions` (`english-coach:settings:v2`)
+- `tests` — `indexedDBCollectionOptions` in the `english-coach` database
+- `attempts` — `indexedDBCollectionOptions` in the `english-coach` database
 
-- `/pu` for public routes
-- `/pu/home` for the public home page
-- `/pr` for private routes
-- `/pr/home` for the private home page
+The topic result is derived from the latest attempt, so each topic has exactly one current mastery result while all attempts remain in history.
 
-The root route redirects unknown routes to the public route group. The public and private route groups redirect their base paths to their home pages.
+The API key is stored outside TanStack DB:
 
-## Providers
+- `sessionStorage` by default;
+- `localStorage` only when “Remember on this device” is enabled.
 
-The app-level provider tree is defined in `src/app.tsx`.
+The key is never included in the JSON backup.
 
-It includes:
+## AI Provider
 
-- screen width provider
-- language provider
-- error boundary layout
-- TanStack Query provider
-- permission provider
-- geolocation provider
-- dialog provider
-- PWA provider
-- router layout
+The app supports any OpenAI-compatible endpoint:
+
+- OpenAI
+- OpenRouter
+- Groq
+- Ollama / LM Studio
+- custom base URL
+
+Provider setup is a strict flow:
+
+1. Enter the base URL and API key.
+2. Click **Check API** to verify the endpoint and load models.
+3. Choose a model from the searchable combobox (or enter a custom model ID if the provider does not expose `/models`).
+4. Click **Test model** to verify that the selected model responds.
+5. Only then **Save** becomes available.
+
+Changing the base URL, API key, or model invalidates the relevant checks. A saved configuration stores `lastVerifiedAt`; the Practice page only generates tests with a verified configuration.
+
+Generation and evaluation use AI SDK structured outputs with Zod validation and one repair attempt. If a provider does not support JSON schema, turn off **Structured outputs** in the AI tab.
+
+Because this is a client-side app, the key is visible to the browser. For a public multi-user deployment, put the provider behind a server-side proxy. The provider must also allow browser requests (CORS); local Ollama requires `OLLAMA_ORIGINS`.
 
 ## Localization
 
-i18next is initialized in `src/core/i18n/index.ts`.
-
-The app supports language-only detection and loads translations from:
+The UI uses `ru-RU` and `en-US`, with `ru-RU` as the fallback. Locale files live at:
 
 ```text
-/locales/{{lng}}/{{ns}}.json
+public/locales/ru-RU/translation.json
+public/locales/en-US/translation.json
 ```
 
-Supported languages are configured in `src/core/consts/index.ts`.
+Topic definitions use the same `ru-RU` / `en-US` keys for localized labels.
 
-When adding a language:
+## Scoring
 
-1. Add the language metadata to `OBJECT_LANGUAGE`.
-2. Add a new translation file under `public/locales/<lng>/translation.json`.
-3. Keep translation keys aligned across all locale files.
+```text
+clozeScore   = correct blanks / total blanks * 100
+writingScore = average AI score across writing tasks
+attemptScore = 0.6 * writingScore + 0.4 * clozeScore
+masteryAfter = first attempt
+               ? attemptScore
+               : 0.65 * previous mastery + 0.35 * attemptScore
+```
+
+The AI recommends a review interval, and the app clamps it to a score-based band. Three consecutive strong attempts at 90+ mastery schedule the next review in 30 days.
 
 ## PWA
 
-PWA support is configured in `vite.config.ts` through `vite-plugin-pwa`.
+PWA support is configured in `vite.config.ts`. The service worker is registered only in `prod` mode. The app can detect updates and reset its cache from the AI → Data section.
 
-The service worker helper is implemented in `src/classes/class-sw/index.ts` and exposed to React through `ProviderPWA`.
+Generated icons and the service worker are build artifacts. Do not edit them manually.
 
-Important behavior:
+## Environment
 
-- Service worker registration is enabled only when `env.mode === 'prod'`.
-- The app can detect offline readiness.
-- The app can detect available updates.
-- The app can reset service worker cache and reload from a clean state.
-- New app versions are read from `build-info.txt` under the configured public base path with a cache-busting request when an update is available.
+Copy `.env.template` to `.env.local` for local work.
 
-## Icons and Manifest
-
-Application icons are generated by `@jenesei-software/jenesei-plugin-vite`.
-
-Source logo:
-
-```text
-public/logos/logo-jenesei-id.png
-```
-
-Generated icons are written to:
-
-```text
-public/icons/
-```
-
-The generated icons are used in both `index.html` and the PWA manifest.
-
-## Robots
-
-`public/robots.txt` is a single static file and is copied as is. It allows
-everything:
-
-```text
-User-agent: *
-Allow: /
-```
-
-Indexing is controlled per environment by the `<meta name="robots">` tag that Vite
-injects from `VITE_NODE_ENV`:
-
-| `VITE_NODE_ENV` | Meta robots |
+| Variable | Purpose |
 | --- | --- |
-| `prod` | `index, follow` |
-| `dev` | `noindex, nofollow` |
-| `test` | `noindex, nofollow` |
+| `VITE_DEFAULT_NAME` | Full app name for HTML and the PWA manifest. |
+| `VITE_DEFAULT_NAME_SHORT` | Short app name. |
+| `VITE_DEFAULT_THEME_COLOR` | Theme color for the PWA manifest. |
+| `VITE_DEFAULT_DESCRIPTION` | App description. |
+| `VITE_BASE_PATH` | Public base path for assets, router, and PWA scope. |
+| `VITE_NODE_ENV` | `prod`, `dev`, or `test`. Controls robots meta. |
+| `VITE_PORT` | Dev server port. |
+| `VITE_OUTPUT_DIR` | Build output directory. |
 
-Keep the meta robots in sync with the environment you deploy, otherwise a `dev` build
-can end up indexable.
+## Deployment
 
-## Code Style
-
-Formatting and linting are handled by Biome.
-
-Key conventions:
-
-- TypeScript strict mode is enabled.
-- Imports are organized by Biome.
-- Use the `@local/*` alias for imports from `src`.
-- Keep code comments and in-code instructions in English.
-- Keep shared logic in `src/core`.
-- Keep route-level UI in `src/pages`.
-- Keep layout concerns in `src/layouts`.
-
-Before opening a pull request, run:
-
-```bash
-yarn biome:format
-yarn check
-```
-
-## Build
-
-Create a build:
-
-```bash
-yarn build
-```
-
-The output directory is controlled by `VITE_OUTPUT_DIR` and defaults to `build`.
-
-## Deployment Notes
-
-- Provide all required `VITE_*` variables for the selected environment.
-- Ensure the injected robots meta matches the target environment.
-- Publish or generate `/build-info.txt` if the PWA update prompt should display the new version.
-- Serve the built app as a single page application with fallback to `index.html`.
+- Build with `npm run build`.
+- Serve the output as a static SPA with fallback to `index.html`.
+- Keep `VITE_BASE_PATH` aligned with the actual hosting path.
+- Provide a production `VITE_NODE_ENV` and branding values.
 
 ## Troubleshooting
 
-If the app starts on an unexpected port, check `VITE_PORT`.
-
-If the app is indexable but should not be, check that `VITE_NODE_ENV` is one of the three allowed values and that the injected robots meta matches it.
-
-If PWA updates do not appear locally, remember that service worker registration is enabled only for `prod` mode.
-
-If translations do not load, check the language code in `OBJECT_LANGUAGE` and make sure the matching file exists in `public/locales/<lng>/translation.json`.
+- **AI request fails immediately** — usually CORS or an invalid base URL. Check the provider's browser-access settings.
+- **No model list** — some providers do not expose `/models`; enter the model manually.
+- **Data disappeared** — local data is tied to the browser profile and origin. Clearing site data removes it.
+- **PWA update does not appear** — service worker registration is enabled only in `prod` mode.

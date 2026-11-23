@@ -1,63 +1,30 @@
+import { Button } from '@local/components/ui/button';
 import { logger } from '@local/core/logger';
 
-import { Button } from '@jenesei-software/jenesei-kit-react/component-button';
-import { Typography } from '@jenesei-software/jenesei-kit-react/component-typography';
 import { CatchBoundary, useRouter } from '@tanstack/react-router';
-import { ReactElement } from 'react';
+import type * as React from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { ILayoutErrorRouter } from './layout.types';
+import type { ILayoutErrorRouter } from './layout.types';
 
-export function LayoutErrorRouter(): ReactElement<ILayoutErrorRouter> {
+export function LayoutErrorRouter(): React.ReactElement<ILayoutErrorRouter> {
   const router = useRouter();
-  const { t: tBoundary } = useTranslation('translation', { keyPrefix: 'boundary' });
+  const { t } = useTranslation('translation', { keyPrefix: 'boundary' });
 
   return (
     <CatchBoundary getResetKey={() => 'reset'} onCatch={(error) => logger.error(error)}>
-      <div
-        style={{
-          backgroundColor: 'white',
-          position: 'fixed',
-          left: 0,
-          top: 0,
-          zIndex: 9999,
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'center',
-          alignItems: 'center',
-          maxWidth: '100%',
-          width: '100%',
-          height: '100vh',
-          overflow: 'hidden',
-          gap: '16px',
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            alignItems: 'center',
-            gap: '8px',
-          }}
-        >
-          <Typography
-            sx={{
-              variant: 'sub-headline',
-              align: 'center',
-              weight: '700',
-              color: 'textPrimaryLight',
-            }}
-          >
-            {tBoundary('title-1')}
-            <br />
-            {tBoundary('title-2')}
-          </Typography>
-          <Button genre={'primary'} size={'small'} onClick={() => router.invalidate()}>
-            {tBoundary('title-button')}
+      <main className='flex min-h-screen items-center justify-center bg-background p-6'>
+        <div className='w-full max-w-lg rounded-2xl border bg-card p-8 text-center shadow-sm'>
+          <div className='mx-auto mb-4 flex size-12 items-center justify-center rounded-full bg-destructive/10 text-xl font-bold text-destructive'>
+            !
+          </div>
+          <h1 className='text-xl font-semibold'>{t('title')}</h1>
+          <p className='mt-2 text-sm text-muted-foreground'>{t('text')}</p>
+          <Button className='mt-6' onClick={() => router.invalidate()}>
+            {t('reload')}
           </Button>
         </div>
-      </div>
+      </main>
     </CatchBoundary>
   );
 }

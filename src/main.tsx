@@ -1,19 +1,18 @@
-import React from 'react';
-import ReactDOM from 'react-dom/client';
 import '@local/core/i18n/index.ts';
-import App from '@local/app';
-import '@jenesei-software/jenesei-kit-react/styles.css';
-import '@fontsource/inter/100.css';
-import '@fontsource/inter/300.css';
-import '@fontsource/inter/400.css';
-import '@fontsource/inter/500.css';
-import '@fontsource/inter/700.css';
-import '@fontsource/inter/900.css';
+import '@local/index.css';
 
+import App from '@local/app';
 import { ClassSw } from '@local/classes/class-sw';
 import { env } from '@local/core/envs';
+import { logger } from '@local/core/logger';
 
-import { logger } from './core/logger';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/700.css';
+
+import React from 'react';
+import ReactDOM from 'react-dom/client';
 
 export const swService = new ClassSw();
 
@@ -26,7 +25,10 @@ try {
   logger.warn('SW init failed', e);
 }
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
+const rootElement = document.getElementById('root');
+if (!rootElement) throw new Error('Root element #root not found');
+
+ReactDOM.createRoot(rootElement).render(
   <React.StrictMode>
     <App />
   </React.StrictMode>,

@@ -1,0 +1,25 @@
+import { useTheme } from '@local/contexts/context-theme';
+
+import { Toaster as Sonner, type ToasterProps } from 'sonner';
+
+export function Toaster(props: ToasterProps) {
+  const { resolvedTheme } = useTheme();
+
+  return (
+    <Sonner
+      className='toaster group'
+      position='top-right'
+      richColors
+      theme={resolvedTheme}
+      toastOptions={{
+        classNames: {
+          toast: 'group toast border-border bg-card text-card-foreground shadow-lg',
+          description: 'text-muted-foreground',
+          actionButton: 'bg-primary text-primary-foreground',
+          cancelButton: 'bg-muted text-muted-foreground',
+        },
+      }}
+      {...props}
+    />
+  );
+}

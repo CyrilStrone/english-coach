@@ -1,45 +1,30 @@
-import { useLanguage } from '@local/contexts/context-language/context';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@local/components/ui/select';
+import { useLanguage } from '@local/contexts/context-language';
 import { LIST_LANGUAGE } from '@local/core/consts';
-import { ILanguageKeys } from '@local/core/types';
+import type { ILanguageKeys } from '@local/core/types';
 
-import { ISelect, ISelectItem, Select } from '@jenesei-software/jenesei-kit-react';
-import { FC, useMemo, useState } from 'react';
+import { Languages } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-export interface ISelectLanguageOption extends ISelectItem {
-  placeholder: string;
-
-  search?: string;
-}
-
-export type ISelectLanguage = Omit<ISelect<ISelectItem>, 'option' | 'value' | 'onChange'>;
-
-export const SelectLanguage: FC<ISelectLanguage> = (props) => {
+export function SelectLanguage({ compact = false }: { compact?: boolean }) {
   const { changeLng, lng } = useLanguage(['changeLng', 'lng']);
   const { t } = useTranslation('translation');
 
-  const [viewOption] = useState<ISelectLanguageOption[]>(LIST_LANGUAGE);
-
-  const handleSelectChange = (value: ISelectLanguageOption[]) => {
-    if (value.length === 0) {
-      changeLng('en');
-    } else {
-      changeLng(value[0].value.toString() as ILanguageKeys);
-    }
-  };
-  const valueLocal = useMemo(() => {
-    const findOption = viewOption.find((e) => e.value === lng);
-    if (!findOption) return [];
-    return [findOption];
-  }, [lng, viewOption]);
-
   return (
-    <Select<ISelectLanguageOption>
-      {...props}
-      labelPlaceholder={t('form.language.placeholder')}
-      option={viewOption}
-      value={valueLocal}
-      onChange={handleSelectChange}
-    />
+    <Select value={lng} onValueChange={(value) => changeLng(value as ILanguageKeys)}>
+      <SelectTrigger aria-label={t('language.label')} className={compact ? 'w-[126px]' : 'w-full'} size='sm'>
+        <span className='flex items-center gap-2'>
+          <Languages className='size-4 text-muted-foreground' />
+          <SelectValue />
+        </span>
+      </SelectTrigger>
+      <SelectContent>
+        {LIST_LANGUAGE.map((language) => (
+          <SelectItem key={language.value} value={language.value}>
+            {language.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
-};
+}

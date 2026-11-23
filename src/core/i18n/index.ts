@@ -6,14 +6,14 @@ import Backend from 'i18next-chained-backend';
 import HttpApi from 'i18next-http-backend';
 import { initReactI18next } from 'react-i18next';
 
-import translation from '../../../public/locales/ru/translation.json';
+import translation from '../../../public/locales/ru-RU/translation.json';
 import { OBJECT_LANGUAGE } from '../consts';
 import { ILanguageKeys } from '../types';
 
 export const defaultNS: INameSpace = 'translation';
-export const fallbackLng = OBJECT_LANGUAGE.en.value as ILanguageKeys;
+export const fallbackLng = OBJECT_LANGUAGE['ru-RU'].value as ILanguageKeys;
 export const supportedLngs = Object.values(OBJECT_LANGUAGE).map((lang) => lang.value) as ILanguageKeys[];
-export const browserLng = navigator.language.split('-')[0];
+export const browserLng = navigator.language;
 
 export type INameSpace = 'translation';
 
@@ -24,7 +24,7 @@ i18n
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
-    load: 'languageOnly',
+    load: 'currentOnly',
     defaultNS,
     backend: {
       backends: [HttpApi],
@@ -37,11 +37,20 @@ i18n
     },
     supportedLngs: supportedLngs,
     fallbackLng: fallbackLng,
+    detection: {
+      order: ['localStorage', 'navigator'],
+      caches: ['localStorage'],
+      convertDetectedLanguage: (lng: string) => {
+        if (lng.toLowerCase().startsWith('ru')) return 'ru-RU';
+        if (lng.toLowerCase().startsWith('en')) return 'en-US';
+        return fallbackLng;
+      },
+    },
     interpolation: {
       escapeValue: false,
     },
     react: {
-      useSuspense: true,
+      useSuspense: false,
     },
   });
 

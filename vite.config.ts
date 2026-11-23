@@ -1,4 +1,5 @@
 import { generateManifestIcons, pluginUpdateIcons, pluginWriteBuildInfo } from '@jenesei-software/jenesei-plugin-vite';
+import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv } from 'vite';
 import { createHtmlPlugin } from 'vite-plugin-html';
@@ -15,10 +16,10 @@ export default defineConfig(({ command }) => {
   const pkg = require('./package.json') as { version: string };
   const VITE_APP_VERSION = pkg.version;
 
-  const VITE_DEFAULT_NAME = env.VITE_DEFAULT_NAME;
-  const VITE_DEFAULT_NAME_SHORT = env.VITE_DEFAULT_NAME_SHORT;
-  const VITE_DEFAULT_THEME_COLOR = env.VITE_DEFAULT_THEME_COLOR;
-  const VITE_DEFAULT_DESCRIPTION = env.VITE_DEFAULT_DESCRIPTION;
+  const VITE_DEFAULT_NAME = env.VITE_DEFAULT_NAME || 'English Coach';
+  const VITE_DEFAULT_NAME_SHORT = env.VITE_DEFAULT_NAME_SHORT || 'English Coach';
+  const VITE_DEFAULT_THEME_COLOR = env.VITE_DEFAULT_THEME_COLOR || '#0f766e';
+  const VITE_DEFAULT_DESCRIPTION = env.VITE_DEFAULT_DESCRIPTION || 'Practice English with AI';
   const VITE_API_URL = env.VITE_API_URL;
   const VITE_OUTPUT_DIR = env.VITE_OUTPUT_DIR || 'build';
   const VITE_BASE_PATH = env.VITE_BASE_PATH || '/';
@@ -62,8 +63,9 @@ const environmentValue = env.VITE_NODE_ENV ?? "prod";
       },
     },
     plugins: [
+      tailwindcss(),
       pluginUpdateIcons({
-        pathInputFile: path.resolve(__dirname, 'public/logos/logo-jenesei-id.png'),
+        pathInputFile: path.resolve(__dirname, 'public/logos/logo.png'),
         pathOutputDirectory: path.resolve(__dirname, 'public/icons'),
         prefix: 'icon',
         sizesBackgroundTransparent: sizesBackgroundTransparent,
@@ -77,6 +79,7 @@ const environmentValue = env.VITE_NODE_ENV ?? "prod";
         inject: {
           data: {
             title: VITE_DEFAULT_NAME_SHORT,
+            themeColor: VITE_DEFAULT_THEME_COLOR,
             robotsMeta: robotsMetaContent,
             icon57: `${htmlPublicBasePath}icons/icon-57x57.png`,
             icon72: `${htmlPublicBasePath}icons/icon-72x72.png`,
