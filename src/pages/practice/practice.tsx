@@ -116,6 +116,7 @@ export function PagePractice() {
 
   const handleGenerate = async () => {
     if (!appSettings || !topic) return;
+    if (writingTasks === 0 && clozeExercises === 0) return;
 
     try {
       setError(null);
@@ -324,7 +325,7 @@ export function PagePractice() {
                   increaseLabel={tCommon('increase')}
                   label={t('settings.writingTasks')}
                   max={8}
-                  min={1}
+                  min={clozeExercises === 0 ? 1 : 0}
                   onChange={setWritingTasks}
                   value={writingTasks}
                 />
@@ -336,11 +337,12 @@ export function PagePractice() {
                   increaseLabel={tCommon('increase')}
                   label={t('settings.clozeExercises')}
                   max={8}
-                  min={1}
+                  min={writingTasks === 0 ? 1 : 0}
                   onChange={setClozeExercises}
                   value={clozeExercises}
                 />
               </div>
+              <p className='text-xs leading-5 text-muted-foreground md:col-span-3'>{t('settings.oneTypeHint')}</p>
             </CardContent>
           </Card>
 
@@ -430,7 +432,7 @@ export function PagePractice() {
                 )}
                 <Button
                   className='w-full'
-                  disabled={busy || !providerReady || !online}
+                  disabled={busy || !providerReady || !online || (writingTasks === 0 && clozeExercises === 0)}
                   onClick={() => void handleGenerate()}
                   size='lg'
                 >

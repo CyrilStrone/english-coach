@@ -46,6 +46,10 @@ function mapGeneratedTest(
     raw.clozeExercises.length === settings.clozeExercises,
     `Expected ${settings.clozeExercises} cloze exercises, received ${raw.clozeExercises.length}.`,
   );
+  assert(
+    raw.writingTasks.length + raw.clozeExercises.length > 0,
+    'The test must contain at least one writing task or one cloze exercise.',
+  );
 
   const writingTasks = raw.writingTasks.map((task, index) => ({
     id: `w${index + 1}`,
@@ -57,10 +61,12 @@ function mapGeneratedTest(
   }));
 
   const writingStructures = normalizeStructure(writingTasks.flatMap((task) => task.requiredStructures).join(' '));
-  assert(
-    topic.rules.every((rule) => writingStructures.includes(normalizeStructure(rule.name))),
-    'Writing tasks must include every rule from the topic.',
-  );
+  if (writingTasks.length > 0) {
+    assert(
+      topic.rules.every((rule) => writingStructures.includes(normalizeStructure(rule.name))),
+      'Writing tasks must include every rule from the topic.',
+    );
+  }
 
   const clozeExercises = raw.clozeExercises.map((exercise, exerciseIndex) => {
     const exerciseId = `c${exerciseIndex + 1}`;

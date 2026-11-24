@@ -49,8 +49,8 @@ export const GeneratedTestSchema = z.object({
   providerLabel: z.string(),
   model: z.string(),
   promptVersion: z.string(),
-  writingTasks: z.array(WritingTaskSchema).min(1),
-  clozeExercises: z.array(ClozeExerciseSchema).min(1),
+  writingTasks: z.array(WritingTaskSchema),
+  clozeExercises: z.array(ClozeExerciseSchema),
   draft: TestAnswersSchema.nullable().default(null),
   attemptId: z.string().nullable().default(null),
 });

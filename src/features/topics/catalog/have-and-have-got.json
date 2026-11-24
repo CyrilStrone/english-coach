@@ -1,0 +1,105 @@
+{
+  "id": "have-and-have-got",
+  "version": 1,
+  "level": "A2",
+  "title": {
+    "ru-RU": "Have и have got",
+    "en-US": "Have and have got"
+  },
+  "description": {
+    "ru-RU": "Владение, отношения, состояния и действия: когда нужен have, когда have got и чем они различаются.",
+    "en-US": "Possession, relationships, states, and actions: when to use have, when to use have got, and how they differ."
+  },
+  "rules": [
+    {
+      "id": "have-got",
+      "name": "have got",
+      "summary": "Have got means the same as have for possession, relationships, characteristics, illnesses, and appointments.",
+      "keyPoints": [
+        "I / you / we / they have got",
+        "he / she / it has got",
+        "no do/does with have got",
+        "no continuous forms for possession"
+      ],
+      "examples": [
+        "They've got a new car.",
+        "Lisa has got two brothers.",
+        "I've got a headache.",
+        "Have you got a drill?"
+      ]
+    },
+    {
+      "id": "have-actions",
+      "name": "have + noun",
+      "summary": "Use have, not have got, for actions and experiences such as meals, showers, holidays, and good times.",
+      "keyPoints": [
+        "have breakfast / a shower / a good time",
+        "have got is not possible here",
+        "continuous forms are possible",
+        "questions and negatives use do/does/did"
+      ],
+      "examples": [
+        "I have breakfast at seven.",
+        "She's having a shower.",
+        "We had a great time.",
+        "Did you have trouble finding us?"
+      ]
+    },
+    {
+      "id": "have-vs-have-got",
+      "name": "have / have got",
+      "summary": "Have and have got are the same in meaning, but differ in register, questions, negatives, and past forms.",
+      "keyPoints": [
+        "have got is more informal",
+        "Do you have...? / Have you got...?",
+        "past possession uses had",
+        "American English prefers have"
+      ],
+      "examples": [
+        "Do you have any questions?",
+        "Have you got any questions?",
+        "Lisa had long hair when she was a child.",
+        "Did you have a car in Paris?"
+      ]
+    }
+  ],
+  "generation": {
+    "writing": {
+      "tasks": 4,
+      "minWordsPerTask": 25
+    },
+    "cloze": {
+      "exercises": 5,
+      "blanksPerExercise": 2,
+      "distractorsPerExercise": 2
+    }
+  },
+  "answerBank": [
+    "have",
+    "has",
+    "have got",
+    "has got",
+    "haven't got",
+    "hasn't got",
+    "have not got",
+    "has not got",
+    "don't have",
+    "doesn't have",
+    "do not have",
+    "does not have",
+    "had",
+    "didn't have",
+    "did not have"
+  ],
+  "promptNotes": [
+    "Use have got only for possession, relationships, characteristics, illnesses, and appointments.",
+    "Never use have got with actions and experiences such as breakfast, a shower, a good time, or a baby.",
+    "Do not use continuous forms with have got or with have for possession.",
+    "Questions and negatives with have got use have/has before the subject and not after it: Have you got...? / I haven't got...",
+    "Questions and negatives with plain have use do/does/did: Do you have...? / I don't have...",
+    "For possession in the past use had, not had got; use did/didn't in past questions and negatives.",
+    "Include at least one contrast between British have got and American/formal have.",
+    "Mix full and contracted forms across the test: have got / 've got, has got / 's got, have not got / haven't got, do not have / don't have.",
+    "Distractors should test have/has agreement, the presence of got, and do/does/did support."
+  ]
+}

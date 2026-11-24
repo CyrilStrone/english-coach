@@ -21,8 +21,8 @@ export const AiClozeExerciseSchema = z.object({
 
 export const AiGeneratedTestSchema = z.object({
   title: z.string().min(1),
-  writingTasks: z.array(AiWritingTaskSchema).min(1),
-  clozeExercises: z.array(AiClozeExerciseSchema).min(1),
+  writingTasks: z.array(AiWritingTaskSchema),
+  clozeExercises: z.array(AiClozeExerciseSchema),
 });
 
 export const AiWritingTaskResultSchema = z.object({

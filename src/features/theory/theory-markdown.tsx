@@ -109,7 +109,9 @@ const components: Components = {
 
     if (isValidElement<{ className?: string }>(child)) {
       const className = child.props.className ?? '';
-      const diagram = className.match(/language-theory-(timeline|branches|present-simple|articles)/);
+      const diagram = className.match(
+        /language-theory-(timeline|branches|present-simple|articles|have-got|present-continuous)/,
+      );
 
       if (diagram) {
         return <TheoryDiagram variant={diagram[1] as TheoryDiagramVariant} />;

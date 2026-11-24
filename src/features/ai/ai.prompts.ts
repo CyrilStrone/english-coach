@@ -41,20 +41,31 @@ Target CEFR level: ${settings.level}
 Rules to test:
 ${rules}
 
-Allowed correct answers for cloze blanks: ${topic.answerBank.join(', ')}.
+${
+  settings.clozeExercises > 0
+    ? `Allowed correct answers for cloze blanks: ${topic.answerBank.join(', ')}.`
+    : 'Return an empty array for clozeExercises.'
+}
 
 ${topic.promptNotes.length > 0 ? `Generation notes:\n${topic.promptNotes.map((note) => `- ${note}`).join('\n')}` : ''}
 
-Generate exactly ${settings.writingTasks} writing tasks.
+${
+  settings.writingTasks > 0
+    ? `Generate exactly ${settings.writingTasks} writing tasks.
 For every writing task:
 - describe a realistic situation in English;
 - ask the learner to write 1-3 full sentences;
 - require at least one target structure from the topic;
+- set requiredStructures to the exact rule names listed above and cover every rule across all tasks;
 - set minWords to ${topic.generation.writing.minWordsPerTask};
 - do not provide a model answer;
-- make the task personal enough that the learner must produce original sentences.
+- make the task personal enough that the learner must produce original sentences.`
+    : 'Return an empty array for writingTasks.'
+}
 
-Generate exactly ${settings.clozeExercises} cloze exercises.
+${
+  settings.clozeExercises > 0
+    ? `Generate exactly ${settings.clozeExercises} cloze exercises.
 For every cloze exercise:
 - provide exactly 2 sentences;
 - provide exactly ${settings.blanksPerExercise} blanks in total;
@@ -67,7 +78,9 @@ For every cloze exercise:
 - every correct answer must appear in options;
 - distractors should test the rule, not random words;
 - do not use the same sentence twice;
-- provide a short explanation for each blank.
+- provide a short explanation for each blank.`
+    : ''
+}
 
 The test title should mention the topic and be short.
 `;

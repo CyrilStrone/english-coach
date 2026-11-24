@@ -204,7 +204,8 @@
       "writingTasks": "Письменные задания",
       "writingTasksShort": "Письмо",
       "clozeExercises": "Упражнения с пропусками",
-      "clozeExercisesShort": "Пропуски"
+      "clozeExercisesShort": "Пропуски",
+      "oneTypeHint": "Можно оставить только один тип заданий, но не оба сразу."
     },
     "generate": {
       "action": "Сгенерировать тест",
@@ -263,11 +264,16 @@
       "hint": "Ответы сохраняются автоматически.",
       "incompleteTitle": "Тест заполнен не полностью",
       "incompleteText": "Заполни все пропуски и письменные задания. Осталось: {{writing}} письменных, {{cloze}} пропусков.",
+      "incompleteTextWritingOnly": "Осталось заполнить письменных заданий: {{writing}}.",
+      "incompleteTextClozeOnly": "Осталось заполнить пропусков: {{cloze}}.",
       "confirmTitle": "Отправить неполный тест?",
       "confirmText": "Незаполненные задания получат низкий балл.",
       "confirmAction": "Отправить всё равно",
       "evaluating": "AI проверяет письмо…",
       "evaluatingHint": "Обычно занимает 10–30 секунд. Ответы уже сохранены.",
+      "checkingCloze": "Проверяем пропуски…",
+      "checkingClozeHint": "Ответы проверяются автоматически.",
+      "clozeOnlySummary": "Пропуски проверены автоматически. В этом тесте не было письменной части.",
       "failed": "Не удалось проверить тест",
       "retry": "Повторить проверку"
     }
@@ -369,9 +375,11 @@
     "nextReview": "Следующее повторение",
     "reviewIn": "через {{count}} дн.",
     "reviewExplanation": "Срок рассчитан по баллу и рекомендации AI.",
+    "reviewExplanationAuto": "Срок рассчитан по баллу и истории попыток.",
     "writing": "Письмо",
     "cloze": "Пропуски",
     "summary": "Комментарий AI",
+    "summaryAuto": "Итог",
     "strengths": "Сильные стороны",
     "improvements": "Что улучшить",
     "corrections": "Исправления",
@@ -420,6 +428,28 @@
         "baseExample": "I work here.",
         "thirdExample": "She works here.",
         "questionsExample": "Does she work here?"
+      },
+      "haveGot": {
+        "own": "Владение и состояние",
+        "ownValue": "have = have got",
+        "ownExample": "She's got a car. = She has a car.",
+        "action": "Действие или опыт",
+        "actionValue": "только have",
+        "actionExample": "I have breakfast at 8.",
+        "question": "Вопрос и отрицание",
+        "questionValue": "Have you got…?",
+        "questionExample": "I haven't got time."
+      },
+      "presentContinuous": {
+        "form": "Форма",
+        "formValue": "am/is/are + V-ing",
+        "formExample": "She is working now.",
+        "now": "Сейчас и временно",
+        "nowValue": "now / today",
+        "nowExample": "I'm working from home today.",
+        "contrast": "Привычка — Simple",
+        "contrastValue": "V1 / V-s",
+        "contrastExample": "I work every day, but today I'm working late."
       },
       "articles": {
         "indefinite": "a / an",

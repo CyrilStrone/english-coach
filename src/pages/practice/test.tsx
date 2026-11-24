@@ -137,6 +137,8 @@ export function PageTestRunner() {
   const total = test.writingTasks.length + clozeTotal;
   const filled = writingFilled + clozeFilled;
   const progress = total === 0 ? 0 : Math.round((filled / total) * 100);
+  const hasWriting = test.writingTasks.length > 0;
+  const hasCloze = test.clozeExercises.length > 0;
 
   const completedAttempt = test.attemptId ? (attemptRows ?? []).find((attempt) => attempt.id === test.attemptId) : null;
 
@@ -169,7 +171,7 @@ export function PageTestRunner() {
 
   const submit = async () => {
     setError(null);
-    if (!appSettings) {
+    if (hasWriting && !appSettings) {
       setError({ code: 'missing_config' });
       return;
     }
@@ -180,33 +182,43 @@ export function PageTestRunner() {
       abortRef.current = controller;
       const apiKey = readApiKey();
       const clozeResult = gradeCloze(test, answers.cloze);
-      const evaluation = await evaluateWriting({
-        topic: topic ?? {
-          id: test.topicId,
-          version: test.topicVersion,
-          level: test.level,
-          title: { 'ru-RU': test.title, 'en-US': test.title },
-          description: { 'ru-RU': '', 'en-US': '' },
-          rules: [],
-          generation: {
-            writing: { tasks: test.writingTasks.length, minWordsPerTask: 25 },
-            cloze: { exercises: test.clozeExercises.length, blanksPerExercise: 2, distractorsPerExercise: 2 },
-          },
-          answerBank: [],
-          promptNotes: [],
-        },
-        test,
-        writingAnswers: answers.writing,
-        feedbackLanguage: appSettings.feedbackLanguage,
-        config: toProviderConfig(appSettings),
-        apiKey,
-        signal: controller.signal,
-      });
+      let evaluation: Awaited<ReturnType<typeof evaluateWriting>> | null = null;
 
-      const writingScore = Math.round(
-        evaluation.taskResults.reduce((sum, task) => sum + task.score, 0) / evaluation.taskResults.length,
-      );
-      const totalScore = calculateAttemptScore(writingScore, clozeResult.score);
+      if (hasWriting && appSettings) {
+        evaluation = await evaluateWriting({
+          topic: topic ?? {
+            id: test.topicId,
+            version: test.topicVersion,
+            level: test.level,
+            title: { 'ru-RU': test.title, 'en-US': test.title },
+            description: { 'ru-RU': '', 'en-US': '' },
+            rules: [],
+            generation: {
+              writing: { tasks: test.writingTasks.length, minWordsPerTask: 25 },
+              cloze: { exercises: test.clozeExercises.length, blanksPerExercise: 2, distractorsPerExercise: 2 },
+            },
+            answerBank: [],
+            promptNotes: [],
+          },
+          test,
+          writingAnswers: answers.writing,
+          feedbackLanguage: appSettings.feedbackLanguage,
+          config: toProviderConfig(appSettings),
+          apiKey,
+          signal: controller.signal,
+        });
+      }
+
+      const writingScore = evaluation
+        ? Math.round(
+            evaluation.taskResults.reduce((sum, task) => sum + task.score, 0) /
+              Math.max(1, evaluation.taskResults.length),
+          )
+        : 0;
+      const totalScore = calculateAttemptScore(writingScore, clozeResult.score, {
+        writing: hasWriting ? 0.6 : 0,
+        cloze: hasCloze ? 0.4 : 0,
+      });
 
       const topicAttempts = (attemptRows ?? []).filter((attempt) => attempt.topicId === test.topicId);
       const previousAttempt = getLatestTopicAttempt(topicAttempts, test.topicId);
@@ -214,7 +226,7 @@ export function PageTestRunner() {
       const masteryAfter = calculateMastery(masteryBefore, totalScore, topicAttempts.length);
       const reviewDays = calculateReviewDays({
         mastery: masteryAfter,
-        aiSuggestion: evaluation.reviewInDays,
+        aiSuggestion: evaluation?.reviewInDays ?? null,
         recentScores: [...topicAttempts.map((attempt) => attempt.totalScore), totalScore],
       });
       const now = new Date();
@@ -234,20 +246,22 @@ export function PageTestRunner() {
         clozeResult,
         writingResult: {
           score: writingScore,
-          tasks: test.writingTasks.map((task) => {
-            const result = evaluation.taskResults.find((item) => item.taskId === task.id);
-            return (
-              result ?? {
-                taskId: task.id,
-                score: 0,
-                targetUse: 0,
-                grammar: 0,
-                meaning: 0,
-                corrected: '',
-                feedback: '',
-              }
-            );
-          }),
+          tasks: evaluation
+            ? test.writingTasks.map((task) => {
+                const result = evaluation?.taskResults.find((item) => item.taskId === task.id);
+                return (
+                  result ?? {
+                    taskId: task.id,
+                    score: 0,
+                    targetUse: 0,
+                    grammar: 0,
+                    meaning: 0,
+                    corrected: '',
+                    feedback: '',
+                  }
+                );
+              })
+            : [],
         },
         totalScore,
         masteryBefore,
@@ -255,10 +269,10 @@ export function PageTestRunner() {
         reviewDays,
         nextReviewAt: calculateNextReviewAt(now, reviewDays),
         evaluation: {
-          summary: evaluation.summary,
-          strengths: evaluation.strengths,
-          improvements: evaluation.improvements,
-          language: appSettings.feedbackLanguage,
+          summary: evaluation?.summary ?? t('submit.clozeOnlySummary'),
+          strengths: evaluation?.strengths ?? [],
+          improvements: evaluation?.improvements ?? [],
+          language: appSettings?.feedbackLanguage ?? 'ru-RU',
         },
         providerLabel: test.providerLabel,
         model: test.model,
@@ -361,70 +375,74 @@ export function PageTestRunner() {
         <Progress className='mt-2 h-1.5' value={progress} />
       </div>
 
-      <section className='space-y-4'>
-        <div>
-          <h2 className='text-xl font-semibold'>{t('writing.title')}</h2>
-          <p className='mt-1 text-sm text-muted-foreground'>{t('writing.hint')}</p>
-        </div>
+      {hasWriting && (
+        <section className='space-y-4'>
+          <div>
+            <h2 className='text-xl font-semibold'>{t('writing.title')}</h2>
+            <p className='mt-1 text-sm text-muted-foreground'>{t('writing.hint')}</p>
+          </div>
 
-        <div className='space-y-4'>
-          {test.writingTasks.map((task, index) => {
-            const value = answers.writing[task.id] ?? '';
-            const words = countWords(value);
-            const tooShort = words > 0 && words < task.minWords;
+          <div className='space-y-4'>
+            {test.writingTasks.map((task, index) => {
+              const value = answers.writing[task.id] ?? '';
+              const words = countWords(value);
+              const tooShort = words > 0 && words < task.minWords;
 
-            return (
-              <Card key={task.id}>
-                <CardHeader>
-                  <div className='flex flex-wrap items-center gap-2'>
-                    <Badge variant='outline'>{t('writing.task', { number: index + 1 })}</Badge>
-                    <Badge variant={tooShort ? 'warning' : words > 0 ? 'success' : 'secondary'}>
-                      {t('writing.wordCount', { count: words })}
-                    </Badge>
-                    <span className='text-xs text-muted-foreground'>
-                      {t('writing.minWords', { count: task.minWords })}
-                    </span>
-                  </div>
-                  <CardTitle className='mt-2 text-base leading-6'>{task.situation}</CardTitle>
-                  <CardDescription>{task.instruction}</CardDescription>
-                </CardHeader>
-                <CardContent className='space-y-2'>
-                  <p className='text-xs text-primary'>
-                    {t('writing.require', { structures: task.requiredStructures.join(', ') })}
-                  </p>
-                  <Textarea
-                    aria-label={t('writing.task', { number: index + 1 })}
-                    className='font-serif text-base leading-7'
-                    onChange={(event) => updateWriting(task.id, event.target.value)}
-                    placeholder={t('writing.placeholder')}
-                    value={value}
-                  />
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
-      </section>
+              return (
+                <Card key={task.id}>
+                  <CardHeader>
+                    <div className='flex flex-wrap items-center gap-2'>
+                      <Badge variant='outline'>{t('writing.task', { number: index + 1 })}</Badge>
+                      <Badge variant={tooShort ? 'warning' : words > 0 ? 'success' : 'secondary'}>
+                        {t('writing.wordCount', { count: words })}
+                      </Badge>
+                      <span className='text-xs text-muted-foreground'>
+                        {t('writing.minWords', { count: task.minWords })}
+                      </span>
+                    </div>
+                    <CardTitle className='mt-2 text-base leading-6'>{task.situation}</CardTitle>
+                    <CardDescription>{task.instruction}</CardDescription>
+                  </CardHeader>
+                  <CardContent className='space-y-2'>
+                    <p className='text-xs text-primary'>
+                      {t('writing.require', { structures: task.requiredStructures.join(', ') })}
+                    </p>
+                    <Textarea
+                      aria-label={t('writing.task', { number: index + 1 })}
+                      className='font-serif text-base leading-7'
+                      onChange={(event) => updateWriting(task.id, event.target.value)}
+                      placeholder={t('writing.placeholder')}
+                      value={value}
+                    />
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
-      <section className='space-y-4'>
-        <div>
-          <h2 className='text-xl font-semibold'>{t('cloze.title')}</h2>
-          <p className='mt-1 text-sm text-muted-foreground'>{t('cloze.hint')}</p>
-        </div>
+      {hasCloze && (
+        <section className='space-y-4'>
+          <div>
+            <h2 className='text-xl font-semibold'>{t('cloze.title')}</h2>
+            <p className='mt-1 text-sm text-muted-foreground'>{t('cloze.hint')}</p>
+          </div>
 
-        <div className='space-y-4'>
-          {test.clozeExercises.map((exercise, index) => (
-            <ClozeExerciseCard
-              answers={answers.cloze}
-              exercise={exercise}
-              index={index}
-              key={exercise.id}
-              onChange={updateCloze}
-              onReset={() => resetExercise(exercise.id)}
-            />
-          ))}
-        </div>
-      </section>
+          <div className='space-y-4'>
+            {test.clozeExercises.map((exercise, index) => (
+              <ClozeExerciseCard
+                answers={answers.cloze}
+                exercise={exercise}
+                index={index}
+                key={exercise.id}
+                onChange={updateCloze}
+                onReset={() => resetExercise(exercise.id)}
+              />
+            ))}
+          </div>
+        </section>
+      )}
 
       <Card className='bg-card/95 shadow-lg backdrop-blur'>
         <CardContent className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
@@ -444,10 +462,14 @@ export function PageTestRunner() {
           <AlertDialogHeader>
             <AlertDialogTitle>{t('submit.confirmTitle')}</AlertDialogTitle>
             <AlertDialogDescription>
-              {t('submit.incompleteText', {
-                writing: test.writingTasks.length - writingFilled,
-                cloze: clozeTotal - clozeFilled,
-              })}
+              {hasWriting && hasCloze
+                ? t('submit.incompleteText', {
+                    writing: test.writingTasks.length - writingFilled,
+                    cloze: clozeTotal - clozeFilled,
+                  })
+                : hasWriting
+                  ? t('submit.incompleteTextWritingOnly', { writing: test.writingTasks.length - writingFilled })
+                  : t('submit.incompleteTextClozeOnly', { cloze: clozeTotal - clozeFilled })}
               <br />
               {t('submit.confirmText')}
             </AlertDialogDescription>
@@ -474,8 +496,10 @@ export function PageTestRunner() {
                 <LoaderCircle className='size-7 animate-spin text-primary' />
               </div>
               <div>
-                <p className='font-semibold'>{t('submit.evaluating')}</p>
-                <p className='mt-1 text-sm text-muted-foreground'>{t('submit.evaluatingHint')}</p>
+                <p className='font-semibold'>{hasWriting ? t('submit.evaluating') : t('submit.checkingCloze')}</p>
+                <p className='mt-1 text-sm text-muted-foreground'>
+                  {hasWriting ? t('submit.evaluatingHint') : t('submit.checkingClozeHint')}
+                </p>
               </div>
               <Button onClick={() => abortRef.current?.abort()} variant='ghost'>
                 {tCommon('cancel')}

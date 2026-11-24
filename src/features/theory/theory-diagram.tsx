@@ -1,10 +1,14 @@
 import {
+  Activity,
   ArrowRight,
   Ban,
   CircleDot,
   CircleHelp,
   CircleSlash2,
+  Clock3,
+  Coffee,
   Lightbulb,
+  Repeat,
   ShieldCheck,
   Target,
   User,
@@ -12,7 +16,13 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-export type TheoryDiagramVariant = 'timeline' | 'branches' | 'present-simple' | 'articles';
+export type TheoryDiagramVariant =
+  | 'timeline'
+  | 'branches'
+  | 'present-simple'
+  | 'articles'
+  | 'have-got'
+  | 'present-continuous';
 
 export function TheoryDiagram({ variant }: { variant: TheoryDiagramVariant }) {
   const { t } = useTranslation('translation', { keyPrefix: 'theory.diagram' });
@@ -62,6 +72,56 @@ export function TheoryDiagram({ variant }: { variant: TheoryDiagramVariant }) {
           <p className='mt-3 font-mono text-lg font-semibold'>{t('articles.zero')}</p>
           <p className='mt-1 text-xs text-muted-foreground'>{t('articles.zeroDesc')}</p>
           <p className='mt-2 text-xs leading-5 text-muted-foreground'>{t('articles.zeroExample')}</p>
+        </div>
+      </section>
+    );
+  }
+
+  if (variant === 'present-continuous') {
+    return (
+      <section aria-label={t('label')} className='my-8 grid gap-3 sm:grid-cols-3'>
+        <div className='rounded-2xl border border-primary/30 bg-accent/60 p-4'>
+          <Activity className='size-5 text-primary' />
+          <p className='mt-3 text-xs text-muted-foreground'>{t('presentContinuous.form')}</p>
+          <p className='font-mono text-lg font-semibold'>{t('presentContinuous.formValue')}</p>
+          <p className='mt-2 text-xs leading-5 text-muted-foreground'>{t('presentContinuous.formExample')}</p>
+        </div>
+        <div className='rounded-2xl border border-warning/30 bg-warning/5 p-4'>
+          <Clock3 className='size-5 text-warning' />
+          <p className='mt-3 text-xs text-muted-foreground'>{t('presentContinuous.now')}</p>
+          <p className='font-mono text-lg font-semibold'>{t('presentContinuous.nowValue')}</p>
+          <p className='mt-2 text-xs leading-5 text-muted-foreground'>{t('presentContinuous.nowExample')}</p>
+        </div>
+        <div className='rounded-2xl border bg-card p-4'>
+          <Repeat className='size-5 text-muted-foreground' />
+          <p className='mt-3 text-xs text-muted-foreground'>{t('presentContinuous.contrast')}</p>
+          <p className='font-mono text-lg font-semibold'>{t('presentContinuous.contrastValue')}</p>
+          <p className='mt-2 text-xs leading-5 text-muted-foreground'>{t('presentContinuous.contrastExample')}</p>
+        </div>
+      </section>
+    );
+  }
+
+  if (variant === 'have-got') {
+    return (
+      <section aria-label={t('label')} className='my-8 grid gap-3 sm:grid-cols-3'>
+        <div className='rounded-2xl border border-primary/30 bg-accent/60 p-4'>
+          <CircleDot className='size-5 text-primary' />
+          <p className='mt-3 text-xs text-muted-foreground'>{t('haveGot.own')}</p>
+          <p className='font-mono text-lg font-semibold'>{t('haveGot.ownValue')}</p>
+          <p className='mt-2 text-xs leading-5 text-muted-foreground'>{t('haveGot.ownExample')}</p>
+        </div>
+        <div className='rounded-2xl border border-warning/30 bg-warning/5 p-4'>
+          <Coffee className='size-5 text-warning' />
+          <p className='mt-3 text-xs text-muted-foreground'>{t('haveGot.action')}</p>
+          <p className='font-mono text-lg font-semibold'>{t('haveGot.actionValue')}</p>
+          <p className='mt-2 text-xs leading-5 text-muted-foreground'>{t('haveGot.actionExample')}</p>
+        </div>
+        <div className='rounded-2xl border bg-card p-4'>
+          <CircleHelp className='size-5 text-muted-foreground' />
+          <p className='mt-3 text-xs text-muted-foreground'>{t('haveGot.question')}</p>
+          <p className='font-mono text-lg font-semibold'>{t('haveGot.questionValue')}</p>
+          <p className='mt-2 text-xs leading-5 text-muted-foreground'>{t('haveGot.questionExample')}</p>
         </div>
       </section>
     );

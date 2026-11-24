@@ -204,7 +204,8 @@
       "writingTasks": "Writing tasks",
       "writingTasksShort": "Writing",
       "clozeExercises": "Cloze exercises",
-      "clozeExercisesShort": "Gaps"
+      "clozeExercisesShort": "Gaps",
+      "oneTypeHint": "You can keep only one task type, but not zero of both."
     },
     "generate": {
       "action": "Generate test",
@@ -263,11 +264,16 @@
       "hint": "Answers are saved automatically.",
       "incompleteTitle": "The test is incomplete",
       "incompleteText": "Fill in all gaps and writing tasks. Remaining: {{writing}} writing, {{cloze}} gaps.",
+      "incompleteTextWritingOnly": "Writing tasks left: {{writing}}.",
+      "incompleteTextClozeOnly": "Gaps left: {{cloze}}.",
       "confirmTitle": "Submit an incomplete test?",
       "confirmText": "Incomplete tasks will receive a low score.",
       "confirmAction": "Submit anyway",
       "evaluating": "AI is checking your writing…",
       "evaluatingHint": "Usually takes 10–30 seconds. Your answers are already saved.",
+      "checkingCloze": "Checking the gaps…",
+      "checkingClozeHint": "The answers are checked automatically.",
+      "clozeOnlySummary": "The gaps were checked automatically. This test had no writing part.",
       "failed": "Could not evaluate the test",
       "retry": "Retry evaluation"
     }
@@ -369,9 +375,11 @@
     "nextReview": "Next review",
     "reviewIn": "in {{count}} days",
     "reviewExplanation": "The interval is based on your score and the AI recommendation.",
+    "reviewExplanationAuto": "The interval is based on your score and attempt history.",
     "writing": "Writing",
     "cloze": "Gaps",
     "summary": "AI feedback",
+    "summaryAuto": "Summary",
     "strengths": "Strengths",
     "improvements": "What to improve",
     "corrections": "Corrections",
@@ -420,6 +428,28 @@
         "baseExample": "I work here.",
         "thirdExample": "She works here.",
         "questionsExample": "Does she work here?"
+      },
+      "haveGot": {
+        "own": "Possession and states",
+        "ownValue": "have = have got",
+        "ownExample": "She's got a car. = She has a car.",
+        "action": "Action or experience",
+        "actionValue": "only have",
+        "actionExample": "I have breakfast at 8.",
+        "question": "Questions and negatives",
+        "questionValue": "Have you got…?",
+        "questionExample": "I haven't got time."
+      },
+      "presentContinuous": {
+        "form": "Form",
+        "formValue": "am/is/are + V-ing",
+        "formExample": "She is working now.",
+        "now": "Now and temporary",
+        "nowValue": "now / today",
+        "nowExample": "I'm working from home today.",
+        "contrast": "Habit — Simple",
+        "contrastValue": "V1 / V-s",
+        "contrastExample": "I work every day, but today I'm working late."
       },
       "articles": {
         "indefinite": "a / an",

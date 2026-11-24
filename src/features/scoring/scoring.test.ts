@@ -42,6 +42,11 @@ describe('scoring', () => {
     expect(calculateAttemptScore(50, 50)).toBe(50);
   });
 
+  it('uses only the available section for single-type tests', () => {
+    expect(calculateAttemptScore(80, 0, { writing: 0.6, cloze: 0 })).toBe(80);
+    expect(calculateAttemptScore(0, 90, { writing: 0, cloze: 0.4 })).toBe(90);
+  });
+
   it('moves mastery less as the attempt history grows', () => {
     expect(getMasteryAlpha(0)).toBe(0.6);
     expect(getMasteryAlpha(1)).toBe(0.5);
