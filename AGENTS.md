@@ -194,6 +194,7 @@ Rules:
 ## PWA
 
 - Keep `vite-sw.js` unless intentionally redesigning PWA behavior.
+- Keep `registerType: 'autoUpdate'` so a new build replaces an old layout on the next app launch.
 - Preserve manifest generation and runtime caching.
 - Do not edit generated icons or service worker artifacts manually.
 - Validate PWA behavior after config changes.
