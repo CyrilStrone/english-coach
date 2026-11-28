@@ -1,15 +1,12 @@
 import { SelectLanguage } from '@local/components/select-language';
 import { ThemeToggle } from '@local/components/theme-toggle';
 import { Badge } from '@local/components/ui/badge';
-import { usePWA } from '@local/contexts/context-pwa';
 import { useOnlineStatus } from '@local/core/hooks/use-online-status';
 import { cn } from '@local/lib/utils';
 
 import { Link, Outlet, useRouterState } from '@tanstack/react-router';
 import { BookOpen, BookOpenCheck, ChartNoAxesColumn, GraduationCap, Layers, Sparkles, WifiOff } from 'lucide-react';
-import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner';
 
 const NAV_ITEMS = [
   {
@@ -43,21 +40,6 @@ export function LayoutApp() {
   const { t } = useTranslation('translation');
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const online = useOnlineStatus();
-  const pwa = usePWA(['isUpdateAvailable', 'updateApp']);
-
-  useEffect(() => {
-    if (!pwa.isUpdateAvailable) return;
-
-    toast(t('pwa.updateTitle'), {
-      id: 'pwa-update',
-      description: t('pwa.updateText'),
-      duration: Number.POSITIVE_INFINITY,
-      action: {
-        label: t('pwa.updateAction'),
-        onClick: pwa.updateApp,
-      },
-    });
-  }, [pwa.isUpdateAvailable, pwa.updateApp, t]);
 
   return (
     <div className='min-h-screen bg-background text-foreground'>
@@ -131,7 +113,7 @@ export function LayoutApp() {
           </div>
         )}
 
-        <main className='mx-auto w-full max-w-6xl px-4 pt-6 pb-28 sm:px-6 lg:px-8 lg:pt-10 lg:pb-14'>
+        <main className='mx-auto w-full min-w-0 max-w-6xl overflow-x-clip px-4 pt-6 pb-28 sm:px-6 lg:px-8 lg:pt-10 lg:pb-14'>
           <Outlet />
         </main>
       </div>

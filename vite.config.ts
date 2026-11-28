@@ -26,13 +26,11 @@ export default defineConfig(({ command }) => {
   const publicBasePath = VITE_BASE_PATH.endsWith('/') ? VITE_BASE_PATH : `${VITE_BASE_PATH}/`;
   const htmlPublicBasePath = command === 'serve' ? '/' : publicBasePath;
 
-const environmentValue = env.VITE_NODE_ENV ?? "prod";
-  if (!["prod", "dev", "test"].includes(environmentValue)) {
-    throw new Error(
-      `VITE_NODE_ENV must be one of prod, dev, test. Got: ${environmentValue}`,
-    );
+  const environmentValue = env.VITE_NODE_ENV ?? 'prod';
+  if (!['prod', 'dev', 'test'].includes(environmentValue)) {
+    throw new Error(`VITE_NODE_ENV must be one of prod, dev, test. Got: ${environmentValue}`);
   }
-  const environment = environmentValue as "prod" | "dev" | "test";
+  const environment = environmentValue as 'prod' | 'dev' | 'test';
   const robotsMeta = {
     prod: 'index, follow',
     dev: 'noindex, nofollow',
@@ -98,7 +96,9 @@ const environmentValue = env.VITE_NODE_ENV ?? "prod";
       VitePWA({
         filename: 'vite-sw.js', //!!! НИКОГДА НЕ МЕНЯТЬ !!!
         strategies: 'generateSW',
-        registerType: 'prompt',
+        // Mobile browsers shrink pages that overflow, so nobody may sit on an old layout.
+        // Auto-update activates a new build on the next app launch instead of waiting for a tap.
+        registerType: 'autoUpdate',
         includeManifestIcons: false,
         injectRegister: null,
         workbox: {
