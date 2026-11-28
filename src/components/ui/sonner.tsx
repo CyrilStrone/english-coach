@@ -8,7 +8,10 @@ export function Toaster(props: ToasterProps) {
   return (
     <Sonner
       className='toaster group'
-      position='top-right'
+      closeButton
+      mobileOffset={{ bottom: 88, right: 16 }}
+      offset={{ bottom: 16, right: 16 }}
+      position='bottom-right'
       richColors
       theme={resolvedTheme}
       toastOptions={{
