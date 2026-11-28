@@ -90,11 +90,11 @@ export function LayoutApp() {
 
       <div className='lg:pl-[272px]'>
         <header className='sticky top-0 z-20 flex h-16 items-center justify-between border-b bg-background/85 px-4 backdrop-blur lg:hidden'>
-          <Link className='flex items-center gap-2' to='/practice'>
-            <span className='flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground'>
+          <Link className='flex min-w-0 items-center gap-2' to='/practice'>
+            <span className='flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground'>
               <GraduationCap className='size-4' />
             </span>
-            <span className='text-sm font-semibold'>{t('app.name')}</span>
+            <span className='hidden truncate text-sm font-semibold min-[360px]:block'>{t('app.name')}</span>
           </Link>
           <div className='flex items-center gap-1'>
             <SelectLanguage compact />
