@@ -27,11 +27,11 @@ import { readApiKey } from '@local/features/storage/api-key';
 import { useStorage } from '@local/features/storage/storage.provider';
 import { getTopic, TOPICS } from '@local/features/topics/topics.registry';
 import { TOPIC_LEVELS, type TopicConfig, type TopicLevel } from '@local/features/topics/topics.schema';
-import { cn, localizedText } from '@local/lib/utils';
+import { cn, formatDate, localizedText } from '@local/lib/utils';
 
 import { useLiveQuery } from '@tanstack/react-db';
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
-import { Layers, LoaderCircle, Play, Settings2, X } from 'lucide-react';
+import { ArrowRight, Layers, LoaderCircle, Play, Settings2, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -86,6 +86,13 @@ export function CardsSetup({ onRunningChange }: { onRunningChange?: (running: bo
   const reviewTopics = useMemo(
     () => pickReviewTopics({ progress, cards: cardProgress, limit: 3 }),
     [progress, cardProgress],
+  );
+  const recentSessions = useMemo(
+    () =>
+      [...(cardSessionRows ?? [])]
+        .sort((a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime())
+        .slice(0, 5),
+    [cardSessionRows],
   );
 
   const [mode, setMode] = useState<CardDeckMode>('topic');
@@ -211,6 +218,15 @@ export function CardsSetup({ onRunningChange }: { onRunningChange?: (running: bo
       replace: true,
       resetScroll: false,
     });
+  };
+
+  const openRecentSession = (session: CardSession) => {
+    if (session.status === 'completed') {
+      void navigate({ params: { sessionId: session.id }, to: '/progress/cards/$sessionId' });
+      return;
+    }
+
+    void navigate({ search: { replay: session.id, type: 'cards' }, to: '/tests' });
   };
 
   const runGeneration = async (topics: TopicConfig[], settings: CardGenerationSettings, deckMode: CardDeckMode) => {
@@ -659,6 +675,72 @@ export function CardsSetup({ onRunningChange }: { onRunningChange?: (running: bo
                     ))}
                   </div>
                 </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>{t('recent.title')}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {recentSessions.length === 0 ? (
+                  <p className='rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground'>
+                    {t('recent.empty')}
+                  </p>
+                ) : (
+                  <div className='divide-y'>
+                    {recentSessions.map((session) => {
+                      const notCompleted = session.status !== 'completed';
+                      const totalCards = session.deck?.cards.length ?? session.cardCount;
+                      const statusLabel =
+                        session.status === 'created'
+                          ? t('recent.created')
+                          : session.status === 'incomplete'
+                            ? t('recent.incomplete')
+                            : t('recent.completed');
+
+                      return (
+                        <button
+                          className='flex w-full items-center justify-between gap-3 py-3 text-left transition-colors first:pt-0 last:pb-0 hover:text-primary'
+                          key={session.id}
+                          onClick={() => openRecentSession(session)}
+                          type='button'
+                        >
+                          <span className='min-w-0'>
+                            <span className='flex items-center gap-2'>
+                              <span className='truncate text-sm font-medium'>
+                                {session.deck?.title ??
+                                  (session.mode === 'review' ? t('mode.review') : session.topicIds.join(', '))}
+                              </span>
+                              <Badge
+                                variant={
+                                  session.status === 'completed'
+                                    ? 'success'
+                                    : session.status === 'incomplete'
+                                      ? 'warning'
+                                      : 'outline'
+                                }
+                              >
+                                {statusLabel}
+                              </Badge>
+                            </span>
+                            <span className='mt-0.5 block text-xs text-muted-foreground'>
+                              {formatDate(session.completedAt, i18n.language, {
+                                dateStyle: 'medium',
+                                timeStyle: 'short',
+                              })}
+                              {' · '}
+                              {notCompleted
+                                ? t('recent.progress', { done: session.cardCount, total: totalCards })
+                                : `${session.score}%`}
+                            </span>
+                          </span>
+                          <ArrowRight className='size-4 shrink-0 text-muted-foreground' />
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </CardContent>
             </Card>
           </div>

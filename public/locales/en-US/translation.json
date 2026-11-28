@@ -214,8 +214,8 @@
       "retry": "Replay"
     },
     "history": {
-      "title": "Review history",
-      "description": "Recently reviewed sections. Open a result or replay the same tasks.",
+      "title": "Recent reviews",
+      "description": "Created and completed sections: continue, open the result, or replay.",
       "empty": "No reviews yet.",
       "replay": "Replay",
       "continue": "Continue",
@@ -389,6 +389,14 @@
     "subtitle": "Short tasks: pick the right word or spot the mistake.",
     "replayMissing": "This deck has no saved cards. Generate a new one.",
     "progressSaved": "Progress saved to history.",
+    "recent": {
+      "title": "Recent decks",
+      "empty": "No decks yet. Build the first one.",
+      "created": "Created",
+      "incomplete": "Unfinished",
+      "completed": "Completed",
+      "progress": "{{done}} of {{total}}"
+    },
     "providerMissing": {
       "title": "Set up AI first",
       "text": "Card generation needs a verified provider and model.",
