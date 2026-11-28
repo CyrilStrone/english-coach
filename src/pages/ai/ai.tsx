@@ -394,8 +394,8 @@ export function PageAi() {
     <div className='space-y-8'>
       <PageHeader description={t('subtitle')} title={t('title')} />
 
-      <div className='grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]'>
-        <div className='space-y-6'>
+      <div className='grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]'>
+        <div className='min-w-0 space-y-6'>
           <Card>
             <CardHeader>
               <CardTitle className='flex items-center gap-2'>

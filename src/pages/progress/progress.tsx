@@ -87,7 +87,7 @@ export function PageProgress() {
     <div className='space-y-8'>
       <PageHeader description={t('subtitle')} title={t('title')} />
 
-      <div className='grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]'>
+      <div className='grid grid-cols-1 gap-6 lg:grid-cols-[320px_minmax(0,1fr)]'>
         <Card className='relative overflow-hidden'>
           <div className='surface-grid absolute inset-0 opacity-40' />
           <CardContent className='relative flex flex-col items-center gap-4 text-center'>

@@ -113,8 +113,8 @@ export function PageTheoryTopic() {
         <div className='mt-3 max-h-64 overflow-y-auto'>{toc}</div>
       </details>
 
-      <div className='grid gap-8 lg:grid-cols-[minmax(0,1fr)_230px]'>
-        <div className='space-y-6'>
+      <div className='grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_230px]'>
+        <div className='min-w-0 space-y-6'>
           <Card className='p-0'>
             <CardContent className='p-5 sm:p-8'>
               <TheoryMarkdown markdown={markdown} />

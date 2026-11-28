@@ -221,8 +221,8 @@ export function PagePractice() {
         </Card>
       )}
 
-      <div className='grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]'>
-        <div className='space-y-6'>
+      <div className='grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]'>
+        <div className='min-w-0 space-y-6'>
           <Card>
             <CardHeader>
               <div className='flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between'>

@@ -179,6 +179,7 @@ Rules:
 - Do not animate the sidebar or header during route transitions.
 - Do not add shared-element morphing for titles or cards.
 - Respect `prefers-reduced-motion: reduce` for any remaining motion.
+- Do not allow horizontal page scrolling; constrain grid children with `min-w-0` and keep wide tables inside their own scroll container.
 - Avoid hardcoded UI strings; use i18n keys.
 
 ## Internationalization

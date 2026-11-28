@@ -95,6 +95,7 @@
   html {
     scroll-behavior: smooth;
     scrollbar-gutter: stable;
+    overflow-x: clip;
   }
 
   body {
@@ -105,6 +106,7 @@
     font-family: var(--font-sans);
     font-synthesis-weight: none;
     text-rendering: optimizeLegibility;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
   }
 
