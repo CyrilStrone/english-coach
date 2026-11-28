@@ -1,0 +1,214 @@
+{
+  "id": "present-perfect",
+  "version": 1,
+  "level": "B1",
+  "title": {
+    "ru-RU": "Present Perfect",
+    "en-US": "Present Perfect"
+  },
+  "description": {
+    "ru-RU": "Прошлое действие с результатом сейчас, опыт, незаконченный период и for/since — и чем это отличается от Past Simple.",
+    "en-US": "A past action with a result now, experience, an unfinished period, and for/since — and how it differs from the past simple."
+  },
+  "rules": [
+    {
+      "id": "present-perfect-forms",
+      "name": "present perfect",
+      "summary": "Form the present perfect with have/has + past participle, including irregular participles.",
+      "keyPoints": [
+        "I / you / we / they have done",
+        "he / she / it has done",
+        "haven't / hasn't + past participle",
+        "Have/Has + subject + past participle?"
+      ],
+      "examples": [
+        "I have finished my work.",
+        "She has lost her key.",
+        "They haven't arrived yet.",
+        "Have you seen this film?"
+      ]
+    },
+    {
+      "id": "present-perfect-result",
+      "name": "result now",
+      "summary": "Use the present perfect when a past action has a result or connection with now.",
+      "keyPoints": [
+        "the result matters now",
+        "new or recent information",
+        "just / already / yet",
+        "gone to vs been to"
+      ],
+      "examples": [
+        "I've lost my key. I can't get in.",
+        "She has gone to Italy.",
+        "I've just had lunch.",
+        "Have you finished yet?"
+      ]
+    },
+    {
+      "id": "present-perfect-experience",
+      "name": "experience",
+      "summary": "Use the present perfect for life experience with ever/never and been to.",
+      "keyPoints": [
+        "Have you ever been to China?",
+        "I've never eaten caviar.",
+        "She has read it three times.",
+        "It's the first time I've driven a car."
+      ],
+      "examples": [
+        "I've been to lots of places.",
+        "Have you ever ridden a horse?",
+        "I've never had a car.",
+        "This is the second time this has happened."
+      ]
+    },
+    {
+      "id": "present-perfect-unfinished",
+      "name": "unfinished time",
+      "summary": "Use the present perfect for a period that continues up to now: today, this week, recently, for and since.",
+      "keyPoints": [
+        "today / this week / this year",
+        "recently / so far / since I arrived",
+        "for + period, since + start",
+        "how long have you ...?"
+      ],
+      "examples": [
+        "I've drunk four cups of coffee today.",
+        "It hasn't rained this week.",
+        "I've known him for years.",
+        "She has lived here since 2010."
+      ]
+    },
+    {
+      "id": "present-perfect-vs-past-simple",
+      "name": "present perfect vs past simple",
+      "summary": "Use the past simple for a finished time and the present perfect for a result or an unfinished period.",
+      "keyPoints": [
+        "yesterday / last week / in 2010 / ago → past simple",
+        "today / this week / recently → present perfect",
+        "When did ...? → past simple",
+        "no present perfect with a finished time"
+      ],
+      "examples": ["I saw him yesterday.", "I have seen him today.", "When did she leave?", "She has just left."]
+    }
+  ],
+  "generation": {
+    "writing": {
+      "tasks": 5,
+      "minWordsPerTask": 25
+    },
+    "cloze": {
+      "exercises": 5,
+      "blanksPerExercise": 2,
+      "distractorsPerExercise": 2
+    }
+  },
+  "answerBank": [
+    "have",
+    "has",
+    "haven't",
+    "hasn't",
+    "for",
+    "since",
+    "ever",
+    "never",
+    "just",
+    "already",
+    "yet",
+    "worked",
+    "played",
+    "studied",
+    "watched",
+    "started",
+    "lived",
+    "stopped",
+    "invited",
+    "decided",
+    "enjoyed",
+    "finished",
+    "cooked",
+    "walked",
+    "visited",
+    "happened",
+    "arrived",
+    "called",
+    "helped",
+    "liked",
+    "wanted",
+    "talked",
+    "listened",
+    "looked",
+    "opened",
+    "asked",
+    "answered",
+    "cleaned",
+    "danced",
+    "smiled",
+    "hoped",
+    "planned",
+    "preferred",
+    "been",
+    "gone",
+    "done",
+    "had",
+    "made",
+    "got",
+    "come",
+    "written",
+    "eaten",
+    "drunk",
+    "bought",
+    "caught",
+    "found",
+    "given",
+    "known",
+    "left",
+    "met",
+    "taken",
+    "told",
+    "thought",
+    "seen",
+    "lost",
+    "read",
+    "run",
+    "spoken",
+    "spent",
+    "won",
+    "worn",
+    "broken",
+    "brought",
+    "built",
+    "chosen",
+    "driven",
+    "heard",
+    "kept",
+    "paid",
+    "put",
+    "sent",
+    "shut",
+    "taught",
+    "thrown",
+    "woken",
+    "forgotten",
+    "fallen",
+    "felt",
+    "flown",
+    "sold",
+    "sat",
+    "slept",
+    "stood",
+    "understood"
+  ],
+  "promptNotes": [
+    "Use have/has + past participle and test both regular and irregular participles: finished, seen, written, been, gone.",
+    "Include result-now situations: I've lost my key, she has gone out, he has cut his finger.",
+    "Test just, already and yet in natural positions, including questions and negatives.",
+    "Test experience with ever/never and been to: Have you ever been to China? I've never eaten caviar.",
+    "Test unfinished periods with today, this week, this year, recently, so far, for and since.",
+    "Include a contrast between present perfect and past simple; never use the present perfect with yesterday, last week, in 2010, or a finished time.",
+    "Use When did ...? with the past simple, not the present perfect.",
+    "Include gone to (= there now) versus been to (= visited and returned).",
+    "Questions and negatives use have/has: Have you seen it? / I haven't finished yet.",
+    "For cloze, use only forms from the answer bank so every answer stays unambiguous."
+  ]
+}

@@ -3,36 +3,35 @@
   "version": 1,
   "level": "B1",
   "title": {
-    "ru-RU": "Used to и must",
-    "en-US": "Used to & must"
+    "ru-RU": "Must",
+    "en-US": "Must"
   },
   "description": {
-    "ru-RU": "Прошлые привычки и состояния, сильные обязательства и уверенные выводы.",
-    "en-US": "Past habits and states, strong obligations, and confident deductions."
+    "ru-RU": "Сильные обязанности, запреты и уверенные выводы: must, mustn't, must be и разница с have to.",
+    "en-US": "Strong obligations, prohibitions, and confident deductions: must, mustn't, must be, and the difference from have to."
   },
   "rules": [
     {
-      "id": "used-to",
-      "name": "used to",
-      "summary": "Past habits and states that are no longer true.",
-      "keyPoints": ["used to + infinitive", "didn't use to + infinitive", "Did you use to...?"],
-      "examples": [
-        "I used to walk to school every day.",
-        "She didn't use to like coffee.",
-        "Did you use to live in Moscow?"
-      ]
-    },
-    {
       "id": "must",
       "name": "must",
-      "summary": "Strong obligation, rules, and confident deduction.",
-      "keyPoints": ["must + infinitive", "mustn't = prohibition", "must be = confident deduction"],
-      "examples": ["You must wear a seatbelt.", "Passengers mustn't smoke here.", "He must be tired after the trip."]
+      "summary": "Must expresses strong obligation, prohibition in the negative, and confident deduction.",
+      "keyPoints": [
+        "must + V1, no to",
+        "no -s for he/she/it",
+        "mustn't = prohibition",
+        "must be = confident deduction"
+      ],
+      "examples": [
+        "You must wear a seatbelt.",
+        "Passengers mustn't smoke here.",
+        "He must be tired after the trip.",
+        "I must finish this today."
+      ]
     }
   ],
   "generation": {
     "writing": {
-      "tasks": 2,
+      "tasks": 3,
       "minWordsPerTask": 25
     },
     "cloze": {
@@ -41,5 +40,12 @@
       "distractorsPerExercise": 2
     }
   },
-  "answerBank": ["used to", "didn't use to", "did not use to", "must", "mustn't", "must not"]
+  "answerBank": ["must", "mustn't", "must not", "have to", "has to", "don't have to", "doesn't have to"],
+  "promptNotes": [
+    "Test must for strong obligation and rules: You must wear a seatbelt.",
+    "Test mustn't for prohibition: You mustn't smoke here.",
+    "Test must be / must have for confident deduction: He must be tired; She must have left.",
+    "Do not add to or -s after must, and do not use don't must.",
+    "Contrast mustn't (prohibition) with don't have to (no obligation)."
+  ]
 }

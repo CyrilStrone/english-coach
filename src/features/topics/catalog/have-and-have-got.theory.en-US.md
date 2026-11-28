@@ -11,39 +11,29 @@ For possession, **have** and **have got** mean the same thing:
 ```theory-have-got
 ```
 
-> **Key rule.** For possession, relationships, characteristics, illnesses, and appointments, you can use **have** or **have got**. For actions and experiences, use only **have**.
+> **Key rule.** For possession, relationships, characteristics, illnesses, and appointments, you can use **have** or **have got**. For actions and experiences, use only **have** without **got**; the continuous is possible here: **I have breakfast** / **I'm having breakfast**.
 
 ## Forms of have got
 
-Here are all the forms by person: full, contracted, negative, question, and short answer.
+The forms are grouped by pattern instead of repeating every pronoun: `I / you / we / they` and `he / she / it` follow the same rules, only `have / has` changes.
 
 ### Affirmative
 
-| Person | Full form | Contraction | Example |
+| Subject | Full form | Contraction | Example |
 | --- | --- | --- | --- |
-| I | I **have got** | I **'ve got** | I **'ve got** a bike. |
-| you | you **have got** | you **'ve got** | You **'ve got** a message. |
-| he | he **has got** | he **'s got** | He **'s got** a brother. |
-| she | she **has got** | she **'s got** | She **'s got** a headache. |
-| it | it **has got** | it **'s got** | It **'s got** a big garden. |
-| we | we **have got** | we **'ve got** | We **'ve got** time. |
-| they | they **have got** | they **'ve got** | They **'ve got** a new car. |
+| I / you / we / they | **have got** | **'ve got** | They **'ve got** a new car. |
+| he / she / it | **has got** | **'s got** | She **'s got** a headache. |
 
-> **Note.** `he's got` = `he has got`, not `he is got`. Before `got`, the contraction `'s` always means **has**.
+> `he's got` = `he has got`, not `he is got`. Before `got`, the contraction `'s` always means **has**.
 
 ### Negative
 
-| Person | Full form | Usual contraction | Informal variant | Example |
+| Subject | Full form | Usual contraction | Informal variant | Example |
 | --- | --- | --- | --- | --- |
-| I | I **have not got** | I **haven't got** | I **'ve not got** | I **haven't got** a car. |
-| you | you **have not got** | you **haven't got** | you **'ve not got** | You **haven't got** a ticket. |
-| he | he **has not got** | he **hasn't got** | he **'s not got** | He **hasn't got** a job. |
-| she | she **has not got** | she **hasn't got** | she **'s not got** | She **hasn't got** a sister. |
-| it | it **has not got** | it **hasn't got** | it **'s not got** | It **hasn't got** a garden. |
-| we | we **have not got** | we **haven't got** | we **'ve not got** | We **haven't got** much time. |
-| they | they **have not got** | they **haven't got** | they **'ve not got** | They **haven't got** a car. |
+| I / you / we / they | **have not got** | **haven't got** | **'ve not got** | I **haven't got** a car. |
+| he / she / it | **has not got** | **hasn't got** | **'s not got** | She **hasn't got** a car. |
 
-> **Nuance.** `I've not got` and `he's not got` occur in informal speech, especially in British English, but **haven't got / hasn't got** is the usual pattern. In formal writing, use **have not got / has not got** or plain **have / has** with **do/does**.
+> `I've not got` and `he's not got` occur in informal speech, especially in British English. The usual pattern is **haven't got / hasn't got**. In formal writing, use **have not got / has not got**.
 
 There is also a variant with **no**:
 
@@ -52,22 +42,16 @@ There is also a variant with **no**:
 
 ### Questions
 
-| Person | Question | Example |
+| Subject | Question | Example |
 | --- | --- | --- |
-| I | **Have I got …?** | **Have I got** time? |
-| you | **Have you got …?** | **Have you got** a minute? |
-| he | **Has he got …?** | **Has he got** a car? |
-| she | **Has she got …?** | **Has she got** any brothers or sisters? |
-| it | **Has it got …?** | **Has it got** a garden? |
-| we | **Have we got …?** | **Have we got** enough food? |
-| they | **Have they got …?** | **Have they got** children? |
+| I / you / we / they | **Have** … **got …?** | **Have you got** a minute? |
+| he / she / it | **Has** … **got …?** | **Has she got** a car? |
 
-Questions with a question word:
+With a question word:
 
 - **What have** you **got** in your bag?
 - **How many** brothers **have** you **got**?
 - **What has** she **got** in her hand?
-- **Why have** they **got** two cars?
 
 Tag questions:
 
@@ -76,7 +60,7 @@ Tag questions:
 
 Negative questions:
 
-| Informal form | Full form | Example |
+| Informal | Full form | Example |
 | --- | --- | --- |
 | **Haven't you got …?** | **Have you not got …?** | **Haven't you got** a car? |
 | **Hasn't she got …?** | **Has she not got …?** | **Hasn't she got** a ticket? |
@@ -87,41 +71,36 @@ Negative questions:
 
 | Question | Yes | No |
 | --- | --- | --- |
-| Have I got …? | Yes, I **have**. | No, I **haven't**. |
-| Have you got …? | Yes, you **have**. | No, you **haven't**. |
-| Has he got …? | Yes, he **has**. | No, he **hasn't**. |
-| Has she got …? | Yes, she **has**. | No, she **hasn't**. |
-| Has it got …? | Yes, it **has**. | No, it **hasn't**. |
-| Have we got …? | Yes, we **have**. | No, we **haven't**. |
-| Have they got …? | Yes, they **have**. | No, they **haven't**. |
+| Have I / you / we / they got …? | Yes, I / you / we / they **have**. | No, I / you / we / they **haven't**. |
+| Has he / she / it got …? | Yes, he / she / it **has**. | No, he / she / it **hasn't**. |
 
 > Do not repeat **got** in a short answer:
 >
 > - ✅ Yes, I **have**. / No, she **hasn't**.
 > - ❌ Yes, I **have got**. / No, she **hasn't got**.
 
-### Have without got: all forms
+### Have without got: present
 
-This has the same meaning but is neutral, formal, or American. Here **do / does** appear.
-
-| Person | Affirmative | Negative | Question |
+| Subject | Affirmative | Negative | Question |
 | --- | --- | --- | --- |
-| I | I **have** / I **'ve** | I **do not have** / I **don't have** | **Do I have …?** |
-| you | you **have** / you **'ve** | you **do not have** / you **don't have** | **Do you have …?** |
-| he | he **has** / he **'s** | he **does not have** / he **doesn't have** | **Does he have …?** |
-| she | she **has** / she **'s** | she **does not have** / she **doesn't have** | **Does she have …?** |
-| it | it **has** / it **'s** | it **does not have** / it **doesn't have** | **Does it have …?** |
-| we | we **have** / we **'ve** | we **do not have** / we **don't have** | **Do we have …?** |
-| they | they **have** / they **'ve** | they **do not have** / they **don't have** | **Do they have …?** |
+| I / you / we / they | **have** / **'ve** | **do not have** / **don't have** | **Do … have …?** |
+| he / she / it | **has** / **'s** | **does not have** / **doesn't have** | **Does … have …?** |
 
 Short answers:
 
 - Yes, I **do**. / No, I **don't**.
 - Yes, she **does**. / No, she **doesn't**.
 
-### The past
+Three acceptable question and negative patterns:
 
-For possession in the past, use **had** for every person. **Have got** is not used in the simple past.
+| Neutral / American English | Informal / British English | Formal / less usual |
+| --- | --- | --- |
+| **Do you have** a car? | **Have you got** a car? | **Have you** a car? |
+| I **don't have** a car. | I **haven't got** a car. | I **haven't** a car. |
+
+Do not mix the patterns: ❌ **Do you have got** a car? / ❌ I **don't have got** a car.
+
+### The past
 
 | Type | Form | Example |
 | --- | --- | --- |
@@ -133,92 +112,44 @@ For possession in the past, use **had** for every person. **Have got** is not us
 
 - ✅ Lisa **had** long hair.
 - ❌ Lisa **had got** long hair. — not for simple past possession.
-- ✅ **Did you have** a car?
-- ❌ **Had you** a car? — old-fashioned/formal; not needed in everyday speech.
 
-### What have got cannot do
+### Limits of have got
 
 | Limitation | ❌ Wrong | ✅ Correct |
 | --- | --- | --- |
 | Present only | I **will have got** a car. | I **will have** a car. |
 | No simple past | I **had got** a car. | I **had** a car. |
-| No continuous | I **'m having got** a car. | I **have** / **'ve got** a car. |
+| No continuous for possession | I **'m having** a car. | I **have** / **'ve got** a car. |
 | No do/does | **Do you have got** a car? | **Have you got** a car? |
 | No infinitive for possession | I want **to have got** a car. | I want **to have** a car. |
 
-> **Important.** Do not use **do / does** with **have got**:
->
-> - ✅ **Have** you **got** a car?
-> - ❌ **Do** you **have got** a car?
-> - ✅ She **hasn't got** a car.
-> - ❌ She **doesn't have got** a car.
-
 ## When we use have got
 
-We use **have got** for possession and states:
+**Have got** and **have** for possession are used for:
 
 - **possession:** I've got a bike. / They have got a big house.
 - **relationships:** She's got two sisters. / He's got a new girlfriend.
 - **characteristics:** It's got a big garden. / She's got a lovely voice.
 - **illnesses and health:** I've got a cold. / Have you got a headache?
-- **appointments and plans:** I've got a driving lesson tomorrow.
+- **appointments:** I've got a driving lesson tomorrow.
 
-In these meanings we do **not** use continuous forms:
+In these meanings we **do not use the continuous**:
 
 - ✅ We **have** / **'ve got** a nice room in the hotel.
 - ❌ We **are having** a nice room in the hotel.
 - ✅ She **has** / **'s got** a headache.
 - ❌ She **is having** a headache.
 
-Compare:
-
-- We **'re having** a great time. — an action, “spending time”.
-- We **'ve got** a nice room. — possession, “we have”.
-
-## Questions and negatives: three patterns
-
-Plain **have** needs **do / does**. **Have got** does not. There is also a third, more formal and less common pattern: **have** without **do** and without **got**.
-
-| Meaning | Neutral / American English | Informal / British English | Formal / less usual |
-| --- | --- | --- | --- |
-| Question | **Do you have** any questions? | **Have you got** any questions? | **Have you** any questions? |
-| Question | **Does she have** a car? | **Has she got** a car? | **Has she** a car? |
-| Negative | I **don't have** any questions. | I **haven't got** any questions. | I **haven't** any questions. |
-| Negative | She **doesn't have** a car. | She **hasn't got** a car. | She **hasn't** a car. |
-
-In everyday speech, use the first two patterns. The third sounds formal and old-fashioned.
-
-Do not mix the patterns:
-
-- ✅ **Do you have** a car? / **Have you got** a car?
-- ❌ **Do you have got** a car?
-- ✅ I **don't have** a car. / I **haven't got** a car.
-- ❌ I **don't have got** a car.
-
-## The past
-
-For possession in the past, we normally use **had**, without **got**:
-
-- Lisa **had** long hair when she was a child.
-- ❌ Lisa **had got** long hair when she was a child. — not for simple past possession.
-
-Past questions and negatives use **did / didn't**:
-
-- **Did you have** a car when you lived in Paris?
-- I **didn't have** my phone, so I couldn't call you.
-- Lisa **had** long hair, **didn't she**?
-
-**Have got** exists only in the present. For the past and future, use forms of **have**:
-
-- I **had** a car. — not *I had got a car* for possession.
-- I **had to** work. — past obligation.
-- I **will have to** work. — future obligation.
+> **This rule is only about possession and states.** It does not mean that `have` can never be continuous. In `have a shower`, `have breakfast`, and `have a good time`, `have` means an action. There the continuous is possible, and `have got` is not. See the next section.
 
 ## Have + noun: actions and experiences
 
-Many expressions with **have** describe actions and experiences, not possession. **Have got is not possible** here:
+Many expressions with **have** describe actions and experiences, not possession. Here the situation is reversed:
 
-- **food:** have breakfast / lunch / dinner / a cup of coffee / a sandwich
+- **have got is not possible**;
+- **the continuous is possible:** He **'s having** a shower. / We **'re having** a great time.
+
+The expressions:- **food:** have breakfast / lunch / dinner / a cup of coffee / a sandwich
 - **care and rest:** have a bath / a shower / a swim / a break / a rest
 - **events:** have a party / a holiday / a good time / fun
 - **experience:** have an accident / an experience / a dream
@@ -237,11 +168,6 @@ Compare the two meanings of **have**:
 
 - I **have** a sandwich for lunch. — “I eat”, an action. Not *I've got a sandwich for lunch*.
 - I **have** / **I've got** some sandwiches. Would you like one? — possession.
-
-With actions, **continuous forms are possible**:
-
-- He **'s having** a shower. — he is taking a shower now.
-- We **'re having** a great time. — we are enjoying ourselves.
 
 Questions and negatives use **do / does / did**:
 

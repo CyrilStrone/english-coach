@@ -1,0 +1,135 @@
+{
+  "id": "past-perfect-continuous",
+  "version": 1,
+  "level": "B1",
+  "title": {
+    "ru-RU": "Past Perfect Continuous",
+    "en-US": "Past Perfect Continuous"
+  },
+  "description": {
+    "ru-RU": "Длительный процесс до другого прошлого события: had been + V-ing, длительность, видимый результат и отличия от Past Continuous.",
+    "en-US": "A longer process before another past event: had been + V-ing, duration, visible results, and contrasts with the past continuous."
+  },
+  "rules": [
+    {
+      "id": "past-perfect-continuous-forms",
+      "name": "past perfect continuous",
+      "summary": "Form the past perfect continuous with had been + verb-ing for every person.",
+      "keyPoints": [
+        "I / you / he / she / it / we / they had been doing",
+        "I'd been / he'd been",
+        "hadn't been + -ing",
+        "Had + subject + been + -ing?"
+      ],
+      "examples": [
+        "I had been working all day.",
+        "She'd been waiting for an hour.",
+        "They hadn't been listening.",
+        "Had you been running?"
+      ]
+    },
+    {
+      "id": "past-perfect-continuous-duration",
+      "name": "duration before past",
+      "summary": "Use the continuous for how long an activity had been happening before another past event.",
+      "keyPoints": [
+        "for + period / since + start",
+        "how long had you been ...?",
+        "activity before another past event",
+        "repeated actions up to a past point"
+      ],
+      "examples": [
+        "We'd been playing for half an hour when it started to rain.",
+        "She'd been working there for twelve years.",
+        "I'd been going there for years.",
+        "How long had you been waiting?"
+      ]
+    },
+    {
+      "id": "past-perfect-continuous-result",
+      "name": "result before past",
+      "summary": "Use the continuous when a recently stopped activity explains a visible result at a past moment.",
+      "keyPoints": [
+        "dirty, tired, wet, out of breath",
+        "the activity had just stopped",
+        "result at a past moment",
+        "process matters, not completion"
+      ],
+      "examples": [
+        "My hands were dirty because I'd been repairing my bike.",
+        "Tom was tired because he'd been working hard.",
+        "The ground was wet. It had been raining.",
+        "James was out of breath. He'd been running."
+      ]
+    },
+    {
+      "id": "past-perfect-continuous-contrasts",
+      "name": "perfect continuous contrasts",
+      "summary": "Contrast it with the present perfect continuous and the past continuous.",
+      "keyPoints": [
+        "before now → I've been doing",
+        "before a past moment → I'd been doing",
+        "in progress at a past time → I was doing",
+        "state verbs use the simple perfect"
+      ],
+      "examples": [
+        "I've been waiting for 20 minutes. / I'd been waiting for 20 minutes when the bus came.",
+        "It was raining. / It had been raining, so the ground was wet.",
+        "I'd known him for years.",
+        "She'd had long hair."
+      ]
+    }
+  ],
+  "generation": {
+    "writing": {
+      "tasks": 4,
+      "minWordsPerTask": 25
+    },
+    "cloze": {
+      "exercises": 5,
+      "blanksPerExercise": 2,
+      "distractorsPerExercise": 2
+    }
+  },
+  "answerBank": [
+    "had been",
+    "hadn't been",
+    "for",
+    "since",
+    "had been working",
+    "had been studying",
+    "had been playing",
+    "had been reading",
+    "had been writing",
+    "had been running",
+    "had been waiting",
+    "had been looking",
+    "had been learning",
+    "had been living",
+    "had been watching",
+    "had been cooking",
+    "had been cleaning",
+    "had been traveling",
+    "had been travelling",
+    "had been driving",
+    "had been trying",
+    "had been talking",
+    "had been feeling",
+    "had been raining",
+    "hadn't been working",
+    "hadn't been feeling",
+    "hadn't been sleeping"
+  ],
+  "promptNotes": [
+    "Use had been + V-ing for every person and test both full and contracted forms: I had been waiting / I'd been waiting.",
+    "Set a longer activity before another past event: We'd been playing for half an hour when it started to rain.",
+    "Include duration with for, since and how long before the past point: She'd been working there for twelve years.",
+    "Include a visible result at a past moment: Tom was tired because he'd been working hard.",
+    "Contrast past perfect continuous (before a past moment) with present perfect continuous (before now).",
+    "Contrast it with the past continuous: It was raining when we went out vs It had been raining, so the ground was wet.",
+    "Do not use state verbs such as know, have, like, need, or understand in the continuous: had known, had had.",
+    "Questions and negatives use had, never did: Had you been working? / I hadn't been sleeping.",
+    "Test -ing spelling: running, writing, sitting, lying, travelling/traveling.",
+    "For cloze, use only forms from the answer bank so every answer stays unambiguous."
+  ]
+}

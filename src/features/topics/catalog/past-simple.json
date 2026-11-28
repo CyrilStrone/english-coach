@@ -1,0 +1,211 @@
+{
+  "id": "past-simple",
+  "version": 1,
+  "level": "A2",
+  "title": {
+    "ru-RU": "Past Simple",
+    "en-US": "Past Simple"
+  },
+  "description": {
+    "ru-RU": "Завершённые действия и состояния в прошлом: правильные и неправильные глаголы, вопросы, отрицания и отличия от других времён.",
+    "en-US": "Finished actions and states in the past: regular and irregular verbs, questions, negatives, and contrasts with other tenses."
+  },
+  "rules": [
+    {
+      "id": "past-simple-forms",
+      "name": "past simple",
+      "summary": "Form the past simple with -ed for regular verbs or an irregular past form; learn the -ed spelling rules.",
+      "keyPoints": [
+        "regular verbs: work → worked",
+        "irregular verbs: go → went, see → saw",
+        "spelling: studied, stopped, lived, played",
+        "be: was / were"
+      ],
+      "examples": [
+        "I worked in a shop last year.",
+        "She wrote three emails yesterday.",
+        "They studied all weekend.",
+        "We were at home."
+      ]
+    },
+    {
+      "id": "past-simple-finished",
+      "name": "finished actions",
+      "summary": "Use the past simple for finished actions and states at a finished time in the past.",
+      "keyPoints": [
+        "yesterday / last week / in 2010 / two days ago",
+        "a sequence of past events",
+        "past states: was, had, knew, liked",
+        "details of a past story"
+      ],
+      "examples": [
+        "Mozart lived from 1756 to 1791.",
+        "I got up, had breakfast, and went to work.",
+        "We visited Rome two years ago.",
+        "Tom lost his key yesterday."
+      ]
+    },
+    {
+      "id": "past-simple-questions",
+      "name": "did / didn't",
+      "summary": "Questions and negatives use did/didn't + base verb; be uses was/were without did.",
+      "keyPoints": [
+        "Did you go? / I didn't go.",
+        "did + base verb, not the past form",
+        "Was she at home? / They weren't late.",
+        "no did with was/were"
+      ],
+      "examples": [
+        "Did you enjoy the party?",
+        "I didn't buy anything.",
+        "What did you do at the weekend?",
+        "Was the weather good?"
+      ]
+    },
+    {
+      "id": "past-simple-vs-continuous",
+      "name": "past simple vs continuous",
+      "summary": "Use the past simple for a complete action and the past continuous for an action in progress around it.",
+      "keyPoints": [
+        "complete action → past simple",
+        "action in progress → past continuous",
+        "interruption: I was walking when I saw Dan",
+        "sequence: I stopped and we talked"
+      ],
+      "examples": [
+        "We walked home after the party.",
+        "We were walking home when I met Dan.",
+        "It was raining when I got up.",
+        "I stopped and we talked for a while."
+      ]
+    },
+    {
+      "id": "past-simple-vs-present-perfect",
+      "name": "past simple vs present perfect",
+      "summary": "Use the past simple for a finished time; use the present perfect for a result or an unfinished period up to now.",
+      "keyPoints": [
+        "finished time → past simple",
+        "result now / unfinished period → present perfect",
+        "yesterday vs today",
+        "I saw him yesterday. / I have seen him today."
+      ],
+      "examples": [
+        "I did a lot of work yesterday.",
+        "I've done a lot of work today.",
+        "She left two hours ago.",
+        "She has just left."
+      ]
+    }
+  ],
+  "generation": {
+    "writing": {
+      "tasks": 5,
+      "minWordsPerTask": 25
+    },
+    "cloze": {
+      "exercises": 5,
+      "blanksPerExercise": 2,
+      "distractorsPerExercise": 2
+    }
+  },
+  "answerBank": [
+    "did",
+    "didn't",
+    "was",
+    "were",
+    "wasn't",
+    "weren't",
+    "worked",
+    "played",
+    "studied",
+    "watched",
+    "started",
+    "lived",
+    "stopped",
+    "invited",
+    "decided",
+    "enjoyed",
+    "finished",
+    "cooked",
+    "walked",
+    "visited",
+    "happened",
+    "arrived",
+    "called",
+    "helped",
+    "liked",
+    "wanted",
+    "talked",
+    "listened",
+    "looked",
+    "opened",
+    "asked",
+    "answered",
+    "cleaned",
+    "danced",
+    "smiled",
+    "hoped",
+    "planned",
+    "preferred",
+    "went",
+    "saw",
+    "had",
+    "made",
+    "got",
+    "came",
+    "wrote",
+    "ate",
+    "drank",
+    "bought",
+    "caught",
+    "cost",
+    "fell",
+    "felt",
+    "found",
+    "flew",
+    "forgot",
+    "gave",
+    "knew",
+    "left",
+    "met",
+    "ran",
+    "said",
+    "sold",
+    "sat",
+    "slept",
+    "spoke",
+    "spent",
+    "stood",
+    "took",
+    "told",
+    "thought",
+    "understood",
+    "won",
+    "wore",
+    "broke",
+    "brought",
+    "built",
+    "chose",
+    "drove",
+    "heard",
+    "kept",
+    "lost",
+    "paid",
+    "put",
+    "sent",
+    "shut",
+    "taught",
+    "threw",
+    "woke"
+  ],
+  "promptNotes": [
+    "Use clear finished-time markers: yesterday, last week, in 2010, two days ago, when I was a child.",
+    "Include both regular and irregular verbs; test spellings such as studied, stopped, planned, danced, preferred.",
+    "Questions and negatives use did/didn't + base verb, never the past form after did.",
+    "Be uses was/were and does not take did: Was she at home? / They weren't late.",
+    "Include a sequence of past events and at least one contrast with past continuous or present perfect.",
+    "Do not use the present perfect with a finished past time such as yesterday or last week.",
+    "Distractors should test irregular past forms, did + base verb, was/were agreement, and -ed spelling.",
+    "For cloze, use only verb forms from the answer bank so every answer stays unambiguous."
+  ]
+}

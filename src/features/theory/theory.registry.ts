@@ -33,7 +33,7 @@ export function extractTheoryHeadings(markdown: string): TheoryHeading[] {
   const headings: TheoryHeading[] = [];
   let inFence = false;
 
-  for (const line of markdown.split('\n')) {
+  for (const line of markdown.split(/\r?\n/)) {
     if (line.trimStart().startsWith('```')) {
       inFence = !inFence;
       continue;

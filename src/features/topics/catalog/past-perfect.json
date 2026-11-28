@@ -1,0 +1,191 @@
+{
+  "id": "past-perfect",
+  "version": 1,
+  "level": "B1",
+  "title": {
+    "ru-RU": "Past Perfect",
+    "en-US": "Past Perfect"
+  },
+  "description": {
+    "ru-RU": "Действие, которое произошло раньше другого прошлого: had + V3, already/just/never, by the time и порядок событий.",
+    "en-US": "An action that happened before another past moment: had + V3, already/just/never, by the time, and the order of events."
+  },
+  "rules": [
+    {
+      "id": "past-perfect-forms",
+      "name": "past perfect",
+      "summary": "Form the past perfect with had + past participle for every person.",
+      "keyPoints": [
+        "I / you / he / she / it / we / they had done",
+        "I'd / he'd / they'd done",
+        "hadn't + V3",
+        "Had + subject + V3?"
+      ],
+      "examples": [
+        "I had finished before they arrived.",
+        "She'd already left.",
+        "They hadn't flown before.",
+        "Had you seen it before?"
+      ]
+    },
+    {
+      "id": "past-perfect-earlier",
+      "name": "earlier past action",
+      "summary": "Use the past perfect for an earlier action when you are already talking about a later past moment.",
+      "keyPoints": [
+        "earlier action before another past action",
+        "when Sarah arrived, Paul had gone home",
+        "already / just / never / before",
+        "by the time"
+      ],
+      "examples": [
+        "When we got home, somebody had broken into the flat.",
+        "She'd already seen the film.",
+        "They hadn't flown before.",
+        "By the time we arrived, the film had started."
+      ]
+    },
+    {
+      "id": "past-perfect-vs-past-simple",
+      "name": "past perfect vs past simple",
+      "summary": "Use the past perfect for the earlier event and the past simple for the later event or the main story.",
+      "keyPoints": [
+        "earlier event → past perfect",
+        "later event / sequence → past simple",
+        "with before and after the order is often clear",
+        "when can introduce the later event"
+      ],
+      "examples": [
+        "When Sarah arrived, Paul had gone home.",
+        "Paul left before Sarah arrived.",
+        "We arrived, found the mess, and called the police.",
+        "The film had started when we got there."
+      ]
+    },
+    {
+      "id": "past-perfect-vs-present-perfect",
+      "name": "past perfect vs present perfect",
+      "summary": "The present perfect looks at now; the past perfect looks back from a past moment.",
+      "keyPoints": [
+        "present perfect: reference point now",
+        "past perfect: reference point in the past",
+        "I've seen her vs I'd seen her before then",
+        "same V3, different time reference"
+      ],
+      "examples": [
+        "I've seen her before.",
+        "I'd seen her before, but I couldn't remember where.",
+        "We aren't hungry. We've just had lunch.",
+        "We weren't hungry. We'd just had lunch."
+      ]
+    }
+  ],
+  "generation": {
+    "writing": {
+      "tasks": 4,
+      "minWordsPerTask": 25
+    },
+    "cloze": {
+      "exercises": 5,
+      "blanksPerExercise": 2,
+      "distractorsPerExercise": 2
+    }
+  },
+  "answerBank": [
+    "had",
+    "hadn't",
+    "worked",
+    "played",
+    "studied",
+    "watched",
+    "started",
+    "lived",
+    "stopped",
+    "invited",
+    "decided",
+    "enjoyed",
+    "finished",
+    "cooked",
+    "walked",
+    "visited",
+    "happened",
+    "arrived",
+    "called",
+    "helped",
+    "liked",
+    "wanted",
+    "talked",
+    "listened",
+    "looked",
+    "opened",
+    "asked",
+    "answered",
+    "cleaned",
+    "danced",
+    "smiled",
+    "hoped",
+    "planned",
+    "preferred",
+    "gone",
+    "been",
+    "done",
+    "made",
+    "got",
+    "come",
+    "written",
+    "eaten",
+    "drunk",
+    "bought",
+    "caught",
+    "found",
+    "given",
+    "known",
+    "left",
+    "met",
+    "taken",
+    "told",
+    "thought",
+    "seen",
+    "lost",
+    "read",
+    "run",
+    "spoken",
+    "spent",
+    "won",
+    "worn",
+    "broken",
+    "brought",
+    "built",
+    "chosen",
+    "driven",
+    "heard",
+    "kept",
+    "paid",
+    "put",
+    "sent",
+    "shut",
+    "taught",
+    "thrown",
+    "woken",
+    "forgotten",
+    "fallen",
+    "felt",
+    "flown",
+    "sold",
+    "sat",
+    "slept",
+    "stood",
+    "understood"
+  ],
+  "promptNotes": [
+    "Use had + past participle for all persons and test irregular participles: gone, seen, written, done, been.",
+    "Set an earlier past action before another past moment: When Sarah arrived, Paul had gone home.",
+    "Include already, just, never and before in natural positions: She'd already left; They hadn't flown before.",
+    "Include by the time: By the time we arrived, the film had started.",
+    "Contrast the past perfect (earlier) with the past simple (later/main story): When Sarah arrived, Paul had gone home.",
+    "Contrast present perfect (reference now) and past perfect (reference in the past): I've seen her vs I'd seen her before then.",
+    "Questions and negatives use had: Had you seen it? / I hadn't finished.",
+    "Do not use did with the past perfect and do not use V2 after had: had went is wrong.",
+    "For cloze, use only forms from the answer bank so every answer stays unambiguous."
+  ]
+}

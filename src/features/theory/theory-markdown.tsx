@@ -110,7 +110,7 @@ const components: Components = {
     if (isValidElement<{ className?: string }>(child)) {
       const className = child.props.className ?? '';
       const diagram = className.match(
-        /language-theory-(timeline|branches|present-simple|articles|have-got|present-continuous)/,
+        /language-theory-(timeline|branches|present-simple|articles|have-got|present-continuous|past-simple|past-continuous|present-perfect|present-perfect-continuous|past-perfect|past-perfect-continuous)/,
       );
 
       if (diagram) {

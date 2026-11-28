@@ -434,8 +434,8 @@
         "ownValue": "have = have got",
         "ownExample": "She's got a car. = She has a car.",
         "action": "Действие или опыт",
-        "actionValue": "только have",
-        "actionExample": "I have breakfast at 8.",
+        "actionValue": "только have, без got",
+        "actionExample": "I have breakfast. / I'm having breakfast.",
         "question": "Вопрос и отрицание",
         "questionValue": "Have you got…?",
         "questionExample": "I haven't got time."
@@ -450,6 +450,72 @@
         "contrast": "Привычка — Simple",
         "contrastValue": "V1 / V-s",
         "contrastExample": "I work every day, but today I'm working late."
+      },
+      "pastSimple": {
+        "regular": "Правильные глаголы",
+        "regularValue": "V-ed",
+        "regularExample": "worked, studied, stopped",
+        "irregular": "Неправильные глаголы",
+        "irregularValue": "V2",
+        "irregularExample": "went, saw, wrote",
+        "questions": "Вопросы и отрицания",
+        "questionsValue": "did / didn't + V1",
+        "questionsExample": "Did you go? — I didn't go."
+      },
+      "pastContinuous": {
+        "form": "Форма",
+        "formValue": "was/were + V-ing",
+        "formExample": "She was working at eight.",
+        "process": "Процесс в прошлом",
+        "processValue": "at 10.30 / when",
+        "processExample": "They were playing tennis at 10.30.",
+        "interruption": "Прерванное действие",
+        "interruptionValue": "process + when + event",
+        "interruptionExample": "We were walking when I met Dan."
+      },
+      "presentPerfect": {
+        "form": "Форма",
+        "formValue": "have/has + V3",
+        "formExample": "She has finished.",
+        "result": "Результат сейчас",
+        "resultValue": "past → now",
+        "resultExample": "I've lost my key.",
+        "experience": "Опыт",
+        "experienceValue": "ever / never",
+        "experienceExample": "Have you ever been to China?"
+      },
+      "presentPerfectContinuous": {
+        "form": "Форма",
+        "formValue": "have/has been + V-ing",
+        "formExample": "I have been working.",
+        "result": "Недавний результат",
+        "resultValue": "just stopped",
+        "resultExample": "It's been raining — the ground is wet.",
+        "duration": "Длительность",
+        "durationValue": "for / since / how long",
+        "durationExample": "I've been waiting for an hour."
+      },
+      "pastPerfect": {
+        "form": "Форма",
+        "formValue": "had + V3",
+        "formExample": "I had finished.",
+        "earlier": "Раньше другого прошлого",
+        "earlierValue": "earlier past",
+        "earlierExample": "Paul had gone home.",
+        "reference": "Точка отсчёта",
+        "referenceValue": "past reference",
+        "referenceExample": "When Sarah arrived, Paul had gone home."
+      },
+      "pastPerfectContinuous": {
+        "form": "Форма",
+        "formValue": "had been + V-ing",
+        "formExample": "I had been working.",
+        "duration": "Длительность до прошлого",
+        "durationValue": "for / since / how long",
+        "durationExample": "We'd been waiting for an hour.",
+        "result": "Результат в прошлом",
+        "resultValue": "process → result",
+        "resultExample": "The ground was wet. It had been raining."
       },
       "articles": {
         "indefinite": "a / an",

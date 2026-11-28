@@ -46,6 +46,23 @@
       ]
     },
     {
+      "id": "have-continuous",
+      "name": "have + -ing",
+      "summary": "Have in action expressions can be continuous, unlike possessive have and have got.",
+      "keyPoints": [
+        "I'm having lunch",
+        "She's having a shower",
+        "We're having a good time",
+        "not I've got lunch / she's got a shower"
+      ],
+      "examples": [
+        "I'm having lunch with my sister.",
+        "She's having a shower right now.",
+        "We're having a great time on holiday.",
+        "Are you having breakfast?"
+      ]
+    },
+    {
       "id": "have-vs-have-got",
       "name": "have / have got",
       "summary": "Have and have got are the same in meaning, but differ in register, questions, negatives, and past forms.",
@@ -87,6 +104,9 @@
     "doesn't have",
     "do not have",
     "does not have",
+    "am having",
+    "is having",
+    "are having",
     "had",
     "didn't have",
     "did not have"
@@ -100,6 +120,9 @@
     "For possession in the past use had, not had got; use did/didn't in past questions and negatives.",
     "Include at least one contrast between British have got and American/formal have.",
     "Mix full and contracted forms across the test: have got / 've got, has got / 's got, have not got / haven't got, do not have / don't have.",
-    "Distractors should test have/has agreement, the presence of got, and do/does/did support."
+    "Include at least one writing task and at least one cloze exercise that contrast possession with an action: I have a car / I've got a car vs I'm having a shower / We're having a good time.",
+    "For the action meaning, test am/is/are having explicitly: I'm having lunch, She's having a shower, We're having a good time.",
+    "Never use have got in action expressions with breakfast, a shower, a good time, or a baby.",
+    "Distractors should test have/has agreement, the presence of got, do/does/did support, and the difference between have and am/is/are having."
   ]
 }

@@ -32,4 +32,13 @@ describe('theory headings', () => {
 
     expect(headings.map((heading) => heading.id)).toEqual(['форма', 'форма-1']);
   });
+
+  it('extracts headings from CRLF markdown', () => {
+    const headings = extractTheoryHeadings('## First\r\n\r\n### Second\r\n');
+
+    expect(headings).toEqual([
+      { id: 'first', text: 'First', level: 2 },
+      { id: 'second', text: 'Second', level: 3 },
+    ]);
+  });
 });

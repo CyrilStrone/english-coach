@@ -1,0 +1,121 @@
+{
+  "id": "used-to-do",
+  "version": 1,
+  "level": "B1",
+  "title": {
+    "ru-RU": "Used to (do)",
+    "en-US": "Used to (do)"
+  },
+  "description": {
+    "ru-RU": "Прошлые привычки и состояния, которых больше нет: used to + V1, вопросы и отрицания, would и be used to.",
+    "en-US": "Past habits and states that are no longer true: used to + V1, questions and negatives, would, and be used to."
+  },
+  "rules": [
+    {
+      "id": "used-to",
+      "name": "used to",
+      "summary": "Use used to + base verb for past habits and states that are no longer true.",
+      "keyPoints": [
+        "used to + V1",
+        "past habits: I used to play tennis",
+        "past states: I used to live there",
+        "no present form: not I use to"
+      ],
+      "examples": [
+        "I used to walk to school every day.",
+        "She used to have long hair.",
+        "We used to live in a small village.",
+        "There used to be a cinema here."
+      ]
+    },
+    {
+      "id": "did-you-use-to",
+      "name": "did you use to",
+      "summary": "Questions and negatives use did/didn't + use to + base verb.",
+      "keyPoints": [
+        "Did you use to ...?",
+        "I didn't use to ...",
+        "use to after did/didn't",
+        "used not to is also possible"
+      ],
+      "examples": [
+        "Did you use to eat a lot of sweets?",
+        "I didn't use to like coffee.",
+        "She didn't use to travel much.",
+        "I used not to like him."
+      ]
+    },
+    {
+      "id": "used-to-vs-past-simple",
+      "name": "used to vs past simple",
+      "summary": "Use used to for repeated past habits and states; use the past simple for a single finished event.",
+      "keyPoints": [
+        "repeated past habit → used to",
+        "single event → past simple",
+        "past state → used to",
+        "not used for present habits"
+      ],
+      "examples": [
+        "I used to play tennis a lot.",
+        "I played tennis yesterday.",
+        "She used to live in London.",
+        "She moved to London in 2020."
+      ]
+    },
+    {
+      "id": "used-to-contrasts",
+      "name": "would and be used to",
+      "summary": "Would can replace used to for repeated actions, not states; be/get used to + -ing means 'be accustomed to'.",
+      "keyPoints": [
+        "would + V1 for repeated past actions",
+        "not would for past states",
+        "be used to + -ing = be accustomed",
+        "get used to + -ing = become accustomed"
+      ],
+      "examples": [
+        "We would go swimming every summer.",
+        "I used to have a bike. — not I would have",
+        "I'm used to living alone.",
+        "She got used to driving on the left."
+      ]
+    }
+  ],
+  "generation": {
+    "writing": {
+      "tasks": 4,
+      "minWordsPerTask": 25
+    },
+    "cloze": {
+      "exercises": 5,
+      "blanksPerExercise": 2,
+      "distractorsPerExercise": 2
+    }
+  },
+  "answerBank": [
+    "used to",
+    "use to",
+    "didn't use to",
+    "did not use to",
+    "used not to",
+    "would",
+    "am used to",
+    "is used to",
+    "are used to",
+    "was used to",
+    "were used to",
+    "get used to",
+    "got used to",
+    "getting used to"
+  ],
+  "promptNotes": [
+    "Use used to + base verb for past habits and states that are no longer true: I used to play tennis, I used to live there.",
+    "Do not use used to for the present or for a single past event: use the present simple or the past simple.",
+    "Questions and negatives use did/didn't + use to + V1: Did you use to...? / I didn't use to...",
+    "Include the alternative negative used not to.",
+    "Use would + V1 only for repeated past actions, not for past states: we would go swimming, but I used to have a bike.",
+    "Contrast used to do with be/get used to + -ing: I used to live alone vs I'm used to living alone.",
+    "Do not use used to with a present time marker such as now or these days.",
+    "Distractors should test used to vs use to, past simple for single events, would vs used to, and be used to + -ing.",
+    "For cloze, use only forms from the answer bank so every answer stays unambiguous."
+  ]
+}

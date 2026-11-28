@@ -11,63 +11,47 @@
 ```theory-have-got
 ```
 
-> **Главное правило.** Если речь о владении, отношениях, характеристиках, болезнях или договорённостях — можно **have** или **have got**. Если речь о действии или опыте — только **have**.
+> **Главное правило.** Если речь о владении, отношениях, характеристиках, болезнях или договорённостях — можно **have** или **have got**. Если речь о действии или опыте — только **have** без **got**; при этом Continuous возможен: **I have breakfast** / **I'm having breakfast**.
 
 ## Формы have got
 
-Ниже — все формы по лицам: полные, сокращённые, отрицательные, вопросительные и краткие ответы.
+Формы сгруппированы по образцу, а не расписаны для каждого местоимения отдельно: у `I / you / we / they` и `he / she / it` одинаковые правила, различается только `have / has`.
 
 ### Утверждение
 
-| Лицо | Полная форма | Сокращение | Пример |
+| Подлежащее | Полная форма | Сокращение | Пример |
 | --- | --- | --- | --- |
-| I | I **have got** | I **'ve got** | I **'ve got** a bike. |
-| you | you **have got** | you **'ve got** | You **'ve got** a message. |
-| he | he **has got** | he **'s got** | He **'s got** a brother. |
-| she | she **has got** | she **'s got** | She **'s got** a headache. |
-| it | it **has got** | it **'s got** | It **'s got** a big garden. |
-| we | we **have got** | we **'ve got** | We **'ve got** time. |
-| they | they **have got** | they **'ve got** | They **'ve got** a new car. |
+| I / you / we / they | **have got** | **'ve got** | They **'ve got** a new car. |
+| he / she / it | **has got** | **'s got** | She **'s got** a headache. |
 
-> **Внимание.** `he's got` = `he has got`, а не `he is got`. В сочетании с `got` сокращение `'s` всегда означает **has**.
+> `he's got` = `he has got`, а не `he is got`. Перед `got` сокращение `'s` всегда означает **has**.
 
 ### Отрицание
 
-| Лицо | Полная форма | Обычное сокращение | Разговорный вариант | Пример |
+| Подлежащее | Полная форма | Обычное сокращение | Разговорный вариант | Пример |
 | --- | --- | --- | --- | --- |
-| I | I **have not got** | I **haven't got** | I **'ve not got** | I **haven't got** a car. |
-| you | you **have not got** | you **haven't got** | you **'ve not got** | You **haven't got** a ticket. |
-| he | he **has not got** | he **hasn't got** | he **'s not got** | He **hasn't got** a job. |
-| she | she **has not got** | she **hasn't got** | she **'s not got** | She **hasn't got** a sister. |
-| it | it **has not got** | it **hasn't got** | it **'s not got** | It **hasn't got** a garden. |
-| we | we **have not got** | we **haven't got** | we **'ve not got** | We **haven't got** much time. |
-| they | they **have not got** | they **haven't got** | they **'ve not got** | They **haven't got** a car. |
+| I / you / we / they | **have not got** | **haven't got** | **'ve not got** | I **haven't got** a car. |
+| he / she / it | **has not got** | **hasn't got** | **'s not got** | She **hasn't got** a car. |
 
-> **Нюанс.** `I've not got`, `he's not got` встречаются в разговорной речи, особенно в британском английском, но обычная норма — **haven't got / hasn't got**. В формальном тексте используй **have not got / has not got** или просто **have / has** с **do/does**.
+> `I've not got`, `he's not got` встречаются в разговорной речи, особенно в британском английском. Обычная норма — **haven't got / hasn't got**. В формальном тексте — **have not got / has not got**.
 
-Есть ещё вариант с **no**:
+Ещё один вариант — с **no**:
 
 - I **'ve got no** money. = I **haven't got any** money.
 - She **'s got no** time. = She **hasn't got any** time.
 
 ### Вопрос
 
-| Лицо | Вопрос | Пример |
+| Подлежащее | Вопрос | Пример |
 | --- | --- | --- |
-| I | **Have I got …?** | **Have I got** time? |
-| you | **Have you got …?** | **Have you got** a minute? |
-| he | **Has he got …?** | **Has he got** a car? |
-| she | **Has she got …?** | **Has she got** any brothers or sisters? |
-| it | **Has it got …?** | **Has it got** a garden? |
-| we | **Have we got …?** | **Have we got** enough food? |
-| they | **Have they got …?** | **Have they got** children? |
+| I / you / we / they | **Have** … **got …?** | **Have you got** a minute? |
+| he / she / it | **Has** … **got …?** | **Has she got** a car? |
 
-Вопросы с вопросительным словом:
+С вопросительным словом:
 
 - **What have** you **got** in your bag?
 - **How many** brothers **have** you **got**?
 - **What has** she **got** in her hand?
-- **Why have** they **got** two cars?
 
 Tag questions:
 
@@ -76,7 +60,7 @@ Tag questions:
 
 Отрицательные вопросы:
 
-| Разговорная форма | Полная форма | Пример |
+| Разговорно | Полная форма | Пример |
 | --- | --- | --- |
 | **Haven't you got …?** | **Have you not got …?** | **Haven't you got** a car? |
 | **Hasn't she got …?** | **Has she not got …?** | **Hasn't she got** a ticket? |
@@ -87,41 +71,36 @@ Tag questions:
 
 | Вопрос | Да | Нет |
 | --- | --- | --- |
-| Have I got …? | Yes, I **have**. | No, I **haven't**. |
-| Have you got …? | Yes, you **have**. | No, you **haven't**. |
-| Has he got …? | Yes, he **has**. | No, he **hasn't**. |
-| Has she got …? | Yes, she **has**. | No, she **hasn't**. |
-| Has it got …? | Yes, it **has**. | No, it **hasn't**. |
-| Have we got …? | Yes, we **have**. | No, we **haven't**. |
-| Have they got …? | Yes, they **have**. | No, they **haven't**. |
+| Have I / you / we / they got …? | Yes, I / you / we / they **have**. | No, I / you / we / they **haven't**. |
+| Has he / she / it got …? | Yes, he / she / it **has**. | No, he / she / it **hasn't**. |
 
 > В кратком ответе не повторяй **got**:
 >
 > - ✅ Yes, I **have**. / No, she **hasn't**.
 > - ❌ Yes, I **have got**. / No, she **hasn't got**.
 
-### Have без got: все формы
+### Have без got: настоящее
 
-Тот же смысл, но нейтральный / формальный / американский вариант. Здесь появляются **do / does**.
-
-| Лицо | Утверждение | Отрицание | Вопрос |
+| Подлежащее | Утверждение | Отрицание | Вопрос |
 | --- | --- | --- | --- |
-| I | I **have** / I **'ve** | I **do not have** / I **don't have** | **Do I have …?** |
-| you | you **have** / you **'ve** | you **do not have** / you **don't have** | **Do you have …?** |
-| he | he **has** / he **'s** | he **does not have** / he **doesn't have** | **Does he have …?** |
-| she | she **has** / she **'s** | she **does not have** / she **doesn't have** | **Does she have …?** |
-| it | it **has** / it **'s** | it **does not have** / it **doesn't have** | **Does it have …?** |
-| we | we **have** / we **'ve** | we **do not have** / we **don't have** | **Do we have …?** |
-| they | they **have** / they **'ve** | they **do not have** / they **don't have** | **Do they have …?** |
+| I / you / we / they | **have** / **'ve** | **do not have** / **don't have** | **Do … have …?** |
+| he / she / it | **has** / **'s** | **does not have** / **doesn't have** | **Does … have …?** |
 
 Краткие ответы:
 
 - Yes, I **do**. / No, I **don't**.
 - Yes, she **does**. / No, she **doesn't**.
 
-### Прошлое
+Три допустимых образца вопроса и отрицания:
 
-В прошлом для владения используется **had** для всех лиц. **Have got** в простом прошлом не используется.
+| Нейтрально / American English | Разговорно / British English | Формально / менее обычно |
+| --- | --- | --- |
+| **Do you have** a car? | **Have you got** a car? | **Have you** a car? |
+| I **don't have** a car. | I **haven't got** a car. | I **haven't** a car. |
+
+Не смешивай модели: ❌ **Do you have got** a car? / ❌ I **don't have got** a car.
+
+### Прошлое
 
 | Тип | Форма | Пример |
 | --- | --- | --- |
@@ -133,92 +112,44 @@ Tag questions:
 
 - ✅ Lisa **had** long hair.
 - ❌ Lisa **had got** long hair. — не для простого прошлого владения.
-- ✅ **Did you have** a car?
-- ❌ **Had you** a car? — устаревший/формальный вариант, в обычной речи не нужен.
 
-### Чего у have got нет
+### Ограничения have got
 
 | Ограничение | ❌ Неправильно | ✅ Правильно |
 | --- | --- | --- |
 | Только настоящее время | I **will have got** a car. | I **will have** a car. |
 | Нет простого прошлого | I **had got** a car. | I **had** a car. |
-| Нет Continuous | I **'m having got** a car. | I **have** / **'ve got** a car. |
+| Нет Continuous у владения | I **'m having** a car. | I **have** / **'ve got** a car. |
 | Нет do/does | **Do you have got** a car? | **Have you got** a car? |
-| Нет инфинитива для владения | I want **to have got** a car. | I want **to have** a car. |
-
-> **Важно.** С **have got** не нужны **do / does**:
->
-> - ✅ **Have** you **got** a car?
-> - ❌ **Do** you **have got** a car?
-> - ✅ She **hasn't got** a car.
-> - ❌ She **doesn't have got** a car.
+| Нет инфинитива у владения | I want **to have got** a car. | I want **to have** a car. |
 
 ## Когда используем have got
 
-**Have got** используется для владения и состояний:
+**Have got** и **have** в значении владения используются для:
 
-- **владение:** I've got a bike. / They have got a big house.
-- **отношения:** She's got two sisters. / He's got a new girlfriend.
-- **характеристики:** It's got a big garden. / She's got a lovely voice.
-- **болезни и самочувствие:** I've got a cold. / Have you got a headache?
-- **договорённости и планы:** I've got a driving lesson tomorrow.
+- **владения:** I've got a bike. / They have got a big house.
+- **отношений:** She's got two sisters. / He's got a new girlfriend.
+- **характеристик:** It's got a big garden. / She's got a lovely voice.
+- **болезней и самочувствия:** I've got a cold. / Have you got a headache?
+- **договорённостей:** I've got a driving lesson tomorrow.
 
-В этих значениях **не используется Continuous**:
+В этих значениях **Continuous не используется**:
 
 - ✅ We **have** / **'ve got** a nice room in the hotel.
 - ❌ We **are having** a nice room in the hotel.
 - ✅ She **has** / **'s got** a headache.
 - ❌ She **is having** a headache.
 
-Сравни:
-
-- We **'re having** a great time. — действие, «проводим время».
-- We **'ve got** a nice room. — владение, «у нас есть».
-
-## Вопросы и отрицания: три варианта
-
-С обычным **have** нужны **do / does**. С **have got** — нет. Есть и третий, более формальный и менее обычный вариант — **have** без **do** и без **got**.
-
-| Значение | Нейтрально / American English | Разговорно / British English | Формально / менее обычно |
-| --- | --- | --- | --- |
-| Вопрос | **Do you have** any questions? | **Have you got** any questions? | **Have you** any questions? |
-| Вопрос | **Does she have** a car? | **Has she got** a car? | **Has she** a car? |
-| Отрицание | I **don't have** any questions. | I **haven't got** any questions. | I **haven't** any questions. |
-| Отрицание | She **doesn't have** a car. | She **hasn't got** a car. | She **hasn't** a car. |
-
-В обычной речи выбирай первые два варианта. Третий встречается в формальном британском английском и звучит старомодно.
-
-Не смешивай модели:
-
-- ✅ **Do you have** a car? / **Have you got** a car?
-- ❌ **Do you have got** a car?
-- ✅ I **don't have** a car. / I **haven't got** a car.
-- ❌ I **don't have got** a car.
-
-## Прошлое
-
-Для владения в прошлом обычно используется **had**, без **got**:
-
-- Lisa **had** long hair when she was a child.
-- ❌ Lisa **had got** long hair when she was a child. — так не говорим о простом прошлом владении.
-
-Вопросы и отрицания в прошлом строятся через **did / didn't**:
-
-- **Did you have** a car when you lived in Paris?
-- I **didn't have** my phone, so I couldn't call you.
-- Lisa **had** long hair, **didn't she**?
-
-**Have got** существует только в настоящем времени. Для прошлого и будущего используй формы **have**:
-
-- I **had** a car. — не *I had got a car* в значении владения.
-- I **had to** work. — обязанность в прошлом.
-- I **will have to** work. — обязанность в будущем.
+> **Это правило только про владение и состояния.** Оно не означает, что `have` вообще нельзя ставить в Continuous. В выражениях `have a shower`, `have breakfast`, `have a good time` у `have` другое значение — действие. Там Continuous возможен, а `have got` невозможен. См. следующий раздел.
 
 ## Have + noun: действия и опыт
 
-Есть большая группа выражений, где **have** означает не «иметь», а «делать, переживать, проводить время». Здесь **have got невозможен**:
+Есть большая группа выражений, где **have** означает не «иметь», а «делать, переживать, проводить время». Здесь всё наоборот:
 
-- **еда:** have breakfast / lunch / dinner / a cup of coffee / a sandwich
+- **have got невозможен**;
+- **Continuous возможен:** He **'s having** a shower. / We **'re having** a great time.
+
+Список выражений:- **еда:** have breakfast / lunch / dinner / a cup of coffee / a sandwich
 - **уход и отдых:** have a bath / a shower / a swim / a break / a rest
 - **события:** have a party / a holiday / a good time / fun
 - **опыт:** have an accident / an experience / a dream
@@ -237,11 +168,6 @@ Tag questions:
 
 - I **have** a sandwich for lunch. — «ем», действие. Не *I've got a sandwich for lunch*.
 - I **have** / **I've got** some sandwiches. Would you like one? — «у меня есть», владение.
-
-В действиях **Continuous возможен**:
-
-- He **'s having** a shower. — он сейчас принимает душ.
-- We **'re having** a great time. — мы отлично проводим время.
 
 В вопросах и отрицаниях — **do / does / did**:
 

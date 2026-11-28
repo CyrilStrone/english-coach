@@ -434,8 +434,8 @@
         "ownValue": "have = have got",
         "ownExample": "She's got a car. = She has a car.",
         "action": "Action or experience",
-        "actionValue": "only have",
-        "actionExample": "I have breakfast at 8.",
+        "actionValue": "only have, no got",
+        "actionExample": "I have breakfast. / I'm having breakfast.",
         "question": "Questions and negatives",
         "questionValue": "Have you got…?",
         "questionExample": "I haven't got time."
@@ -447,9 +447,75 @@
         "now": "Now and temporary",
         "nowValue": "now / today",
         "nowExample": "I'm working from home today.",
-        "contrast": "Habit — Simple",
+        "contrast": "Habit - Simple",
         "contrastValue": "V1 / V-s",
         "contrastExample": "I work every day, but today I'm working late."
+      },
+      "pastSimple": {
+        "regular": "Regular verbs",
+        "regularValue": "V-ed",
+        "regularExample": "worked, studied, stopped",
+        "irregular": "Irregular verbs",
+        "irregularValue": "V2",
+        "irregularExample": "went, saw, wrote",
+        "questions": "Questions and negatives",
+        "questionsValue": "did / didn't + V1",
+        "questionsExample": "Did you go? — I didn't go."
+      },
+      "pastContinuous": {
+        "form": "Form",
+        "formValue": "was/were + V-ing",
+        "formExample": "She was working at eight.",
+        "process": "Process in the past",
+        "processValue": "at 10.30 / when",
+        "processExample": "They were playing tennis at 10.30.",
+        "interruption": "Interrupted action",
+        "interruptionValue": "process + when + event",
+        "interruptionExample": "We were walking when I met Dan."
+      },
+      "presentPerfect": {
+        "form": "Form",
+        "formValue": "have/has + V3",
+        "formExample": "She has finished.",
+        "result": "Result now",
+        "resultValue": "past → now",
+        "resultExample": "I've lost my key.",
+        "experience": "Experience",
+        "experienceValue": "ever / never",
+        "experienceExample": "Have you ever been to China?"
+      },
+      "presentPerfectContinuous": {
+        "form": "Form",
+        "formValue": "have/has been + V-ing",
+        "formExample": "I have been working.",
+        "result": "Recent result",
+        "resultValue": "just stopped",
+        "resultExample": "It's been raining — the ground is wet.",
+        "duration": "Duration",
+        "durationValue": "for / since / how long",
+        "durationExample": "I've been waiting for an hour."
+      },
+      "pastPerfect": {
+        "form": "Form",
+        "formValue": "had + V3",
+        "formExample": "I had finished.",
+        "earlier": "Before another past",
+        "earlierValue": "earlier past",
+        "earlierExample": "Paul had gone home.",
+        "reference": "Reference point",
+        "referenceValue": "past reference",
+        "referenceExample": "When Sarah arrived, Paul had gone home."
+      },
+      "pastPerfectContinuous": {
+        "form": "Form",
+        "formValue": "had been + V-ing",
+        "formExample": "I had been working.",
+        "duration": "Duration before the past",
+        "durationValue": "for / since / how long",
+        "durationExample": "We'd been waiting for an hour.",
+        "result": "Result in the past",
+        "resultValue": "process → result",
+        "resultExample": "The ground was wet. It had been raining."
       },
       "articles": {
         "indefinite": "a / an",

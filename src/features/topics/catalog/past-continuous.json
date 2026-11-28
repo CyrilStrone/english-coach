@@ -1,0 +1,156 @@
+{
+  "id": "past-continuous",
+  "version": 1,
+  "level": "A2",
+  "title": {
+    "ru-RU": "Past Continuous",
+    "en-US": "Past Continuous"
+  },
+  "description": {
+    "ru-RU": "Действие в процессе в прошлом: фон, временная ситуация, прерванное действие и параллельные процессы.",
+    "en-US": "An action in progress in the past: background, temporary situations, interrupted actions, and parallel processes."
+  },
+  "rules": [
+    {
+      "id": "past-continuous-forms",
+      "name": "past continuous",
+      "summary": "Form the past continuous with was/were + verb-ing, including the -ing spelling rules.",
+      "keyPoints": [
+        "I / he / she / it was working",
+        "you / we / they were working",
+        "wasn't / weren't + -ing",
+        "Was/Were + subject + -ing?"
+      ],
+      "examples": [
+        "I was working at eight.",
+        "They were playing tennis.",
+        "She wasn't listening.",
+        "Were you sleeping?"
+      ]
+    },
+    {
+      "id": "past-continuous-progress",
+      "name": "action in progress",
+      "summary": "Use the past continuous for an action in progress at a particular past moment or around it.",
+      "keyPoints": [
+        "at 8 o'clock yesterday / at that moment",
+        "the action had started but was not finished",
+        "temporary past situations",
+        "background description"
+      ],
+      "examples": [
+        "At 10.30 they were playing tennis.",
+        "This time last year I was living in Hong Kong.",
+        "It was raining when I got up.",
+        "I was staying with friends that week."
+      ]
+    },
+    {
+      "id": "past-continuous-interruption",
+      "name": "interrupted actions",
+      "summary": "A past continuous action can be interrupted by a shorter past simple event with when.",
+      "keyPoints": [
+        "was/were doing something when something happened",
+        "past simple for the short event",
+        "while for the longer process",
+        "parallel actions with while"
+      ],
+      "examples": [
+        "We were walking home when I met Dan.",
+        "I was having dinner when the phone rang.",
+        "While I was cooking, she was reading.",
+        "I hurt my back while I was working in the garden."
+      ]
+    },
+    {
+      "id": "past-simple-vs-continuous",
+      "name": "past simple vs continuous",
+      "summary": "Use the past continuous for a process and the past simple for a complete event or a sequence of events.",
+      "keyPoints": [
+        "process → past continuous",
+        "complete event / sequence → past simple",
+        "state verbs are not normally continuous",
+        "when/while show the relationship"
+      ],
+      "examples": [
+        "We were walking home. / We walked home.",
+        "I stopped and we talked.",
+        "I knew the answer.",
+        "I wanted to go home."
+      ]
+    }
+  ],
+  "generation": {
+    "writing": {
+      "tasks": 4,
+      "minWordsPerTask": 25
+    },
+    "cloze": {
+      "exercises": 5,
+      "blanksPerExercise": 2,
+      "distractorsPerExercise": 2
+    }
+  },
+  "answerBank": [
+    "was",
+    "were",
+    "wasn't",
+    "weren't",
+    "was working",
+    "were working",
+    "was studying",
+    "were studying",
+    "was playing",
+    "were playing",
+    "was reading",
+    "were reading",
+    "was writing",
+    "were writing",
+    "was running",
+    "were running",
+    "was swimming",
+    "were swimming",
+    "was doing",
+    "were doing",
+    "was making",
+    "were making",
+    "was cooking",
+    "were cooking",
+    "was walking",
+    "were walking",
+    "was talking",
+    "were talking",
+    "was listening",
+    "were listening",
+    "was watching",
+    "were watching",
+    "was looking",
+    "were looking",
+    "was waiting",
+    "were waiting",
+    "was raining",
+    "was sleeping",
+    "were sleeping",
+    "was sitting",
+    "were sitting",
+    "was standing",
+    "were standing",
+    "was driving",
+    "were driving",
+    "wasn't working",
+    "weren't working",
+    "wasn't listening",
+    "weren't listening",
+    "wasn't raining"
+  ],
+  "promptNotes": [
+    "Use the past continuous for an action in progress at a particular past moment: at 8 o'clock yesterday, at that moment, this time last year.",
+    "Include interrupted actions: past continuous + when + past simple (We were walking home when I met Dan).",
+    "Include parallel actions with while (While I was cooking, she was reading).",
+    "Use the past simple, not the continuous, for a sequence of completed events (I stopped and we talked).",
+    "Do not use state verbs such as know, want, like, need, understand, or belong in the continuous.",
+    "Questions and negatives use was/were, never did: Were you working? / I wasn't working.",
+    "Test was/were agreement and -ing spelling: running, writing, lying, sitting, driving.",
+    "For cloze, use only verb forms from the answer bank so every answer stays unambiguous."
+  ]
+}

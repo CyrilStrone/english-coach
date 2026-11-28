@@ -78,100 +78,103 @@ export function CardsPlay({
         <p className='text-xs text-muted-foreground'>{card.type === 'fill' ? t('fillPrompt') : t('spotPrompt')}</p>
       </div>
 
-      <div className='surface-grid rounded-3xl border bg-card p-6 shadow-sm sm:p-8'>
-        {card.type === 'fill' ? (
-          <p className='whitespace-pre-wrap font-serif text-2xl leading-relaxed sm:text-3xl'>
-            {card.sentence.split('___').map((part, index, parts) => (
-              <span key={`${card.id}-part-${index}`}>
-                {part}
-                {index < parts.length - 1 && (
-                  <span
-                    className={cn(
-                      'mx-1 inline-flex min-w-24 justify-center rounded-lg border-b-2 px-3 py-0.5 align-middle',
-                      !answered && 'border-primary/40 bg-accent/40 text-primary',
-                      answered && correct && 'border-success bg-success/10 text-success',
-                      answered && !correct && 'border-destructive bg-destructive/10 text-destructive',
-                    )}
-                  >
-                    {answered ? given : '…'}
-                  </span>
-                )}
-              </span>
-            ))}
-          </p>
-        ) : (
-          <div className='flex flex-wrap items-center gap-1.5 font-serif text-2xl leading-relaxed sm:text-3xl'>
-            {card.segments.map((segment, index) => {
-              const isSelected = selected === index;
-              const isAnswer = segment.error;
-
-              return (
-                <button
-                  className={cn(
-                    'rounded-lg border-b-2 px-1.5 py-0.5 transition-colors',
-                    !answered && 'border-transparent hover:border-primary/40 hover:bg-accent/50',
-                    answered && isAnswer && 'border-success bg-success/10 text-success',
-                    answered && isSelected && !isAnswer && 'border-destructive bg-destructive/10 text-destructive',
+      <div className='relative overflow-hidden rounded-3xl border bg-card p-6 shadow-sm sm:p-8'>
+        <div aria-hidden='true' className='surface-grid pointer-events-none absolute inset-0 opacity-40' />
+        <div className='relative'>
+          {card.type === 'fill' ? (
+            <p className='whitespace-pre-wrap font-serif text-2xl leading-relaxed sm:text-3xl'>
+              {card.sentence.split('___').map((part, index, parts) => (
+                <span key={`${card.id}-part-${index}`}>
+                  {part}
+                  {index < parts.length - 1 && (
+                    <span
+                      className={cn(
+                        'mx-1 inline-flex min-w-24 justify-center rounded-lg border-b-2 px-3 py-0.5 align-middle',
+                        !answered && 'border-primary/40 bg-accent/40 text-primary',
+                        answered && correct && 'border-success bg-success/10 text-success',
+                        answered && !correct && 'border-destructive bg-destructive/10 text-destructive',
+                      )}
+                    >
+                      {answered ? given : '…'}
+                    </span>
                   )}
-                  disabled={answered}
-                  key={`${card.id}-segment-${index}`}
-                  onClick={() => choose(index)}
-                  type='button'
-                >
-                  {segment.text}
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        {card.type === 'fill' && (
-          <div className='mt-6 grid gap-2 sm:grid-cols-2'>
-            {card.options.map((option, index) => {
-              const isSelected = selected === index;
-              const isAnswer = normalizeCardValue(option) === normalizeCardValue(expected);
-
-              return (
-                <button
-                  className={cn(
-                    'flex items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm font-medium transition-colors',
-                    !answered && 'hover:border-primary/40 hover:bg-accent/40',
-                    answered && isAnswer && 'border-success bg-success/10 text-success',
-                    answered && isSelected && !isAnswer && 'border-destructive bg-destructive/10 text-destructive',
-                    answered && !isAnswer && !isSelected && 'opacity-60',
-                  )}
-                  disabled={answered}
-                  key={`${card.id}-option-${index}`}
-                  onClick={() => choose(index)}
-                  type='button'
-                >
-                  <span className='flex size-6 shrink-0 items-center justify-center rounded-md border text-[11px] text-muted-foreground'>
-                    {index + 1}
-                  </span>
-                  <span className='min-w-0 flex-1'>{option === '∅' ? t('zeroArticle') : option}</span>
-                  {answered && isAnswer && <Check className='size-4 shrink-0' />}
-                  {answered && isSelected && !isAnswer && <X className='size-4 shrink-0' />}
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        {answered && (
-          <div
-            aria-live='polite'
-            className={cn(
-              'mt-6 rounded-xl border p-4',
-              correct ? 'border-success/30 bg-success/5' : 'border-destructive/30 bg-destructive/5',
-            )}
-          >
-            <p className={cn('text-sm font-medium', correct ? 'text-success' : 'text-destructive')}>
-              {correct ? t('correct') : t('incorrect')}
+                </span>
+              ))}
             </p>
-            {!correct && <p className='mt-1 text-sm'>{t('expected', { answer: expected })}</p>}
-            <p className='mt-2 text-sm leading-6 text-muted-foreground'>{card.explanation}</p>
-          </div>
-        )}
+          ) : (
+            <div className='flex flex-wrap items-center gap-1.5 font-serif text-2xl leading-relaxed sm:text-3xl'>
+              {card.segments.map((segment, index) => {
+                const isSelected = selected === index;
+                const isAnswer = segment.error;
+
+                return (
+                  <button
+                    className={cn(
+                      'rounded-lg border-b-2 px-1.5 py-0.5 transition-colors',
+                      !answered && 'border-transparent hover:border-primary/40 hover:bg-accent/50',
+                      answered && isAnswer && 'border-success bg-success/10 text-success',
+                      answered && isSelected && !isAnswer && 'border-destructive bg-destructive/10 text-destructive',
+                    )}
+                    disabled={answered}
+                    key={`${card.id}-segment-${index}`}
+                    onClick={() => choose(index)}
+                    type='button'
+                  >
+                    {segment.text}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {card.type === 'fill' && (
+            <div className='mt-6 grid gap-2 sm:grid-cols-2'>
+              {card.options.map((option, index) => {
+                const isSelected = selected === index;
+                const isAnswer = normalizeCardValue(option) === normalizeCardValue(expected);
+
+                return (
+                  <button
+                    className={cn(
+                      'flex items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm font-medium transition-colors',
+                      !answered && 'hover:border-primary/40 hover:bg-accent/40',
+                      answered && isAnswer && 'border-success bg-success/10 text-success',
+                      answered && isSelected && !isAnswer && 'border-destructive bg-destructive/10 text-destructive',
+                      answered && !isAnswer && !isSelected && 'opacity-60',
+                    )}
+                    disabled={answered}
+                    key={`${card.id}-option-${index}`}
+                    onClick={() => choose(index)}
+                    type='button'
+                  >
+                    <span className='flex size-6 shrink-0 items-center justify-center rounded-md border text-[11px] text-muted-foreground'>
+                      {index + 1}
+                    </span>
+                    <span className='min-w-0 flex-1'>{option === '∅' ? t('zeroArticle') : option}</span>
+                    {answered && isAnswer && <Check className='size-4 shrink-0' />}
+                    {answered && isSelected && !isAnswer && <X className='size-4 shrink-0' />}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {answered && (
+            <div
+              aria-live='polite'
+              className={cn(
+                'mt-6 rounded-xl border p-4',
+                correct ? 'border-success/30 bg-success/5' : 'border-destructive/30 bg-destructive/5',
+              )}
+            >
+              <p className={cn('text-sm font-medium', correct ? 'text-success' : 'text-destructive')}>
+                {correct ? t('correct') : t('incorrect')}
+              </p>
+              {!correct && <p className='mt-1 text-sm'>{t('expected', { answer: expected })}</p>}
+              <p className='mt-2 text-sm leading-6 text-muted-foreground'>{card.explanation}</p>
+            </div>
+          )}
+        </div>
       </div>
 
       <div className='flex items-center justify-between gap-3'>
