@@ -34,7 +34,7 @@ import { countWords, localizedText } from '@local/lib/utils';
 
 import { useLiveQuery } from '@tanstack/react-db';
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
-import { ArrowLeft, CheckCircle2, CircleAlert, Clock3, LoaderCircle, Sparkles } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, CircleAlert, Clock3, LoaderCircle, RotateCcw, Sparkles } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -69,6 +69,7 @@ export function PageTestRunner() {
   const [evaluating, setEvaluating] = useState(false);
   const [error, setError] = useState<{ code: AiErrorCode; detail?: string } | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [retaking, setRetaking] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   const hydratedTestId = useRef<string | null>(null);
 
@@ -124,7 +125,7 @@ export function PageTestRunner() {
         </CardHeader>
         <CardContent>
           <Button asChild>
-            <Link to='/practice'>{t('back')}</Link>
+            <Link to='/tests'>{t('back')}</Link>
           </Button>
         </CardContent>
       </Card>
@@ -309,6 +310,35 @@ export function PageTestRunner() {
     void submit();
   };
 
+  const handleRetake = async () => {
+    if (!testEntityId) return;
+
+    try {
+      setRetaking(true);
+      const now = new Date().toISOString();
+      const transaction = tests.update(testEntityId, (draft) => {
+        draft.status = 'ready';
+        draft.startedAt = null;
+        draft.attemptId = null;
+        draft.draft = null;
+        draft.updatedAt = now;
+      });
+      await transaction.when('settled');
+
+      hydratedTestId.current = null;
+      setHydrated(false);
+      setAnswers(emptyAnswers());
+      setConfirmOpen(false);
+      setError(null);
+    } catch (reason) {
+      toast.error(tCommon('error'), {
+        description: reason instanceof Error ? reason.message : String(reason),
+      });
+    } finally {
+      setRetaking(false);
+    }
+  };
+
   if (test.status === 'completed' && test.attemptId) {
     return (
       <div className='mx-auto max-w-2xl space-y-6'>
@@ -328,13 +358,17 @@ export function PageTestRunner() {
             </div>
             {completedAttempt && <p className='text-4xl font-semibold tabular-nums'>{completedAttempt.totalScore}</p>}
             <div className='flex flex-wrap justify-center gap-2'>
-              <Button asChild>
+              <Button disabled={retaking} onClick={() => void handleRetake()} type='button'>
+                {retaking ? <LoaderCircle className='animate-spin' /> : <RotateCcw />}
+                {tResult('retake')}
+              </Button>
+              <Button asChild variant='outline'>
                 <Link params={{ attemptId: test.attemptId }} to='/progress/attempts/$attemptId'>
                   {tResult('toProgress')}
                 </Link>
               </Button>
-              <Button asChild variant='outline'>
-                <Link to='/practice'>{t('back')}</Link>
+              <Button asChild variant='ghost'>
+                <Link to='/tests'>{t('back')}</Link>
               </Button>
             </div>
           </CardContent>
@@ -347,7 +381,7 @@ export function PageTestRunner() {
     <div className='space-y-8'>
       <div>
         <Button asChild className='-ml-2 mb-4' size='sm' variant='ghost'>
-          <Link to='/practice'>
+          <Link to='/tests'>
             <ArrowLeft />
             {t('back')}
           </Link>

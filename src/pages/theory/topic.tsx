@@ -2,6 +2,7 @@ import { PageHeader } from '@local/components/page-header';
 import { Badge } from '@local/components/ui/badge';
 import { Button } from '@local/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@local/components/ui/card';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@local/components/ui/collapsible';
 import { extractTheoryHeadings, getTopicTheory } from '@local/features/theory/theory.registry';
 import { estimateReadingMinutes } from '@local/features/theory/theory.utils';
 import { TheoryMarkdown } from '@local/features/theory/theory-markdown';
@@ -9,7 +10,7 @@ import { getTopic } from '@local/features/topics/topics.registry';
 import { cn, localizedText } from '@local/lib/utils';
 
 import { Link, useParams } from '@tanstack/react-router';
-import { ArrowLeft, ArrowRight, BookOpen, Clock3, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Brain, ChevronDown, Clock3, Sparkles } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -21,6 +22,7 @@ export function PageTheoryTopic() {
   const headings = useMemo(() => extractTheoryHeadings(markdown), [markdown]);
   const minutes = useMemo(() => estimateReadingMinutes(markdown), [markdown]);
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [tocOpen, setTocOpen] = useState(false);
 
   useEffect(() => {
     if (headings.length === 0) return;
@@ -55,6 +57,7 @@ export function PageTheoryTopic() {
           )}
           href={`#${heading.id}`}
           key={heading.id}
+          onClick={() => setTocOpen(false)}
         >
           {heading.text}
         </a>
@@ -88,16 +91,22 @@ export function PageTheoryTopic() {
         </Button>
         <PageHeader
           actions={
-            <div className='flex flex-wrap items-center gap-2'>
+            <div className='flex w-full flex-wrap items-center gap-2 sm:w-auto'>
               <Badge variant='outline'>{topic.level}</Badge>
               <Badge variant='secondary'>
                 <Clock3 className='size-3' />
                 {t('readTime', { count: minutes })}
               </Badge>
-              <Button asChild>
-                <Link search={{ topic: topic.id }} to='/practice'>
+              <Button asChild className='w-full sm:w-auto'>
+                <Link search={{ type: 'test', topic: topic.id }} to='/tests'>
                   <Sparkles />
                   {t('practiceCta')}
+                </Link>
+              </Button>
+              <Button asChild className='w-full sm:w-auto' variant='outline'>
+                <Link search={{ type: 'theory', topic: topic.id }} to='/tests'>
+                  <Brain />
+                  {t('reviewCta')}
                 </Link>
               </Button>
             </div>
@@ -108,10 +117,21 @@ export function PageTheoryTopic() {
         />
       </div>
 
-      <details className='rounded-xl border bg-card p-4 lg:hidden'>
-        <summary className='cursor-pointer text-sm font-medium'>{t('toc')}</summary>
-        <div className='mt-3 max-h-64 overflow-y-auto'>{toc}</div>
-      </details>
+      <Collapsible className='rounded-xl border bg-card lg:hidden' onOpenChange={setTocOpen} open={tocOpen}>
+        <CollapsibleTrigger asChild>
+          <Button
+            className={cn('w-full justify-between rounded-xl px-4', tocOpen && 'rounded-b-none')}
+            type='button'
+            variant='ghost'
+          >
+            {t('toc')}
+            <ChevronDown className={tocOpen ? 'rotate-180 transition-transform' : 'transition-transform'} />
+          </Button>
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <div className='max-h-64 overflow-y-auto border-t px-4 py-3'>{toc}</div>
+        </CollapsibleContent>
+      </Collapsible>
 
       <div className='grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_230px]'>
         <div className='min-w-0 space-y-6'>
@@ -128,7 +148,7 @@ export function PageTheoryTopic() {
                 <p className='mt-1 text-sm text-muted-foreground'>{t('practiceHint')}</p>
               </div>
               <Button asChild>
-                <Link search={{ topic: topic.id }} to='/practice'>
+                <Link search={{ type: 'test', topic: topic.id }} to='/tests'>
                   <Sparkles />
                   {t('practiceCta')}
                   <ArrowRight />

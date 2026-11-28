@@ -117,7 +117,8 @@ Rules:
 - Use TanStack DB for persisted app data.
 - `settings` uses `localStorageCollectionOptions`.
 - `tests` and `attempts` use IndexedDB collections.
-- `cardSessions` uses an IndexedDB collection and never changes attempt mastery.
+- `cardSessions` uses an IndexedDB collection and never changes attempt mastery. It keeps a deck snapshot so the same cards can be replayed.
+- `theoryDrills` caches generated section drills; `theorySessions` stores review runs with a task snapshot for replay.
 - Do not put the API key in TanStack DB, exports, logs, or generated tests.
 - Keep the topic result derived from the latest attempt rather than duplicating it in a second collection.
 - Validate all AI-generated rows with Zod before inserting them.
@@ -172,6 +173,7 @@ Rules:
 - Use the existing shadcn-style primitives in `src/components/ui`.
 - Use Tailwind tokens from `src/index.css`; do not hardcode colors.
 - Keep the interface usable with keyboard only.
+- Keep text entry controls at 16px (`text-base`) so mobile browsers never zoom on focus.
 - Drag-and-drop tasks must have a click fallback.
 - Keep mobile navigation and desktop sidebar behavior intact.
 - Respect light and dark themes.

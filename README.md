@@ -61,8 +61,9 @@ src/
     scoring/                  score formula and review scheduling
     settings/                 provider settings schema
     storage/                  TanStack DB collections, API-key storage
-    tests/                    test schemas, cloze helpers, cloze UI
-    theory/                   Markdown renderer, native theory diagrams, theory registry
+    tests/                    test schemas, cloze helpers, cloze UI, test-type registry
+    theory/                   Markdown renderer, section splitter, native theory diagrams, theory registry
+    theory-drills/            cached section drills, explain-back evaluation, grading
     topics/
       catalog/*.json          topic definitions
       catalog/*.theory.*.md   detailed theory content
@@ -70,19 +71,23 @@ src/
   layouts/
   pages/
     ai/
-    practice/
     progress/
+    tests/                    Tests page, test runner, cards setup/game/result, theory review
 ```
 
 ## Routes
 
-- `/practice` — choose a topic, generate a test, continue an unfinished test
-- `/practice/:testId` — take a test
+- `/tests` — pick a format (test, cards, or theory review), a topic, settings, and generate
+- `/tests/:testId` — take a test; completed tests can be retaken
+- `/practice` and `/cards` — legacy links that redirect to `/tests`
 - `/theory` — topic library
 - `/theory/:topicId` — detailed theory with tables, diagrams, and a table of contents
-- `/progress` — topic mastery and attempt history
-- `/progress/attempts/:attemptId` — detailed result
+- `/progress` — topic mastery, attempt history, and card session history
+- `/progress/attempts/:attemptId` — detailed test result
+- `/progress/cards/:sessionId` — card session result and deck replay
 - `/ai` — provider, model, connection test, data management
+
+Theory review splits a topic into its `##` sections. Each section gets a cached AI drill with a gap, a transformation, and an explain-back task. Explain-back is graded by AI against the section's key points, and every run is stored with a snapshot of the tasks so it can be replayed from history.
 
 There is no authentication. The app is a static SPA with local browser storage.
 
@@ -144,7 +149,7 @@ Provider setup is a strict flow:
 4. Click **Test model** to verify that the selected model responds.
 5. Only then **Save** becomes available.
 
-Changing the base URL, API key, or model invalidates the relevant checks. A saved configuration stores `lastVerifiedAt`; the Practice page only generates tests with a verified configuration.
+Changing the base URL, API key, or model invalidates the relevant checks. A saved configuration stores `lastVerifiedAt`; the Tests page only generates tests with a verified configuration.
 
 Generation and evaluation use AI SDK structured outputs with Zod validation and one repair attempt. If a provider does not support JSON schema, turn off **Structured outputs** in the AI tab.
 

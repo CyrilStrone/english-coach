@@ -1,6 +1,5 @@
 import { MasteryBadge } from '@local/components/mastery-badge';
 import { NumberStepper } from '@local/components/number-stepper';
-import { PageHeader } from '@local/components/page-header';
 import { Badge } from '@local/components/ui/badge';
 import { Button } from '@local/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@local/components/ui/card';
@@ -32,7 +31,7 @@ import { cn, localizedText } from '@local/lib/utils';
 
 import { useLiveQuery } from '@tanstack/react-db';
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
-import { CircleAlert, Layers, LoaderCircle, Play, Settings2, X } from 'lucide-react';
+import { Layers, LoaderCircle, Play, Settings2, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -60,7 +59,7 @@ function errorCode(error: unknown) {
   return asAiErrorCode(error instanceof AiServiceError ? error.code : 'unknown');
 }
 
-export function PageCards() {
+export function CardsSetup({ onRunningChange }: { onRunningChange?: (running: boolean) => void }) {
   const { t, i18n } = useTranslation('translation', { keyPrefix: 'cards' });
   const { t: tCommon } = useTranslation('translation', { keyPrefix: 'common' });
   const { t: tAiErrors } = useTranslation('translation', { keyPrefix: 'ai.errors' });
@@ -68,7 +67,7 @@ export function PageCards() {
   const { data: settingsRows } = useLiveQuery((q) => q.from({ settings: settingsCollection }));
   const { data: attemptRows } = useLiveQuery((q) => q.from({ attempt: attempts }));
   const { data: cardSessionRows } = useLiveQuery((q) => q.from({ cardSession: cardSessions }));
-  const search = useSearch({ strict: false }) as { topic?: string };
+  const search = useSearch({ strict: false }) as { topic?: string; replay?: string };
   const searchTopicId = search.topic && getTopic(search.topic) ? search.topic : undefined;
   const navigate = useNavigate();
   const online = useOnlineStatus();
@@ -107,6 +106,62 @@ export function PageCards() {
   const resultsRef = useRef<CardAnswer[]>([]);
   const abortRef = useRef<AbortController | null>(null);
   const finishingRef = useRef(false);
+  const replayHandled = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!search.replay) {
+      replayHandled.current = null;
+      return;
+    }
+    if (replayHandled.current === search.replay) return;
+
+    const session = (cardSessionRows ?? []).find((item) => item.id === search.replay);
+    if (!session) return;
+
+    replayHandled.current = search.replay;
+
+    if (!session.deck) {
+      toast.error(t('replayMissing'));
+      void navigate({ to: '/tests', search: { type: 'cards', topic: search.topic }, replace: true });
+      return;
+    }
+
+    const topics = session.topicIds
+      .map((topicId) => getTopic(topicId))
+      .filter((item): item is TopicConfig => Boolean(item));
+    const types = [...new Set(session.deck.cards.map((card) => card.type))] as CardType[];
+    const firstTopic = topics[0];
+
+    setMode(session.mode);
+    if (firstTopic) setSelectedTopicId(firstTopic.id);
+    setDeck(session.deck);
+    setMeta({
+      mode: session.mode,
+      settings: {
+        level: session.level,
+        cardCount: session.cardCount,
+        types,
+        feedbackLanguage: appSettings?.feedbackLanguage ?? 'ru-RU',
+      },
+      topics,
+      startedAt: new Date().toISOString(),
+      providerLabel: session.providerLabel,
+      model: session.model,
+    });
+    resultsRef.current = [];
+    finishingRef.current = false;
+    setIndex(0);
+    setCompleted(null);
+    setError(null);
+    setPhase('playing');
+
+    void navigate({
+      to: '/tests',
+      search: { type: 'cards', topic: firstTopic?.id ?? search.topic },
+      replace: true,
+      resetScroll: false,
+    });
+  }, [appSettings?.feedbackLanguage, cardSessionRows, navigate, search.replay, search.topic, t]);
 
   useEffect(() => {
     if (searchTopicId) {
@@ -114,6 +169,26 @@ export function PageCards() {
       setMode('topic');
     }
   }, [searchTopicId]);
+
+  // Keep the chosen topic in the URL so switching the test type keeps it.
+  useEffect(() => {
+    if (search.replay || searchTopicId || !selectedTopicId) return;
+
+    void navigate({
+      to: '/tests',
+      search: { type: 'cards', topic: selectedTopicId },
+      replace: true,
+      resetScroll: false,
+    });
+  }, [navigate, search.replay, searchTopicId, selectedTopicId]);
+
+  useEffect(() => {
+    onRunningChange?.(phase !== 'setup');
+  }, [onRunningChange, phase]);
+
+  useEffect(() => {
+    return () => onRunningChange?.(false);
+  }, [onRunningChange]);
 
   useEffect(() => {
     if (topic) setLevel(topic.level);
@@ -125,7 +200,12 @@ export function PageCards() {
 
   const handleSelectTopic = (topicId: string) => {
     setSelectedTopicId(topicId);
-    void navigate({ to: '/cards', search: { topic: topicId }, replace: true, resetScroll: false });
+    void navigate({
+      to: '/tests',
+      search: { type: 'cards', topic: topicId },
+      replace: true,
+      resetScroll: false,
+    });
   };
 
   const runGeneration = async (topics: TopicConfig[], settings: CardGenerationSettings, deckMode: CardDeckMode) => {
@@ -196,8 +276,14 @@ export function PageCards() {
   };
 
   const handleAgain = () => {
-    if (!meta) return;
-    void runGeneration(meta.topics, meta.settings, meta.mode);
+    if (!deck || !meta) return;
+
+    resultsRef.current = [];
+    finishingRef.current = false;
+    setIndex(0);
+    setCompleted(null);
+    setMeta({ ...meta, startedAt: new Date().toISOString() });
+    setPhase('playing');
   };
 
   const handleAnswered = (answer: CardAnswer) => {
@@ -225,6 +311,7 @@ export function PageCards() {
       providerLabel: meta.providerLabel,
       model: meta.model,
       answers,
+      deck,
     };
 
     try {
@@ -264,26 +351,7 @@ export function PageCards() {
   const currentCard = deck?.cards[index];
 
   return (
-    <div className='space-y-8'>
-      <PageHeader description={t('subtitle')} title={t('title')} />
-
-      {!providerReady && (
-        <Card className='border-warning/40 bg-warning/5'>
-          <CardContent className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
-            <div className='flex items-start gap-3'>
-              <CircleAlert className='mt-0.5 size-5 text-warning' />
-              <div>
-                <p className='font-medium'>{t('providerMissing.title')}</p>
-                <p className='mt-1 text-sm text-muted-foreground'>{t('providerMissing.text')}</p>
-              </div>
-            </div>
-            <Button asChild variant='outline'>
-              <Link to='/ai'>{t('providerMissing.action')}</Link>
-            </Button>
-          </CardContent>
-        </Card>
-      )}
-
+    <div className='space-y-6'>
       {phase === 'playing' && currentCard ? (
         <div className='mx-auto max-w-3xl space-y-4'>
           <div className='flex items-center justify-between gap-3'>
@@ -401,7 +469,9 @@ export function PageCards() {
                     <p className='font-medium'>{t('review.empty')}</p>
                     <p className='mt-1 text-sm text-muted-foreground'>{t('review.emptyText')}</p>
                     <Button asChild className='mt-4' variant='outline'>
-                      <Link to='/practice'>{t('review.emptyAction')}</Link>
+                      <Link to='/tests' search={{ type: 'test' }}>
+                        {t('review.emptyAction')}
+                      </Link>
                     </Button>
                   </div>
                 ) : (

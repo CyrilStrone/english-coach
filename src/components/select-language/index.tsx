@@ -16,7 +16,7 @@ export function SelectLanguage({ compact = false }: { compact?: boolean }) {
     <Select value={lng} onValueChange={(value) => changeLng(value as ILanguageKeys)}>
       <SelectTrigger
         aria-label={`${t('language.label')}: ${activeLanguage?.label ?? lng}`}
-        className={compact ? 'w-[116px] shrink-0' : 'w-full'}
+        className={compact ? 'w-[132px] shrink-0' : 'w-full'}
         size='sm'
         title={activeLanguage?.label}
       >

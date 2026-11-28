@@ -1,6 +1,7 @@
 import { CardSessionSchema } from '@local/features/cards/cards.schema';
 import type { AppSettings } from '@local/features/settings/settings.schema';
 import type { Attempt, GeneratedTest } from '@local/features/tests/test.schema';
+import { TheoryDrillSchema, TheorySessionSchema } from '@local/features/theory-drills/theory-drill.schema';
 
 import {
   createCollection,
@@ -56,10 +57,34 @@ function createCardSessionsCollection(db: IndexedDBInstance) {
   );
 }
 
+function createTheoryDrillsCollection(db: IndexedDBInstance) {
+  return createCollection(
+    indexedDBCollectionOptions({
+      db,
+      name: 'theory-drills',
+      schema: TheoryDrillSchema,
+      getKey: (item) => item.id,
+    }),
+  );
+}
+
+function createTheorySessionsCollection(db: IndexedDBInstance) {
+  return createCollection(
+    indexedDBCollectionOptions({
+      db,
+      name: 'theory-sessions',
+      schema: TheorySessionSchema,
+      getKey: (item) => item.id,
+    }),
+  );
+}
+
 export type SettingsCollection = ReturnType<typeof createSettingsCollection>;
 export type TestsCollection = ReturnType<typeof createTestsCollection>;
 export type AttemptsCollection = ReturnType<typeof createAttemptsCollection>;
 export type CardSessionsCollection = ReturnType<typeof createCardSessionsCollection>;
+export type TheoryDrillsCollection = ReturnType<typeof createTheoryDrillsCollection>;
+export type TheorySessionsCollection = ReturnType<typeof createTheorySessionsCollection>;
 
 export interface AppStorage {
   db: IndexedDBInstance;
@@ -67,6 +92,8 @@ export interface AppStorage {
   tests: TestsCollection;
   attempts: AttemptsCollection;
   cardSessions: CardSessionsCollection;
+  theoryDrills: TheoryDrillsCollection;
+  theorySessions: TheorySessionsCollection;
 }
 
 let storagePromise: Promise<AppStorage> | null = null;
@@ -100,16 +127,25 @@ function readLegacySettings() {
 async function initStorage(): Promise<AppStorage> {
   const db = await createIndexedDB({
     name: 'english-coach',
-    version: 2,
-    stores: ['tests', 'attempts', 'card-sessions'],
+    version: 3,
+    stores: ['tests', 'attempts', 'card-sessions', 'theory-drills', 'theory-sessions'],
   });
 
   const settings = createSettingsCollection();
   const tests = createTestsCollection(db);
   const attempts = createAttemptsCollection(db);
   const cardSessions = createCardSessionsCollection(db);
+  const theoryDrills = createTheoryDrillsCollection(db);
+  const theorySessions = createTheorySessionsCollection(db);
 
-  await Promise.all([settings.preload(), tests.preload(), attempts.preload(), cardSessions.preload()]);
+  await Promise.all([
+    settings.preload(),
+    tests.preload(),
+    attempts.preload(),
+    cardSessions.preload(),
+    theoryDrills.preload(),
+    theorySessions.preload(),
+  ]);
 
   if (!settings.get('app')) {
     const legacySettings = readLegacySettings();
@@ -119,7 +155,7 @@ async function initStorage(): Promise<AppStorage> {
 
   window.localStorage.removeItem('english-coach:settings:v1');
 
-  return { db, settings, tests, attempts, cardSessions };
+  return { attempts, cardSessions, db, settings, tests, theoryDrills, theorySessions };
 }
 
 export function getAppStorage(): Promise<AppStorage> {

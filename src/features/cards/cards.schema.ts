@@ -71,6 +71,38 @@ export interface CardDeck {
   cards: Card[];
 }
 
+export const FillCardSchema = z.object({
+  id: z.string().min(1),
+  type: z.literal('fill'),
+  topicId: z.string().min(1),
+  ruleId: z.string().min(1),
+  sentence: z.string().min(1),
+  options: z.array(z.string().min(1)).min(2),
+  answer: z.string().min(1),
+  explanation: z.string().min(1),
+});
+
+export const SpotSegmentSchema = z.object({
+  text: z.string().min(1),
+  error: z.boolean(),
+});
+
+export const SpotCardSchema = z.object({
+  id: z.string().min(1),
+  type: z.literal('spot'),
+  topicId: z.string().min(1),
+  ruleId: z.string().min(1),
+  segments: z.array(SpotSegmentSchema).min(2),
+  explanation: z.string().min(1),
+});
+
+export const CardSchema = z.discriminatedUnion('type', [FillCardSchema, SpotCardSchema]);
+
+export const CardDeckSchema = z.object({
+  title: z.string().min(1),
+  cards: z.array(CardSchema).min(1),
+});
+
 export const CardAnswerSchema = z.object({
   cardId: z.string().min(1),
   topicId: z.string().min(1),
@@ -97,6 +129,8 @@ export const CardSessionSchema = z.object({
   providerLabel: z.string(),
   model: z.string(),
   answers: z.array(CardAnswerSchema).min(1),
+  /** Snapshot of the generated deck, so the exact same cards can be replayed. */
+  deck: CardDeckSchema.nullable().optional(),
 });
 
 export type CardAnswer = z.infer<typeof CardAnswerSchema>;

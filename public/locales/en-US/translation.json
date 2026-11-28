@@ -5,6 +5,7 @@
     "localOnly": "Tests, cards, and results are stored only in this browser."
   },
   "nav": {
+    "tests": "Tests",
     "practice": "Practice",
     "theory": "Theory",
     "cards": "Cards",
@@ -170,6 +171,85 @@
       "unknown": "Unknown AI error."
     }
   },
+  "tests": {
+    "title": "Tests",
+    "subtitle": "Pick a format: a full test, quick recall cards, or a section-by-section theory review.",
+    "format": "Format",
+    "aiConfigured": "AI configured",
+    "aiNotConfigured": "AI not configured",
+    "providerMissing": {
+      "title": "Set up AI first",
+      "text": "Generating needs a verified provider and model. Check the API and model in the AI tab.",
+      "action": "Go to AI"
+    },
+    "types": {
+      "test": {
+        "label": "Test",
+        "hint": "Writing + gaps"
+      },
+      "cards": {
+        "label": "Cards",
+        "hint": "Quick recall"
+      },
+      "theory": {
+        "label": "Theory review",
+        "hint": "Section by section"
+      }
+    }
+  },
+  "theoryDrill": {
+    "setup": {
+      "title": "Theory review",
+      "description": "AI builds a drill for the selected section. Drills are cached and can be replayed.",
+      "chooseTopic": "Choose a topic",
+      "sections": "Topic sections",
+      "all": "Review the whole topic",
+      "empty": "This theory has no sections yet.",
+      "lastScore": "Last result: {{score}}%",
+      "notStarted": "Not reviewed yet",
+      "start": "Start",
+      "retry": "Replay"
+    },
+    "history": {
+      "title": "Review history",
+      "description": "Recently reviewed sections. Open a result or replay the same tasks.",
+      "empty": "No reviews yet.",
+      "replay": "Replay"
+    },
+    "session": {
+      "exit": "Exit",
+      "single": "Single section",
+      "part": "Section {{current}} of {{total}}",
+      "task": "Task {{current}} of {{total}}",
+      "showTheory": "Show theory",
+      "hideTheory": "Hide theory",
+      "check": "Check",
+      "next": "Next",
+      "finish": "Finish",
+      "transformPlaceholder": "Write your answer in English",
+      "explainPlaceholder": "Explain the rule in your own words",
+      "generating": "AI is building the section drill…",
+      "error": "Could not build the drill",
+      "back": "Back to sections",
+      "correct": "Correct",
+      "incorrect": "Not quite",
+      "expected": "Expected answer",
+      "covered": "You mentioned",
+      "missing": "Worth adding",
+      "explainScore": "Explanation: {{score}}%"
+    },
+    "result": {
+      "title": "Section reviewed",
+      "score": "Result",
+      "correct": "Correct tasks: {{correct}} of {{total}}",
+      "setup": "Back to sections",
+      "again": "Review again",
+      "next": "Next section",
+      "cloze": "Gap",
+      "transform": "Transformation",
+      "explain": "Explanation"
+    }
+  },
   "practice": {
     "title": "Practice",
     "subtitle": "Pick a topic, generate a test, and see how well you know it.",
@@ -228,7 +308,7 @@
     }
   },
   "test": {
-    "back": "Back to practice",
+    "back": "Back to tests",
     "loading": "Loading test…",
     "notFound": "Test not found",
     "notFoundText": "It may have been deleted or the link is incorrect.",
@@ -281,6 +361,7 @@
   "cards": {
     "title": "Cards",
     "subtitle": "Short tasks: pick the right word or spot the mistake.",
+    "replayMissing": "This deck has no saved cards. Generate a new one.",
     "providerMissing": {
       "title": "Set up AI first",
       "text": "Card generation needs a verified provider and model.",
@@ -367,6 +448,7 @@
   },
   "result": {
     "title": "Result",
+    "retake": "Retake",
     "score": "Test score",
     "mastery": "Topic mastery",
     "masteryChange": "Mastery change",
@@ -532,6 +614,7 @@
     "empty": "There is no theory for this topic yet.",
     "noTopics": "No theory has been added yet.",
     "practiceCta": "Test yourself",
+    "reviewCta": "Theory review",
     "practiceHint": "Finished reading? Reinforce the topic with a test.",
     "readTime": "≈ {{count}} min read"
   },
@@ -551,12 +634,33 @@
     "subtitle": "One result per topic and the full history of attempts.",
     "overall": "Average score",
     "overallHint": "Average across topics with at least one attempt.",
+    "overallShort": "Across attempted topics",
     "due": "Review due",
     "dueShort": "Due",
+    "dueHint": "Past the review date",
     "dueCount": "Due for review: {{count}}",
     "topics": "Topics",
+    "topicsHint": "Pick a topic to see details and start a practice format.",
+    "searchTopics": "Search topics",
+    "noTopicsFound": "No topics found.",
     "attempts": "Attempt history",
     "allTopics": "All topics",
+    "cardsHistory": {
+      "title": "Card history",
+      "description": "Completed decks: score, topics, and replay.",
+      "empty": "No decks yet.",
+      "emptyTopic": "No decks for this topic yet.",
+      "generate": "Build a deck",
+      "review": "Review",
+      "notFound": "Deck not found",
+      "notFoundText": "This session is no longer in local storage."
+    },
+    "showMore": "Show more",
+    "actions": {
+      "test": "Take a test",
+      "cards": "Cards",
+      "theory": "Theory review"
+    },
     "unfinished": {
       "title": "Unfinished tests",
       "description": "Tests that have not been checked yet.",

@@ -300,7 +300,7 @@ export function PageAttempt() {
 
           <div className='flex flex-wrap gap-2'>
             <Button asChild>
-              <Link to='/practice'>
+              <Link to='/tests'>
                 <Sparkles />
                 {t('newTest')}
               </Link>

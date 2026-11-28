@@ -1,6 +1,5 @@
 import { MasteryBadge } from '@local/components/mastery-badge';
 import { NumberStepper } from '@local/components/number-stepper';
-import { PageHeader } from '@local/components/page-header';
 import { Badge } from '@local/components/ui/badge';
 import { Button } from '@local/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@local/components/ui/card';
@@ -30,17 +29,7 @@ import { cn, formatDate, localizedText } from '@local/lib/utils';
 
 import { useLiveQuery } from '@tanstack/react-db';
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
-import {
-  ArrowRight,
-  BookOpen,
-  BookOpenCheck,
-  CircleAlert,
-  Clock3,
-  LoaderCircle,
-  Plus,
-  Settings2,
-  Sparkles,
-} from 'lucide-react';
+import { ArrowRight, BookOpen, BookOpenCheck, Clock3, LoaderCircle, Plus, Settings2, Sparkles } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -55,7 +44,7 @@ function statusKey(status: GeneratedTest['status']) {
   return 'ready';
 }
 
-export function PagePractice() {
+export function PracticeSetup() {
   const { t, i18n } = useTranslation('translation', { keyPrefix: 'practice' });
   const { t: tCommon } = useTranslation('translation', { keyPrefix: 'common' });
   const { t: tAiErrors } = useTranslation('translation', { keyPrefix: 'ai.errors' });
@@ -82,6 +71,18 @@ export function PagePractice() {
   useEffect(() => {
     if (searchTopicId) setSelectedTopicId(searchTopicId);
   }, [searchTopicId]);
+
+  // Keep the chosen topic in the URL so switching the test type keeps it.
+  useEffect(() => {
+    if (searchTopicId || !selectedTopicId) return;
+
+    void navigate({
+      to: '/tests',
+      search: { type: 'test', topic: selectedTopicId },
+      replace: true,
+      resetScroll: false,
+    });
+  }, [navigate, searchTopicId, selectedTopicId]);
 
   useEffect(() => {
     if (!topic) return;
@@ -146,7 +147,7 @@ export function PagePractice() {
       const transaction = tests.insert(generated);
       await transaction.when('settled');
       toast.success(t('generate.success'));
-      await navigate({ to: '/practice/$testId', params: { testId: generated.id } });
+      await navigate({ to: '/tests/$testId', params: { testId: generated.id } });
     } catch (reason) {
       if (reason instanceof DOMException && reason.name === 'AbortError') {
         toast.message(t('generate.cancelled'));
@@ -165,7 +166,12 @@ export function PagePractice() {
 
   const handleSelectTopic = (topicId: string) => {
     setSelectedTopicId(topicId);
-    void navigate({ to: '/practice', search: { topic: topicId }, replace: true, resetScroll: false });
+    void navigate({
+      to: '/tests',
+      search: { type: 'test', topic: topicId },
+      replace: true,
+      resetScroll: false,
+    });
   };
 
   if (!topic) {
@@ -173,34 +179,7 @@ export function PagePractice() {
   }
 
   return (
-    <div className='space-y-8'>
-      <PageHeader
-        actions={
-          <Badge className='h-8 px-3' variant={providerReady ? 'success' : 'warning'}>
-            {providerReady ? t('aiConfigured') : t('aiNotConfigured')}
-          </Badge>
-        }
-        description={t('subtitle')}
-        title={t('title')}
-      />
-
-      {!providerReady && (
-        <Card className='border-warning/40 bg-warning/5'>
-          <CardContent className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
-            <div className='flex items-start gap-3'>
-              <CircleAlert className='mt-0.5 size-5 text-warning' />
-              <div>
-                <p className='font-medium'>{t('providerMissing.title')}</p>
-                <p className='mt-1 text-sm text-muted-foreground'>{t('providerMissing.text')}</p>
-              </div>
-            </div>
-            <Button asChild variant='outline'>
-              <Link to='/ai'>{t('providerMissing.action')}</Link>
-            </Button>
-          </CardContent>
-        </Card>
-      )}
-
+    <div className='space-y-6'>
       {activeTest && (
         <Card className='border-primary/30 bg-accent/30'>
           <CardContent className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
@@ -212,7 +191,7 @@ export function PagePractice() {
               <p className='mt-1 text-sm text-muted-foreground'>{activeTest.title}</p>
             </div>
             <Button asChild>
-              <Link params={{ testId: activeTest.id }} to='/practice/$testId'>
+              <Link params={{ testId: activeTest.id }} to='/tests/$testId'>
                 {t('resume.action')}
                 <ArrowRight />
               </Link>
@@ -362,7 +341,7 @@ export function PagePractice() {
                       className='flex items-center justify-between gap-3 py-3 transition-colors first:pt-0 last:pb-0 hover:text-primary'
                       key={test.id}
                       params={{ testId: test.id }}
-                      to='/practice/$testId'
+                      to='/tests/$testId'
                     >
                       <span className='min-w-0'>
                         <span className='block truncate text-sm font-medium'>{test.title}</span>

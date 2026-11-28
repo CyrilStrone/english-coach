@@ -11,41 +11,65 @@ import {
   redirect,
 } from '@tanstack/react-router';
 
-import { cardsSearchSchema, practiceSearchSchema, validateILayoutRouteRootSearch } from './router.search';
+import {
+  cardsSearchSchema,
+  practiceSearchSchema,
+  testsSearchSchema,
+  validateILayoutRouteRootSearch,
+} from './router.search';
 
 export const LayoutRouteRoot = createRootRoute({
   component: LayoutApp,
   validateSearch: validateILayoutRouteRootSearch,
   errorComponent: LayoutErrorRouter,
-  notFoundComponent: () => <Navigate to='/practice' />,
+  notFoundComponent: () => <Navigate to='/tests' />,
 });
 
 const IndexRoute = createRoute({
   getParentRoute: () => LayoutRouteRoot,
   path: '/',
   beforeLoad: () => {
-    throw redirect({ to: '/practice' });
+    throw redirect({ to: '/tests' });
   },
 });
 
-export const PageRoutePractice = createRoute({
+export const PageRouteTests = createRoute({
   getParentRoute: () => LayoutRouteRoot,
-  component: lazyRouteComponent(() => import('@local/pages/practice'), 'PagePractice'),
-  path: '/practice',
-  validateSearch: practiceSearchSchema,
+  component: lazyRouteComponent(() => import('@local/pages/tests'), 'PageTests'),
+  path: '/tests',
+  validateSearch: testsSearchSchema,
 });
 
 export const PageRouteTest = createRoute({
   getParentRoute: () => LayoutRouteRoot,
-  component: lazyRouteComponent(() => import('@local/pages/practice'), 'PageTestRunner'),
-  path: '/practice/$testId',
+  component: lazyRouteComponent(() => import('@local/pages/tests'), 'PageTestRunner'),
+  path: '/tests/$testId',
 });
 
-export const PageRouteCards = createRoute({
+const LegacyPracticeRoute = createRoute({
   getParentRoute: () => LayoutRouteRoot,
-  component: lazyRouteComponent(() => import('@local/pages/cards'), 'PageCards'),
+  path: '/practice',
+  validateSearch: practiceSearchSchema,
+  beforeLoad: ({ search }) => {
+    throw redirect({ to: '/tests', search: { type: 'test', topic: search.topic } });
+  },
+});
+
+const LegacyTestRoute = createRoute({
+  getParentRoute: () => LayoutRouteRoot,
+  path: '/practice/$testId',
+  beforeLoad: ({ params }) => {
+    throw redirect({ to: '/tests/$testId', params: { testId: params.testId } });
+  },
+});
+
+const LegacyCardsRoute = createRoute({
+  getParentRoute: () => LayoutRouteRoot,
   path: '/cards',
   validateSearch: cardsSearchSchema,
+  beforeLoad: ({ search }) => {
+    throw redirect({ to: '/tests', search: { type: 'cards', topic: search.topic } });
+  },
 });
 
 export const PageRouteTheory = createRoute({
@@ -72,6 +96,12 @@ export const PageRouteAttempt = createRoute({
   path: '/progress/attempts/$attemptId',
 });
 
+export const PageRouteCardSession = createRoute({
+  getParentRoute: () => LayoutRouteRoot,
+  component: lazyRouteComponent(() => import('@local/pages/progress'), 'PageCardSession'),
+  path: '/progress/cards/$sessionId',
+});
+
 export const PageRouteAi = createRoute({
   getParentRoute: () => LayoutRouteRoot,
   component: lazyRouteComponent(() => import('@local/pages/ai'), 'PageAi'),
@@ -80,13 +110,16 @@ export const PageRouteAi = createRoute({
 
 const routeTree = LayoutRouteRoot.addChildren({
   IndexRoute,
-  PageRoutePractice,
+  PageRouteTests,
   PageRouteTest,
-  PageRouteCards,
+  LegacyPracticeRoute,
+  LegacyTestRoute,
+  LegacyCardsRoute,
   PageRouteTheory,
   PageRouteTheoryTopic,
   PageRouteProgress,
   PageRouteAttempt,
+  PageRouteCardSession,
   PageRouteAi,
 });
 
