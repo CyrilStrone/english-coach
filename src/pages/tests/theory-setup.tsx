@@ -109,6 +109,7 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
   const [activeProvider, setActiveProvider] = useState<{ providerLabel: string; model: string } | null>(null);
   const [taskIndex, setTaskIndex] = useState(0);
   const [results, setResults] = useState<TheoryTaskResult[]>([]);
+  const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [currentResult, setCurrentResult] = useState<TheoryTaskResult | null>(null);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [ruleAnswers, setRuleAnswers] = useState<Record<string, string>>({});
@@ -176,9 +177,59 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
     });
   };
 
+  const sectionForSession = (session: TheorySession): TheorySection =>
+    sections.find((section) => section.id === session.sectionId) ?? {
+      hash: '',
+      id: session.sectionId,
+      order: 0,
+      text: '',
+      title: session.sectionTitle,
+    };
+
+  const createCreatedSession = async (
+    section: TheorySection,
+    tasks: TheoryTask[],
+    providerLabel: string,
+    model: string,
+    startedAtValue: string,
+  ) => {
+    if (!topic) return null;
+
+    const session: TheorySession = {
+      id: crypto.randomUUID(),
+      status: 'created',
+      topicId: topic.id,
+      language,
+      feedbackLanguage,
+      sectionId: section.id,
+      sectionTitle: section.title,
+      startedAt: startedAtValue,
+      completedAt: startedAtValue,
+      durationSec: 0,
+      score: 0,
+      correctCount: 0,
+      taskCount: tasks.length,
+      providerLabel,
+      model,
+      tasks,
+      results: [],
+    };
+
+    try {
+      const transaction = theorySessions.insert(session);
+      await transaction.when('settled');
+      return session.id;
+    } catch (reason) {
+      toast.error(tCommon('error'), {
+        description: reason instanceof Error ? reason.message : String(reason),
+      });
+      return null;
+    }
+  };
+
   const openSection = async (
     section: TheorySection,
-    replay?: { tasks: TheoryTask[]; providerLabel: string; model: string },
+    replay?: { tasks: TheoryTask[]; providerLabel: string; model: string; session?: TheorySession },
   ) => {
     if (!topic || !appSettings) return;
 
@@ -187,6 +238,7 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
     setActiveProvider(replay ? { model: replay.model, providerLabel: replay.providerLabel } : null);
     setTaskIndex(0);
     setResults([]);
+    setActiveSessionId(null);
     setCurrentResult(null);
     setSelectedOption(null);
     setRuleAnswers({});
@@ -198,6 +250,11 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
     setPhase('playing');
 
     if (replay) {
+      if (replay.session) {
+        setResults(replay.session.results);
+        setTaskIndex(Math.min(replay.session.results.length, Math.max(0, replay.session.tasks.length - 1)));
+        setActiveSessionId(replay.session.id);
+      }
       setStartedAt(new Date().toISOString());
       return;
     }
@@ -205,10 +262,17 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
     const id = theoryDrillId({ feedbackLanguage, language, sectionId: section.id, topicId: topic.id });
     const cached = drillRows?.find((drill) => drill.id === id);
 
+    const startTasks = async (tasks: TheoryTask[], providerLabel: string, model: string) => {
+      const startedAtValue = new Date().toISOString();
+      setActiveTasks(tasks);
+      setActiveProvider({ model, providerLabel });
+      setStartedAt(startedAtValue);
+      const sessionId = await createCreatedSession(section, tasks, providerLabel, model, startedAtValue);
+      setActiveSessionId(sessionId);
+    };
+
     if (cached && cached.sectionHash === section.hash && cached.promptVersion === THEORY_DRILL_PROMPT_VERSION) {
-      setActiveTasks(cached.tasks);
-      setActiveProvider({ model: cached.model, providerLabel: cached.providerLabel });
-      setStartedAt(new Date().toISOString());
+      await startTasks(cached.tasks, cached.providerLabel, cached.model);
       return;
     }
 
@@ -237,9 +301,7 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
         await transaction.when('settled');
       }
 
-      setActiveTasks(generated.tasks);
-      setActiveProvider({ model: generated.model, providerLabel: generated.providerLabel });
-      setStartedAt(new Date().toISOString());
+      await startTasks(generated.tasks, generated.providerLabel, generated.model);
     } catch (reason) {
       if (reason instanceof DOMException && reason.name === 'AbortError') return;
       setError({ code: errorCode(reason), detail: reason instanceof Error ? reason.message : String(reason) });
@@ -249,26 +311,113 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
     }
   };
 
+  const continueSession = (session: TheorySession) => {
+    const section = sectionForSession(session);
+
+    setActiveSection(section);
+    setActiveTasks(session.tasks);
+    setActiveProvider({ model: session.model, providerLabel: session.providerLabel });
+    setResults(session.results);
+    setTaskIndex(Math.min(session.results.length, Math.max(0, session.tasks.length - 1)));
+    setActiveSessionId(session.id);
+    setStartedAt(new Date().toISOString());
+    setCurrentResult(null);
+    setSelectedOption(null);
+    setRuleAnswers({});
+    setAnswerText('');
+    setError(null);
+    setCompleted(null);
+    setShowTheory(false);
+    setPhase('playing');
+  };
+
+  const openOrContinue = (section: TheorySection) => {
+    const latest = topicSessions.find((session) => session.sectionId === section.id);
+
+    if (latest && latest.status !== 'completed') {
+      continueSession(latest);
+      return;
+    }
+
+    void openSection(section);
+  };
+
+  const persistProgress = async (finalResults: TheoryTaskResult[]): Promise<TheorySession | null> => {
+    if (!topic || !activeSection || finalResults.length === 0) return null;
+
+    const now = new Date();
+    const completedNow = finalResults.length >= activeTasks.length;
+    const score = Math.round(finalResults.reduce((sum, result) => sum + result.score, 0) / finalResults.length);
+    const session: TheorySession = {
+      id: activeSessionId ?? crypto.randomUUID(),
+      status: completedNow ? 'completed' : 'incomplete',
+      topicId: topic.id,
+      language,
+      feedbackLanguage,
+      sectionId: activeSection.id,
+      sectionTitle: activeSection.title,
+      startedAt: startedAt ?? now.toISOString(),
+      completedAt: now.toISOString(),
+      durationSec: startedAt ? Math.max(0, Math.round((now.getTime() - new Date(startedAt).getTime()) / 1000)) : 0,
+      score,
+      correctCount: finalResults.filter((result) => result.correct).length,
+      taskCount: activeTasks.length,
+      providerLabel: activeProvider?.providerLabel ?? (appSettings ? toProviderConfig(appSettings).providerLabel : ''),
+      model: activeProvider?.model ?? appSettings?.model ?? '',
+      tasks: activeTasks,
+      results: finalResults,
+    };
+
+    try {
+      const existing = theorySessions.get(session.id);
+      if (existing) {
+        const transaction = theorySessions.update(session.id, (draft) => {
+          Object.assign(draft, session);
+        });
+        await transaction.when('settled');
+      } else {
+        const transaction = theorySessions.insert(session);
+        await transaction.when('settled');
+      }
+      setActiveSessionId(session.id);
+      return session;
+    } catch (reason) {
+      toast.error(tCommon('error'), {
+        description: reason instanceof Error ? reason.message : String(reason),
+      });
+      return null;
+    }
+  };
+
   const startSingle = (section: TheorySection) => {
     setQueue([section]);
     setQueueIndex(0);
-    void openSection(section);
+    openOrContinue(section);
   };
 
   const startAll = () => {
     if (sections.length === 0) return;
     setQueue(sections);
     setQueueIndex(0);
-    void openSection(sections[0]);
+    openOrContinue(sections[0]);
   };
 
-  const exitRun = () => {
+  const exitRun = async () => {
     abortRef.current?.abort();
+
+    const finalResults = currentResult ? [...results, currentResult] : results;
+    if (finalResults.length > 0) {
+      const saved = await persistProgress(finalResults);
+      if (saved) toast.success(t('session.saved'));
+    }
+
     setPhase('setup');
     setQueue([]);
     setQueueIndex(0);
     setActiveSection(null);
     setActiveTasks([]);
+    setActiveSessionId(null);
+    setResults([]);
     setCurrentResult(null);
     setCompleted(null);
     setError(null);
@@ -280,6 +429,8 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
     setQueueIndex(0);
     setCompleted(null);
     setActiveTasks([]);
+    setActiveSessionId(null);
+    setResults([]);
     setCurrentResult(null);
     setError(null);
   };
@@ -353,38 +504,10 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
   };
 
   const finishSession = async (finalResults: TheoryTaskResult[]) => {
-    if (!topic || !activeSection || !startedAt) return;
+    const session = await persistProgress(finalResults);
+    if (!session) return;
 
-    const now = new Date();
-    const score = Math.round(finalResults.reduce((sum, result) => sum + result.score, 0) / finalResults.length);
-    const session: TheorySession = {
-      id: crypto.randomUUID(),
-      topicId: topic.id,
-      language,
-      feedbackLanguage,
-      sectionId: activeSection.id,
-      sectionTitle: activeSection.title,
-      startedAt,
-      completedAt: now.toISOString(),
-      durationSec: Math.max(0, Math.round((now.getTime() - new Date(startedAt).getTime()) / 1000)),
-      score,
-      correctCount: finalResults.filter((result) => result.correct).length,
-      taskCount: finalResults.length,
-      providerLabel: activeProvider?.providerLabel ?? (appSettings ? toProviderConfig(appSettings).providerLabel : ''),
-      model: activeProvider?.model ?? appSettings?.model ?? '',
-      tasks: activeTasks,
-      results: finalResults,
-    };
-
-    try {
-      const transaction = theorySessions.insert(session);
-      await transaction.when('settled');
-    } catch (reason) {
-      toast.error(tCommon('error'), {
-        description: reason instanceof Error ? reason.message : String(reason),
-      });
-    }
-
+    setActiveSessionId(null);
     setCompleted(session);
     setPhase('result');
   };
@@ -410,13 +533,7 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
   const replayCompleted = () => {
     if (!completed) return;
 
-    const section = sections.find((item) => item.id === completed.sectionId) ?? {
-      hash: '',
-      id: completed.sectionId,
-      order: 0,
-      text: '',
-      title: completed.sectionTitle,
-    };
+    const section = sectionForSession(completed);
 
     setQueue([section]);
     setQueueIndex(0);
@@ -427,13 +544,22 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
     });
   };
 
+  const continueCompleted = () => {
+    if (!completed) return;
+
+    const section = sectionForSession(completed);
+    setQueue([section]);
+    setQueueIndex(0);
+    continueSession(completed);
+  };
+
   const nextSection = () => {
     const nextIndex = queueIndex + 1;
     const next = queue[nextIndex];
     if (!next) return;
 
     setQueueIndex(nextIndex);
-    void openSection(next);
+    openOrContinue(next);
   };
 
   const openHistory = (session: TheorySession) => {
@@ -444,16 +570,16 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
   };
 
   const replayHistory = (session: TheorySession) => {
-    const section = sections.find((item) => item.id === session.sectionId) ?? {
-      hash: '',
-      id: session.sectionId,
-      order: 0,
-      text: '',
-      title: session.sectionTitle,
-    };
+    const section = sectionForSession(session);
 
     setQueue([section]);
     setQueueIndex(0);
+
+    if (session.status !== 'completed') {
+      continueSession(session);
+      return;
+    }
+
     void openSection(section, {
       model: session.model,
       providerLabel: session.providerLabel,
@@ -715,22 +841,39 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
   }
 
   if (phase === 'result' && completed) {
+    const isComplete = completed.status === 'completed';
+    const completedProgress = Math.round((completed.results.length / Math.max(1, completed.taskCount)) * 100);
+
     return (
       <div className='space-y-4'>
         <Card>
           <CardHeader>
             <CardTitle className='flex items-center gap-2'>
               <Brain className='size-4 text-primary' />
-              {t('result.title')}
+              {isComplete
+                ? t('result.title')
+                : completed.status === 'created'
+                  ? t('result.createdTitle')
+                  : t('result.unfinishedTitle')}
             </CardTitle>
             <CardDescription>{completed.sectionTitle}</CardDescription>
           </CardHeader>
           <CardContent className='space-y-5'>
             <div className='flex flex-col items-center gap-4 sm:flex-row'>
-              <ScoreRing label={t('result.score')} size={132} strokeWidth={10} value={completed.score} />
+              <ScoreRing
+                label={isComplete ? t('result.score') : t('result.progress')}
+                size={132}
+                strokeWidth={10}
+                value={isComplete ? completed.score : completedProgress}
+              />
               <div className='space-y-1 text-center sm:text-left'>
                 <p className='text-sm font-medium'>
-                  {t('result.correct', { correct: completed.correctCount, total: completed.taskCount })}
+                  {isComplete
+                    ? t('result.correct', { correct: completed.correctCount, total: completed.taskCount })
+                    : t('result.progressCount', {
+                        done: completed.results.length,
+                        total: completed.taskCount,
+                      })}
                 </p>
                 <p className='text-xs text-muted-foreground'>
                   {formatDate(completed.completedAt, i18n.language, { dateStyle: 'medium', timeStyle: 'short' })}
@@ -787,15 +930,30 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
               <Button onClick={backToSetup} type='button' variant='outline'>
                 {t('result.setup')}
               </Button>
-              <Button onClick={replayCompleted} type='button' variant='outline'>
-                <RotateCcw />
-                {t('result.again')}
-              </Button>
-              {hasNextSection && (
-                <Button onClick={nextSection} type='button'>
-                  {t('result.next')}
-                  <ArrowRight />
-                </Button>
+              {isComplete ? (
+                <>
+                  <Button onClick={replayCompleted} type='button' variant='outline'>
+                    <RotateCcw />
+                    {t('result.again')}
+                  </Button>
+                  {hasNextSection && (
+                    <Button onClick={nextSection} type='button'>
+                      {t('result.next')}
+                      <ArrowRight />
+                    </Button>
+                  )}
+                </>
+              ) : (
+                <>
+                  <Button onClick={replayCompleted} type='button' variant='outline'>
+                    <RotateCcw />
+                    {t('result.restart')}
+                  </Button>
+                  <Button onClick={continueCompleted} type='button'>
+                    {t('result.continue')}
+                    <ArrowRight />
+                  </Button>
+                </>
               )}
             </div>
           </CardContent>
@@ -857,6 +1015,7 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
             <div className='divide-y'>
               {sections.map((section, index) => {
                 const latest = latestBySection.get(section.id);
+                const notCompleted = Boolean(latest && latest.status !== 'completed');
 
                 return (
                   <div
@@ -869,7 +1028,16 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
                         {section.title}
                       </p>
                       <p className='mt-1 text-xs text-muted-foreground'>
-                        {latest ? t('setup.lastScore', { score: latest.score }) : t('setup.notStarted')}
+                        {!latest
+                          ? t('setup.notStarted')
+                          : latest.status === 'created'
+                            ? t('setup.created')
+                            : latest.status === 'incomplete'
+                              ? t('setup.incomplete', {
+                                  done: latest.results.length,
+                                  total: latest.taskCount,
+                                })
+                              : t('setup.lastScore', { score: latest.score })}
                       </p>
                     </div>
                     <Button
@@ -879,8 +1047,8 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
                       type='button'
                       variant='outline'
                     >
-                      {latest ? <RotateCcw /> : <Play />}
-                      {latest ? t('setup.retry') : t('setup.start')}
+                      {notCompleted || !latest ? <Play /> : <RotateCcw />}
+                      {notCompleted ? t('setup.continue') : latest ? t('setup.retry') : t('setup.start')}
                     </Button>
                   </div>
                 );
@@ -902,21 +1070,38 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
             </p>
           ) : (
             <div className='divide-y'>
-              {topicSessions.slice(0, 8).map((session) => (
-                <div className='flex items-center justify-between gap-3 py-3' key={session.id}>
-                  <button className='min-w-0 text-left' onClick={() => openHistory(session)} type='button'>
-                    <p className='truncate text-sm font-medium'>{session.sectionTitle}</p>
-                    <p className='mt-0.5 text-xs text-muted-foreground'>
-                      {formatDate(session.completedAt, i18n.language, { dateStyle: 'medium', timeStyle: 'short' })} ·{' '}
-                      {session.score}%
-                    </p>
-                  </button>
-                  <Button onClick={() => replayHistory(session)} size='sm' type='button' variant='ghost'>
-                    <RotateCcw />
-                    {t('history.replay')}
-                  </Button>
-                </div>
-              ))}
+              {topicSessions.slice(0, 8).map((session) => {
+                const notCompleted = session.status !== 'completed';
+
+                return (
+                  <div className='flex items-center justify-between gap-3 py-3' key={session.id}>
+                    <button className='min-w-0 text-left' onClick={() => openHistory(session)} type='button'>
+                      <div className='flex items-center gap-2'>
+                        <p className='truncate text-sm font-medium'>{session.sectionTitle}</p>
+                        {notCompleted && (
+                          <Badge variant='warning'>
+                            {session.status === 'created' ? t('history.created') : t('history.incomplete')}
+                          </Badge>
+                        )}
+                      </div>
+                      <p className='mt-0.5 text-xs text-muted-foreground'>
+                        {formatDate(session.completedAt, i18n.language, { dateStyle: 'medium', timeStyle: 'short' })}
+                        {' · '}
+                        {notCompleted
+                          ? t('history.progress', {
+                              done: session.results.length,
+                              total: session.taskCount,
+                            })
+                          : `${session.score}%`}
+                      </p>
+                    </button>
+                    <Button onClick={() => replayHistory(session)} size='sm' type='button' variant='ghost'>
+                      {notCompleted ? <Play /> : <RotateCcw />}
+                      {notCompleted ? t('history.continue') : t('history.replay')}
+                    </Button>
+                  </div>
+                );
+              })}
             </div>
           )}
         </CardContent>

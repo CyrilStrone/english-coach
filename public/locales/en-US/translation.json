@@ -207,14 +207,21 @@
       "empty": "This theory has no sections yet.",
       "lastScore": "Last result: {{score}}%",
       "notStarted": "Not reviewed yet",
+      "created": "Drill ready",
+      "incomplete": "Stopped at {{done}} of {{total}}",
       "start": "Start",
+      "continue": "Continue",
       "retry": "Replay"
     },
     "history": {
       "title": "Review history",
       "description": "Recently reviewed sections. Open a result or replay the same tasks.",
       "empty": "No reviews yet.",
-      "replay": "Replay"
+      "replay": "Replay",
+      "continue": "Continue",
+      "created": "Created",
+      "incomplete": "Unfinished",
+      "progress": "{{done}} of {{total}}"
     },
     "session": {
       "exit": "Exit",
@@ -247,14 +254,21 @@
       "placed": "{{word}} placed",
       "removed": "Token removed",
       "blank": "Gap {{number}}: {{value}}",
-      "empty": "empty"
+      "empty": "empty",
+      "saved": "Progress saved to history."
     },
     "result": {
       "title": "Section reviewed",
+      "createdTitle": "Drill ready",
+      "unfinishedTitle": "Review unfinished",
       "score": "Result",
+      "progress": "Progress",
+      "progressCount": "Completed {{done}} of {{total}}",
       "correct": "Correct tasks: {{correct}} of {{total}}",
       "setup": "Back to sections",
       "again": "Review again",
+      "continue": "Continue",
+      "restart": "Start over",
       "next": "Next section",
       "cloze": "Gap",
       "transform": "Transformation",
@@ -374,6 +388,7 @@
     "title": "Cards",
     "subtitle": "Short tasks: pick the right word or spot the mistake.",
     "replayMissing": "This deck has no saved cards. Generate a new one.",
+    "progressSaved": "Progress saved to history.",
     "providerMissing": {
       "title": "Set up AI first",
       "text": "Card generation needs a verified provider and model.",
@@ -455,6 +470,10 @@
       "empty": "empty",
       "setup": "Settings",
       "again": "Again",
+      "continue": "Continue",
+      "created": "Created",
+      "incomplete": "Unfinished",
+      "cardsDone": "Completed {{done}} of {{total}}",
       "progress": "Go to progress"
     }
   },
@@ -663,6 +682,9 @@
       "empty": "No decks yet.",
       "emptyTopic": "No decks for this topic yet.",
       "generate": "Build a deck",
+      "created": "Created",
+      "incomplete": "Unfinished",
+      "progress": "{{done}} of {{total}}",
       "review": "Review",
       "notFound": "Deck not found",
       "notFoundText": "This session is no longer in local storage."

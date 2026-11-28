@@ -115,23 +115,27 @@ export const CardAnswerSchema = z.object({
   explanation: z.string(),
 });
 
+export const CardSessionStatusSchema = z.enum(['created', 'incomplete', 'completed']).default('completed');
+
 export const CardSessionSchema = z.object({
   id: z.string().min(1),
+  status: CardSessionStatusSchema,
   mode: z.enum(['topic', 'review']),
   level: TopicLevelSchema,
   topicIds: z.array(z.string().min(1)).min(1),
   startedAt: z.string(),
   completedAt: z.string(),
   durationSec: z.number().int().min(0),
-  cardCount: z.number().int().min(1),
+  cardCount: z.number().int().min(0),
   correctCount: z.number().int().min(0),
   score: z.number().min(0).max(100),
   providerLabel: z.string(),
   model: z.string(),
-  answers: z.array(CardAnswerSchema).min(1),
+  answers: z.array(CardAnswerSchema),
   /** Snapshot of the generated deck, so the exact same cards can be replayed. */
   deck: CardDeckSchema.nullable().optional(),
 });
 
 export type CardAnswer = z.infer<typeof CardAnswerSchema>;
 export type CardSession = z.infer<typeof CardSessionSchema>;
+export type CardSessionStatus = z.infer<typeof CardSessionStatusSchema>;

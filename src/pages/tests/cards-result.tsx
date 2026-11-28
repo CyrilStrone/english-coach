@@ -7,7 +7,7 @@ import { getTopic } from '@local/features/topics/topics.registry';
 import { localizedText } from '@local/lib/utils';
 
 import { Link } from '@tanstack/react-router';
-import { ArrowRight, RotateCcw, Settings2, X } from 'lucide-react';
+import { ArrowRight, Play, RotateCcw, Settings2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 export function CardsResult({
@@ -23,6 +23,8 @@ export function CardsResult({
 }) {
   const { t, i18n } = useTranslation('translation', { keyPrefix: 'cards.result' });
   const mistakes = session.answers.filter((answer) => !answer.correct);
+  const notCompleted = session.status !== 'completed';
+  const totalCards = session.deck?.cards.length ?? session.cardCount;
 
   const byTopic = new Map<string, { correct: number; total: number }>();
   for (const answer of session.answers) {
@@ -50,6 +52,14 @@ export function CardsResult({
                 <p className='text-sm font-semibold'>{session.mode === 'review' ? t('modeReview') : t('modeTopic')}</p>
               </div>
             </div>
+            {notCompleted && (
+              <div className='flex w-full flex-col items-start gap-1 rounded-xl border border-warning/30 bg-warning/5 p-3 text-left'>
+                <Badge variant='warning'>{session.status === 'created' ? t('created') : t('incomplete')}</Badge>
+                <p className='text-xs text-muted-foreground'>
+                  {t('cardsDone', { done: session.cardCount, total: totalCards })}
+                </p>
+              </div>
+            )}
           </CardContent>
         </Card>
 
@@ -119,8 +129,8 @@ export function CardsResult({
           {t('setup')}
         </Button>
         <Button disabled={busy} onClick={onAgain} variant='outline'>
-          <RotateCcw />
-          {t('again')}
+          {notCompleted ? <Play /> : <RotateCcw />}
+          {notCompleted ? t('continue') : t('again')}
         </Button>
         <Button asChild>
           <Link to='/progress'>

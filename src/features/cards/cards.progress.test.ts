@@ -15,6 +15,7 @@ function makeSession(id: string, completedAt: string, answers: { topicId: string
 
   return {
     id,
+    status: 'completed',
     mode: 'topic',
     level: 'A1',
     topicIds: [...new Set(answers.map((answer) => answer.topicId))],

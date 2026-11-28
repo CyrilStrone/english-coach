@@ -152,8 +152,11 @@ export const TheoryTaskResultSchema = z.object({
   blanks: z.array(TheoryBlankResultSchema).default([]),
 });
 
+export const TheorySessionStatusSchema = z.enum(['created', 'incomplete', 'completed']).default('completed');
+
 export const TheorySessionSchema = z.object({
   id: z.string().min(1),
+  status: TheorySessionStatusSchema,
   topicId: z.string().min(1),
   language: TheoryLanguageSchema,
   feedbackLanguage: TheoryLanguageSchema,
@@ -164,12 +167,12 @@ export const TheorySessionSchema = z.object({
   durationSec: z.number().int().min(0),
   score: z.number().min(0).max(100),
   correctCount: z.number().int().min(0),
-  taskCount: z.number().int().min(1),
+  taskCount: z.number().int().min(0),
   providerLabel: z.string(),
   model: z.string(),
   /** Snapshot so the exact same drill can be replayed from history. */
   tasks: z.array(TheoryTaskSchema).min(1),
-  results: z.array(TheoryTaskResultSchema).min(1),
+  results: z.array(TheoryTaskResultSchema),
 });
 
 export type AiTheoryClozeTask = z.infer<typeof AiTheoryClozeTaskSchema>;
@@ -188,3 +191,4 @@ export type TheoryDrill = z.infer<typeof TheoryDrillSchema>;
 export type TheoryTaskResult = z.infer<typeof TheoryTaskResultSchema>;
 export type TheoryBlankResult = z.infer<typeof TheoryBlankResultSchema>;
 export type TheorySession = z.infer<typeof TheorySessionSchema>;
+export type TheorySessionStatus = z.infer<typeof TheorySessionStatusSchema>;

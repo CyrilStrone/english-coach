@@ -534,6 +534,7 @@ export function PageProgress() {
                         .map((topicId) => TOPICS.find((topic) => topic.id === topicId))
                         .filter((topic): topic is (typeof TOPICS)[number] => Boolean(topic))
                         .map((topic) => localizedText(topic.title, i18n.language));
+                      const notCompleted = session.status !== 'completed';
 
                       return (
                         <Link
@@ -543,16 +544,32 @@ export function PageProgress() {
                           to='/progress/cards/$sessionId'
                         >
                           <div className='min-w-0'>
-                            <p className='truncate text-sm font-medium'>
-                              {session.mode === 'review' ? t('cardsHistory.review') : titles.join(', ') || session.mode}
-                            </p>
+                            <div className='flex items-center gap-2'>
+                              <p className='truncate text-sm font-medium'>
+                                {session.mode === 'review'
+                                  ? t('cardsHistory.review')
+                                  : titles.join(', ') || session.mode}
+                              </p>
+                              {notCompleted && (
+                                <Badge variant='warning'>
+                                  {session.status === 'created'
+                                    ? t('cardsHistory.created')
+                                    : t('cardsHistory.incomplete')}
+                                </Badge>
+                              )}
+                            </div>
                             <p className='mt-0.5 text-[11px] text-muted-foreground'>
                               {formatDate(session.completedAt, i18n.language, {
                                 dateStyle: 'medium',
                                 timeStyle: 'short',
                               })}
                               {' · '}
-                              {t('cardsCount', { count: session.cardCount })}
+                              {notCompleted
+                                ? t('cardsHistory.progress', {
+                                    done: session.cardCount,
+                                    total: session.deck?.cards.length ?? session.cardCount,
+                                  })
+                                : t('cardsCount', { count: session.cardCount })}
                             </p>
                           </div>
                           <div className='flex shrink-0 items-center gap-2'>

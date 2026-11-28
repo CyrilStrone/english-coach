@@ -103,9 +103,11 @@ export function CardsSetup({ onRunningChange }: { onRunningChange?: (running: bo
   const [meta, setMeta] = useState<DeckMeta | null>(null);
   const [index, setIndex] = useState(0);
   const [completed, setCompleted] = useState<CardSession | null>(null);
+  const [resumeSessionId, setResumeSessionId] = useState<string | null>(null);
   const resultsRef = useRef<CardAnswer[]>([]);
   const abortRef = useRef<AbortController | null>(null);
   const finishingRef = useRef(false);
+  const exitingRef = useRef(false);
   const replayHandled = useRef<string | null>(null);
 
   useEffect(() => {
@@ -131,6 +133,8 @@ export function CardsSetup({ onRunningChange }: { onRunningChange?: (running: bo
       .filter((item): item is TopicConfig => Boolean(item));
     const types = [...new Set(session.deck.cards.map((card) => card.type))] as CardType[];
     const firstTopic = topics[0];
+    const resumable = session.status !== 'completed';
+    const resumeAt = resumable ? Math.min(session.answers.length, Math.max(0, session.deck.cards.length - 1)) : 0;
 
     setMode(session.mode);
     if (firstTopic) setSelectedTopicId(firstTopic.id);
@@ -139,7 +143,7 @@ export function CardsSetup({ onRunningChange }: { onRunningChange?: (running: bo
       mode: session.mode,
       settings: {
         level: session.level,
-        cardCount: session.cardCount,
+        cardCount: session.deck.cards.length,
         types,
         feedbackLanguage: appSettings?.feedbackLanguage ?? 'ru-RU',
       },
@@ -148,9 +152,10 @@ export function CardsSetup({ onRunningChange }: { onRunningChange?: (running: bo
       providerLabel: session.providerLabel,
       model: session.model,
     });
-    resultsRef.current = [];
+    resultsRef.current = resumeAt > 0 ? [...session.answers] : [];
+    setResumeSessionId(resumable ? session.id : null);
     finishingRef.current = false;
-    setIndex(0);
+    setIndex(resumeAt);
     setCompleted(null);
     setError(null);
     setPhase('playing');
@@ -233,6 +238,7 @@ export function CardsSetup({ onRunningChange }: { onRunningChange?: (running: bo
 
       resultsRef.current = [];
       finishingRef.current = false;
+      setResumeSessionId(null);
       setIndex(0);
       setCompleted(null);
       setDeck(generated);
@@ -244,6 +250,35 @@ export function CardsSetup({ onRunningChange }: { onRunningChange?: (running: bo
         providerLabel: config.providerLabel,
         model: config.model,
       });
+
+      const createdSession: CardSession = {
+        id: crypto.randomUUID(),
+        status: 'created',
+        mode: deckMode,
+        level: settings.level,
+        topicIds: [...new Set(generated.cards.map((card) => card.topicId))],
+        startedAt,
+        completedAt: startedAt,
+        durationSec: 0,
+        cardCount: 0,
+        correctCount: 0,
+        score: 0,
+        providerLabel: config.providerLabel,
+        model: config.model,
+        answers: [],
+        deck: generated,
+      };
+
+      try {
+        const transaction = cardSessions.insert(createdSession);
+        await transaction.when('settled');
+        setResumeSessionId(createdSession.id);
+      } catch (reason) {
+        toast.error(tCommon('error'), {
+          description: reason instanceof Error ? reason.message : String(reason),
+        });
+      }
+
       setPhase('playing');
       toast.success(t('generate.success'));
     } catch (reason) {
@@ -280,6 +315,7 @@ export function CardsSetup({ onRunningChange }: { onRunningChange?: (running: bo
 
     resultsRef.current = [];
     finishingRef.current = false;
+    setResumeSessionId(null);
     setIndex(0);
     setCompleted(null);
     setMeta({ ...meta, startedAt: new Date().toISOString() });
@@ -298,7 +334,8 @@ export function CardsSetup({ onRunningChange }: { onRunningChange?: (running: bo
     const now = new Date();
     const correctCount = answers.filter((answer) => answer.correct).length;
     const session: CardSession = {
-      id: crypto.randomUUID(),
+      id: resumeSessionId ?? crypto.randomUUID(),
+      status: 'completed',
       mode: meta.mode,
       level: meta.settings.level,
       topicIds: [...new Set(answers.map((answer) => answer.topicId))],
@@ -315,7 +352,12 @@ export function CardsSetup({ onRunningChange }: { onRunningChange?: (running: bo
     };
 
     try {
-      const transaction = cardSessions.insert(session);
+      const existing = resumeSessionId ? cardSessions.get(resumeSessionId) : null;
+      const transaction = existing
+        ? cardSessions.update(session.id, (draft) => {
+            Object.assign(draft, session);
+          })
+        : cardSessions.insert(session);
       await transaction.when('settled');
     } catch (reason) {
       toast.error(tCommon('error'), {
@@ -323,6 +365,7 @@ export function CardsSetup({ onRunningChange }: { onRunningChange?: (running: bo
       });
     }
 
+    setResumeSessionId(null);
     setCompleted(session);
     setPhase('result');
   };
@@ -336,10 +379,63 @@ export function CardsSetup({ onRunningChange }: { onRunningChange?: (running: bo
     void finishDeck();
   };
 
-  const handleSetup = () => {
+  const savePartial = async () => {
+    if (phase !== 'playing' || !deck || !meta || finishingRef.current) return;
+
+    const answers = resultsRef.current;
+    if (answers.length === 0) return;
+
+    const now = new Date();
+    const allAnswered = answers.length >= deck.cards.length;
+    const correctCount = answers.filter((answer) => answer.correct).length;
+    const session: CardSession = {
+      id: resumeSessionId ?? crypto.randomUUID(),
+      status: allAnswered ? 'completed' : 'incomplete',
+      mode: meta.mode,
+      level: meta.settings.level,
+      topicIds: [...new Set(answers.map((answer) => answer.topicId))],
+      startedAt: meta.startedAt,
+      completedAt: now.toISOString(),
+      durationSec: Math.max(0, Math.round((now.getTime() - new Date(meta.startedAt).getTime()) / 1000)),
+      cardCount: answers.length,
+      correctCount,
+      score: Math.round((correctCount / Math.max(1, answers.length)) * 100),
+      providerLabel: meta.providerLabel,
+      model: meta.model,
+      answers: [...answers],
+      deck,
+    };
+
+    try {
+      const existing = cardSessions.get(session.id);
+      const transaction = existing
+        ? cardSessions.update(session.id, (draft) => {
+            Object.assign(draft, session);
+          })
+        : cardSessions.insert(session);
+      await transaction.when('settled');
+      toast.success(t('progressSaved'));
+    } catch (reason) {
+      toast.error(tCommon('error'), {
+        description: reason instanceof Error ? reason.message : String(reason),
+      });
+    }
+  };
+
+  const handleSetup = async () => {
+    if (exitingRef.current) return;
+    exitingRef.current = true;
+
+    try {
+      await savePartial();
+    } finally {
+      exitingRef.current = false;
+    }
+
     setPhase('setup');
     setDeck(null);
     setCompleted(null);
+    setResumeSessionId(null);
     setIndex(0);
     resultsRef.current = [];
     finishingRef.current = false;
