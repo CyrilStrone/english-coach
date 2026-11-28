@@ -165,7 +165,7 @@ Rules:
 - Theory groups topics by non-empty CEFR levels `A1`, `A2`, `B1`, `B2`.
 - Practice reads `?topic=<id>` as the initial selected topic.
 - A topic level is the default for Practice, but the level selector stays editable.
-- Writing and cloze task counts are steppers constrained to `1..8`.
+- Writing and cloze task counts are steppers constrained to `0..8`, but at least one type must be greater than zero.
 
 ## UI Rules
 

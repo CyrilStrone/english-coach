@@ -197,6 +197,18 @@ Copy `.env.template` to `.env.local` for local work.
 
 ## Deployment
 
+### GitHub Pages
+
+The `Deploy to GitHub Pages` workflow builds and publishes the app from `main`.
+
+- Enable **Settings → Pages → Build and deployment → Source: GitHub Actions** once for the repository.
+- The workflow sets `VITE_BASE_PATH=/<repository>/`, because project Pages are served from a subpath.
+- It copies `build/index.html` to `build/404.html` for SPA deep links and adds `.nojekyll`.
+- For a custom domain served from `/`, override `VITE_BASE_PATH` in the workflow to `/`.
+- The published URL is `https://<owner>.github.io/<repository>/`.
+
+### Static hosting
+
 - Build with `npm run build`.
 - Serve the output as a static SPA with fallback to `index.html`.
 - Keep `VITE_BASE_PATH` aligned with the actual hosting path.
