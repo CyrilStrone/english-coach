@@ -96,9 +96,8 @@ export default defineConfig(({ command }) => {
       VitePWA({
         filename: 'vite-sw.js', //!!! НИКОГДА НЕ МЕНЯТЬ !!!
         strategies: 'generateSW',
-        // Mobile browsers shrink pages that overflow, so nobody may sit on an old layout.
-        // Auto-update activates a new build on the next app launch instead of waiting for a tap.
-        registerType: 'autoUpdate',
+        // Keep the manual prompt: a new build waits until the person presses "Update".
+        registerType: 'prompt',
         includeManifestIcons: false,
         injectRegister: null,
         workbox: {

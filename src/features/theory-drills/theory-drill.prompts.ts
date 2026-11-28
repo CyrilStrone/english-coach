@@ -2,7 +2,8 @@ import type { FeedbackLanguage } from '@local/features/settings/settings.schema'
 import type { TheorySection } from '@local/features/theory/theory.sections';
 import type { TopicConfig } from '@local/features/topics/topics.schema';
 
-export const THEORY_DRILL_PROMPT_VERSION = 'theory-drill-v1';
+export const THEORY_DRILL_PROMPT_VERSION = 'theory-drill-v2';
+export const THEORY_DRILL_RECOMMENDED_TASKS = 4;
 
 function languageName(language: FeedbackLanguage) {
   return language === 'ru-RU' ? 'Russian' : 'English';
@@ -12,6 +13,7 @@ export function buildTheoryDrillPrompt(input: {
   topic: TopicConfig;
   section: TheorySection;
   feedbackLanguage: FeedbackLanguage;
+  recommendedTaskCount: number;
 }) {
   const system = [
     'You are an expert English teacher building a short consolidation drill for one theory section.',
@@ -31,9 +33,9 @@ Section content:
 ${input.section.text}
 """
 
-Create exactly 3 tasks in this order: one "cloze", one "transform", one "explain".
+Build a drill of 3 to 6 tasks. We recommend about ${input.recommendedTaskCount} tasks, but you decide the final number and the mix that best covers this section. Use at least one "rule" task. Use only these task types:
 
-1. cloze:
+1. "cloze":
 - Take or closely follow a sentence from the section.
 - Put exactly one blank in it using the literal placeholder {{blank}}.
 - The answer must be the exact missing word or phrase from the section.
@@ -42,17 +44,20 @@ Create exactly 3 tasks in this order: one "cloze", one "transform", one "explain
 - Keep the sentence under 30 words and do not put the answer elsewhere in it.
 - Add a short explanation in ${languageName(input.feedbackLanguage)}.
 
-2. transform:
+2. "transform":
 - Give one short English sentence and an instruction that makes the learner apply this section's rule.
 - Return 1-4 fully correct answers. Include contractions or word-order variants only when they are genuinely correct.
 - Add a short explanation in ${languageName(input.feedbackLanguage)}.
 
-3. explain:
-- Ask the learner to explain the section's rule in their own words (one or two sentences).
-- Provide 3-5 short key points that a good answer should mention.
-- Keep key points compact and checkable.
+3. "rule":
+- Build a short rule-construction exercise: 1-5 rule statements with gaps.
+- Mark every gap with {{b1}}, {{b2}}, ... placeholders and give a matching blanks array.
+- Each blank answer must be unique and must appear exactly once across the statements.
+- Provide a bank of options: every answer plus 2-4 plausible distractors. Every option must be unique and every answer must be in the bank.
+- The learner will drag or tap the tokens into the gaps, so keep the tokens short (a form, an auxiliary, an ending).
+- Add a short explanation in ${languageName(input.feedbackLanguage)}.
 
-Do not include a task title, greeting, or any text outside the JSON fields.
+Make the tasks distinct: do not repeat the same sentence or the same rule check. Prefer the mix that fits the section: more application when the section has forms and examples, more rule construction when the section is a table or a list of rules.
 `;
 
   return { system, prompt };

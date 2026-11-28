@@ -4,13 +4,18 @@ import type { FeedbackLanguage } from '@local/features/settings/settings.schema'
 import type { TheorySection } from '@local/features/theory/theory.sections';
 import type { TopicConfig } from '@local/features/topics/topics.schema';
 
-import { buildTheoryDrillPrompt, buildTheoryExplainPrompt, THEORY_DRILL_PROMPT_VERSION } from './theory-drill.prompts';
+import {
+  buildTheoryDrillPrompt,
+  buildTheoryExplainPrompt,
+  THEORY_DRILL_PROMPT_VERSION,
+  THEORY_DRILL_RECOMMENDED_TASKS,
+} from './theory-drill.prompts';
 import {
   type AiTheoryDrill,
   AiTheoryDrillSchema,
   AiTheoryExplanationSchema,
-  type AiTheoryTask,
   type TheoryDrill,
+  type TheoryTask,
 } from './theory-drill.schema';
 
 function normalize(value: string) {
@@ -52,33 +57,96 @@ export interface TheoryDrillInput {
 }
 
 export function mapTheoryDrill(raw: AiTheoryDrill, input: TheoryDrillInput): TheoryDrill {
-  assert(raw.tasks.length === 3, 'Expected exactly 3 tasks.');
-
-  const cloze = raw.tasks.find((task): task is Extract<AiTheoryTask, { type: 'cloze' }> => task.type === 'cloze');
-  const transform = raw.tasks.find(
-    (task): task is Extract<AiTheoryTask, { type: 'transform' }> => task.type === 'transform',
-  );
-  const explain = raw.tasks.find((task): task is Extract<AiTheoryTask, { type: 'explain' }> => task.type === 'explain');
-
-  assert(cloze, 'The drill must contain one cloze task.');
-  assert(transform, 'The drill must contain one transform task.');
-  assert(explain, 'The drill must contain one explain task.');
-
-  assert(placeholders(cloze.sentence) === 1, 'The cloze sentence must contain {{blank}} exactly once.');
-
-  const options = shuffle([cloze.answer.trim(), ...cloze.distractors.map((item) => item.trim())]);
-  const normalizedOptions = options.map(normalize);
-  assert(new Set(normalizedOptions).size === options.length, 'Cloze options must be unique.');
+  assert(raw.tasks.length >= 3 && raw.tasks.length <= 6, 'Expected 3 to 6 tasks.');
   assert(
-    !cloze.distractors.some((item) => normalize(item) === normalize(cloze.answer)),
-    'Cloze distractors must not repeat the answer.',
+    raw.tasks.some((task) => task.type === 'rule'),
+    'The drill must include at least one rule task.',
   );
 
-  const transformAnswers = transform.answers.map((item) => item.trim());
-  assert(
-    new Set(transformAnswers.map(normalize)).size === transformAnswers.length,
-    'Transform answers must be unique.',
-  );
+  const tasks: TheoryTask[] = raw.tasks.map((task, index) => {
+    const id = `t${index + 1}`;
+
+    if (task.type === 'cloze') {
+      assert(placeholders(task.sentence) === 1, 'The cloze sentence must contain {{blank}} exactly once.');
+
+      const options = shuffle([task.answer.trim(), ...task.distractors.map((item) => item.trim())]);
+      const normalizedOptions = options.map(normalize);
+      assert(new Set(normalizedOptions).size === options.length, 'Cloze options must be unique.');
+      assert(
+        !task.distractors.some((item) => normalize(item) === normalize(task.answer)),
+        'Cloze distractors must not repeat the answer.',
+      );
+
+      return {
+        id,
+        type: 'cloze',
+        sentence: task.sentence.trim(),
+        options,
+        answer: task.answer.trim(),
+        explanation: task.explanation.trim(),
+      };
+    }
+
+    if (task.type === 'transform') {
+      const answers = task.answers.map((item) => item.trim());
+      assert(new Set(answers.map(normalize)).size === answers.length, 'Transform answers must be unique.');
+
+      return {
+        id,
+        type: 'transform',
+        source: task.source.trim(),
+        instruction: task.instruction.trim(),
+        answers,
+        explanation: task.explanation.trim(),
+      };
+    }
+
+    const rawIds = task.blanks.map((blank) => blank.id);
+    assert(new Set(rawIds).size === rawIds.length, 'Rule blank ids must be unique.');
+
+    const normalizedAnswers = task.blanks.map((blank) => normalize(blank.answer));
+    assert(new Set(normalizedAnswers).size === normalizedAnswers.length, 'Rule answers must be unique.');
+
+    const normalizedOptions = task.options.map(normalize);
+    assert(new Set(normalizedOptions).size === normalizedOptions.length, 'Rule options must be unique.');
+    assert(
+      task.blanks.every((blank) => normalizedOptions.includes(normalize(blank.answer))),
+      'Every rule answer must be present in the options.',
+    );
+
+    const placeholdersInSentences = task.sentences.flatMap((sentence) =>
+      [...sentence.matchAll(/\{\{([a-zA-Z0-9_-]+)\}\}/g)].map((match) => match[1]),
+    );
+    assert(
+      placeholdersInSentences.length === rawIds.length,
+      'Every rule blank must appear exactly once in the rule statements.',
+    );
+    assert(
+      rawIds.every((blankId) => placeholdersInSentences.filter((value) => value === blankId).length === 1),
+      'Every rule blank must appear exactly once in the rule statements.',
+    );
+    assert(
+      placeholdersInSentences.every((blankId) => rawIds.includes(blankId)),
+      'A rule statement references an unknown blank.',
+    );
+
+    return {
+      id,
+      type: 'rule',
+      instruction: task.instruction.trim(),
+      sentences: task.sentences.map((text, sentenceIndex) => ({
+        id: `${id}-s${sentenceIndex + 1}`,
+        text: text.trim(),
+      })),
+      blanks: task.blanks.map((blank) => ({
+        id: blank.id,
+        answer: blank.answer.trim(),
+        explanation: task.explanation.trim(),
+      })),
+      options: shuffle(task.options.map((option) => option.trim())),
+      explanation: task.explanation.trim(),
+    };
+  });
 
   return {
     id: theoryDrillId({
@@ -97,30 +165,7 @@ export function mapTheoryDrill(raw: AiTheoryDrill, input: TheoryDrillInput): The
     model: input.config.model,
     promptVersion: THEORY_DRILL_PROMPT_VERSION,
     createdAt: new Date().toISOString(),
-    tasks: [
-      {
-        id: 'cloze',
-        type: 'cloze',
-        sentence: cloze.sentence.trim(),
-        options,
-        answer: cloze.answer.trim(),
-        explanation: cloze.explanation.trim(),
-      },
-      {
-        id: 'transform',
-        type: 'transform',
-        source: transform.source.trim(),
-        instruction: transform.instruction.trim(),
-        answers: transformAnswers,
-        explanation: transform.explanation.trim(),
-      },
-      {
-        id: 'explain',
-        type: 'explain',
-        prompt: explain.prompt.trim(),
-        keyPoints: explain.keyPoints.map((point) => point.trim()),
-      },
-    ],
+    tasks,
   };
 }
 
@@ -132,6 +177,7 @@ export async function generateTheoryDrill(
 ): Promise<TheoryDrill> {
   const { system, prompt } = buildTheoryDrillPrompt({
     feedbackLanguage: input.feedbackLanguage,
+    recommendedTaskCount: THEORY_DRILL_RECOMMENDED_TASKS,
     section: input.section,
     topic: input.topic,
   });

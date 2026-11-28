@@ -200,7 +200,7 @@
   "theoryDrill": {
     "setup": {
       "title": "Theory review",
-      "description": "AI builds a drill for the selected section. Drills are cached and can be replayed.",
+      "description": "AI builds 3–6 tasks for the section (we recommend {{count}}). AI chooses the number and mix. Drills are cached and can be replayed.",
       "chooseTopic": "Choose a topic",
       "sections": "Topic sections",
       "all": "Review the whole topic",
@@ -232,11 +232,22 @@
       "error": "Could not build the drill",
       "back": "Back to sections",
       "correct": "Correct",
+      "partial": "Partly correct",
       "incorrect": "Not quite",
       "expected": "Expected answer",
       "covered": "You mentioned",
       "missing": "Worth adding",
-      "explainScore": "Explanation: {{score}}%"
+      "explainScore": "Explanation: {{score}}%",
+      "ruleScore": "Correct gaps: {{correct}} of {{total}}",
+      "bank": "Token bank",
+      "emptyBank": "All tokens are placed.",
+      "reset": "Reset",
+      "selected": "Selected: {{word}}",
+      "clickHint": "tap a gap",
+      "placed": "{{word}} placed",
+      "removed": "Token removed",
+      "blank": "Gap {{number}}: {{value}}",
+      "empty": "empty"
     },
     "result": {
       "title": "Section reviewed",
@@ -247,6 +258,7 @@
       "next": "Next section",
       "cloze": "Gap",
       "transform": "Transformation",
+      "rule": "Rule",
       "explain": "Explanation"
     }
   },

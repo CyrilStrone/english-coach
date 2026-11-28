@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 export const TheoryLanguageSchema = z.enum(['ru-RU', 'en-US']);
 
-export const TheoryTaskTypeSchema = z.enum(['cloze', 'transform', 'explain']);
+export const TheoryTaskTypeSchema = z.enum(['cloze', 'transform', 'rule', 'explain']);
 
 /* ---------- AI response ---------- */
 
@@ -28,14 +28,28 @@ export const AiTheoryExplainTaskSchema = z.object({
   keyPoints: z.array(z.string().min(1)).min(2).max(6),
 });
 
+export const AiTheoryRuleBlankSchema = z.object({
+  id: z.string().min(1),
+  answer: z.string().min(1),
+});
+
+export const AiTheoryRuleTaskSchema = z.object({
+  type: z.literal('rule'),
+  instruction: z.string().min(1),
+  sentences: z.array(z.string().min(1)).min(1).max(6),
+  blanks: z.array(AiTheoryRuleBlankSchema).min(1).max(8),
+  options: z.array(z.string().min(1)).min(2).max(12),
+  explanation: z.string().min(1),
+});
+
 export const AiTheoryTaskSchema = z.discriminatedUnion('type', [
   AiTheoryClozeTaskSchema,
   AiTheoryTransformTaskSchema,
-  AiTheoryExplainTaskSchema,
+  AiTheoryRuleTaskSchema,
 ]);
 
 export const AiTheoryDrillSchema = z.object({
-  tasks: z.array(AiTheoryTaskSchema).length(3),
+  tasks: z.array(AiTheoryTaskSchema).min(3).max(6),
 });
 
 export const AiTheoryExplanationSchema = z.object({
@@ -72,10 +86,32 @@ export const TheoryExplainTaskSchema = z.object({
   keyPoints: z.array(z.string().min(1)).min(1),
 });
 
+export const TheoryRuleSentenceSchema = z.object({
+  id: z.string().min(1),
+  text: z.string().min(1),
+});
+
+export const TheoryRuleBlankSchema = z.object({
+  id: z.string().min(1),
+  answer: z.string().min(1),
+  explanation: z.string().min(1),
+});
+
+export const TheoryRuleTaskSchema = z.object({
+  id: z.string().min(1),
+  type: z.literal('rule'),
+  instruction: z.string().min(1),
+  sentences: z.array(TheoryRuleSentenceSchema).min(1),
+  blanks: z.array(TheoryRuleBlankSchema).min(1),
+  options: z.array(z.string().min(1)).min(2),
+  explanation: z.string().min(1),
+});
+
 export const TheoryTaskSchema = z.discriminatedUnion('type', [
   TheoryClozeTaskSchema,
   TheoryTransformTaskSchema,
   TheoryExplainTaskSchema,
+  TheoryRuleTaskSchema,
 ]);
 
 export const TheoryDrillSchema = z.object({
@@ -95,6 +131,13 @@ export const TheoryDrillSchema = z.object({
 
 /* ---------- Stored sessions ---------- */
 
+export const TheoryBlankResultSchema = z.object({
+  blankId: z.string().min(1),
+  given: z.string(),
+  expected: z.string(),
+  correct: z.boolean(),
+});
+
 export const TheoryTaskResultSchema = z.object({
   taskId: z.string().min(1),
   type: TheoryTaskTypeSchema,
@@ -106,6 +149,7 @@ export const TheoryTaskResultSchema = z.object({
   missingPoints: z.array(z.string()).default([]),
   coveredPoints: z.array(z.string()).default([]),
   comment: z.string().nullable().default(null),
+  blanks: z.array(TheoryBlankResultSchema).default([]),
 });
 
 export const TheorySessionSchema = z.object({
@@ -131,6 +175,7 @@ export const TheorySessionSchema = z.object({
 export type AiTheoryClozeTask = z.infer<typeof AiTheoryClozeTaskSchema>;
 export type AiTheoryTransformTask = z.infer<typeof AiTheoryTransformTaskSchema>;
 export type AiTheoryExplainTask = z.infer<typeof AiTheoryExplainTaskSchema>;
+export type AiTheoryRuleTask = z.infer<typeof AiTheoryRuleTaskSchema>;
 export type AiTheoryTask = z.infer<typeof AiTheoryTaskSchema>;
 export type AiTheoryDrill = z.infer<typeof AiTheoryDrillSchema>;
 export type AiTheoryExplanation = z.infer<typeof AiTheoryExplanationSchema>;
@@ -138,6 +183,8 @@ export type TheoryTask = z.infer<typeof TheoryTaskSchema>;
 export type TheoryClozeTask = z.infer<typeof TheoryClozeTaskSchema>;
 export type TheoryTransformTask = z.infer<typeof TheoryTransformTaskSchema>;
 export type TheoryExplainTask = z.infer<typeof TheoryExplainTaskSchema>;
+export type TheoryRuleTask = z.infer<typeof TheoryRuleTaskSchema>;
 export type TheoryDrill = z.infer<typeof TheoryDrillSchema>;
 export type TheoryTaskResult = z.infer<typeof TheoryTaskResultSchema>;
+export type TheoryBlankResult = z.infer<typeof TheoryBlankResultSchema>;
 export type TheorySession = z.infer<typeof TheorySessionSchema>;

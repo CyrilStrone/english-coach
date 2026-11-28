@@ -22,11 +22,17 @@ import { useStorage } from '@local/features/storage/storage.provider';
 import { getTopicTheory } from '@local/features/theory/theory.registry';
 import { splitTheorySections, type TheorySection } from '@local/features/theory/theory.sections';
 import { TheoryMarkdown } from '@local/features/theory/theory-markdown';
+import { RuleTaskCard } from '@local/features/theory-drills/rule-task';
 import {
   gradeTheoryCloze,
+  gradeTheoryRule,
   gradeTheoryTransform,
   normalizeTheoryAnswer,
 } from '@local/features/theory-drills/theory-drill.grading';
+import {
+  THEORY_DRILL_PROMPT_VERSION,
+  THEORY_DRILL_RECOMMENDED_TASKS,
+} from '@local/features/theory-drills/theory-drill.prompts';
 import type { TheorySession, TheoryTask, TheoryTaskResult } from '@local/features/theory-drills/theory-drill.schema';
 import {
   evaluateTheoryExplanation,
@@ -63,6 +69,7 @@ function errorCode(error: unknown) {
 function taskLabel(type: TheoryTask['type']) {
   if (type === 'cloze') return 'cloze';
   if (type === 'transform') return 'transform';
+  if (type === 'rule') return 'rule';
   return 'explain';
 }
 
@@ -104,6 +111,7 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
   const [results, setResults] = useState<TheoryTaskResult[]>([]);
   const [currentResult, setCurrentResult] = useState<TheoryTaskResult | null>(null);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
+  const [ruleAnswers, setRuleAnswers] = useState<Record<string, string>>({});
   const [answerText, setAnswerText] = useState('');
   const [startedAt, setStartedAt] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -181,6 +189,7 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
     setResults([]);
     setCurrentResult(null);
     setSelectedOption(null);
+    setRuleAnswers({});
     setAnswerText('');
     setStartedAt(null);
     setError(null);
@@ -196,7 +205,7 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
     const id = theoryDrillId({ feedbackLanguage, language, sectionId: section.id, topicId: topic.id });
     const cached = drillRows?.find((drill) => drill.id === id);
 
-    if (cached && cached.sectionHash === section.hash) {
+    if (cached && cached.sectionHash === section.hash && cached.promptVersion === THEORY_DRILL_PROMPT_VERSION) {
       setActiveTasks(cached.tasks);
       setActiveProvider({ model: cached.model, providerLabel: cached.providerLabel });
       setStartedAt(new Date().toISOString());
@@ -285,6 +294,12 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
       return;
     }
 
+    if (task.type === 'rule') {
+      if (!task.blanks.every((blank) => ruleAnswers[blank.id])) return;
+      setCurrentResult(gradeTheoryRule(task, ruleAnswers));
+      return;
+    }
+
     if (!answerText.trim()) return;
 
     if (task.type === 'transform') {
@@ -292,6 +307,7 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
       return;
     }
 
+    if (task.type !== 'explain') return;
     if (!topic || !activeSection || !appSettings) return;
 
     try {
@@ -323,6 +339,7 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
         missingPoints: evaluation.missing,
         coveredPoints: evaluation.covered,
         comment: evaluation.comment,
+        blanks: [],
       });
     } catch (reason) {
       if (reason instanceof DOMException && reason.name === 'AbortError') return;
@@ -382,6 +399,7 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
       setTaskIndex(taskIndex + 1);
       setCurrentResult(null);
       setSelectedOption(null);
+      setRuleAnswers({});
       setAnswerText('');
       return;
     }
@@ -444,6 +462,13 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
   };
 
   const activeTask = activeTasks[taskIndex];
+  const activeTaskReady = activeTask
+    ? activeTask.type === 'cloze'
+      ? Boolean(selectedOption)
+      : activeTask.type === 'rule'
+        ? activeTask.blanks.every((blank) => Boolean(ruleAnswers[blank.id]))
+        : answerText.trim().length > 0
+    : false;
   const hasNextSection = queue.length > 0 && queueIndex + 1 < queue.length;
 
   if (phase === 'playing') {
@@ -567,6 +592,22 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
                     value={answerText}
                   />
                 </div>
+              ) : activeTask.type === 'rule' ? (
+                <RuleTaskCard
+                  answers={ruleAnswers}
+                  key={activeTask.id}
+                  locked={Boolean(currentResult)}
+                  onChange={(blankId, value) =>
+                    setRuleAnswers((current) => {
+                      const next = { ...current };
+                      if (value) next[blankId] = value;
+                      else delete next[blankId];
+                      return next;
+                    })
+                  }
+                  onReset={() => setRuleAnswers({})}
+                  task={activeTask}
+                />
               ) : (
                 <div className='space-y-3'>
                   <p className='text-sm font-medium'>{activeTask.prompt}</p>
@@ -583,19 +624,48 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
                 <div
                   className={cn(
                     'rounded-xl border p-3 text-sm',
-                    currentResult.correct ? 'border-success/30 bg-success/5' : 'border-destructive/30 bg-destructive/5',
+                    currentResult.correct
+                      ? 'border-success/30 bg-success/5'
+                      : currentResult.score > 0
+                        ? 'border-warning/30 bg-warning/5'
+                        : 'border-destructive/30 bg-destructive/5',
                   )}
                 >
                   <p
                     className={cn(
                       'flex items-center gap-2 font-medium',
-                      currentResult.correct ? 'text-success' : 'text-destructive',
+                      currentResult.correct
+                        ? 'text-success'
+                        : currentResult.score > 0
+                          ? 'text-warning'
+                          : 'text-destructive',
                     )}
                   >
                     {currentResult.correct ? <CheckCircle2 className='size-4' /> : <CircleAlert className='size-4' />}
-                    {currentResult.correct ? t('session.correct') : t('session.incorrect')}
+                    {currentResult.correct
+                      ? t('session.correct')
+                      : currentResult.score > 0
+                        ? t('session.partial')
+                        : t('session.incorrect')}
                   </p>
-                  {currentResult.type === 'explain' ? (
+                  {currentResult.type === 'rule' ? (
+                    <div className='mt-2 space-y-1 text-muted-foreground'>
+                      <p>
+                        {t('session.ruleScore', {
+                          correct: currentResult.blanks.filter((blank) => blank.correct).length,
+                          total: currentResult.blanks.length,
+                        })}
+                      </p>
+                      {currentResult.blanks
+                        .filter((blank) => !blank.correct)
+                        .map((blank) => (
+                          <p key={blank.blankId}>
+                            {blank.given || '—'} → <strong className='text-foreground'>{blank.expected}</strong>
+                          </p>
+                        ))}
+                      {currentResult.explanation && <p className='text-foreground/80'>{currentResult.explanation}</p>}
+                    </div>
+                  ) : currentResult.type === 'explain' ? (
                     <div className='mt-2 space-y-1 text-muted-foreground'>
                       <p>{t('session.explainScore', { score: currentResult.score })}</p>
                       {currentResult.coveredPoints.length > 0 && (
@@ -625,10 +695,7 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
 
               <Button
                 className='w-full'
-                disabled={
-                  busy ||
-                  (!currentResult && (activeTask.type === 'cloze' ? !selectedOption : answerText.trim().length === 0))
-                }
+                disabled={busy || (!currentResult && !activeTaskReady)}
                 onClick={() => void (currentResult ? goNextTask() : submitAnswer())}
                 size='lg'
                 type='button'
@@ -683,7 +750,17 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
                       <p className='text-sm font-medium'>
                         {index + 1}. {t(`result.${taskLabel(task.type)}`)}
                       </p>
-                      <Badge variant={result?.correct ? 'success' : 'destructive'}>
+                      <Badge
+                        variant={
+                          result
+                            ? result.correct
+                              ? 'success'
+                              : result.score > 0
+                                ? 'warning'
+                                : 'destructive'
+                            : 'outline'
+                        }
+                      >
                         {result ? `${result.score}%` : tCommon('noData')}
                       </Badge>
                     </div>
@@ -692,7 +769,9 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
                         ? task.sentence.replace('{{blank}}', '___')
                         : task.type === 'transform'
                           ? task.source
-                          : task.prompt}
+                          : task.type === 'rule'
+                            ? task.instruction
+                            : task.prompt}
                     </p>
                     {result?.type === 'explain' && result.missingPoints.length > 0 && (
                       <p className='mt-1 text-xs text-muted-foreground'>
@@ -735,7 +814,7 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
                 <Brain className='size-4 text-primary' />
                 {t('setup.title')}
               </CardTitle>
-              <CardDescription>{t('setup.description')}</CardDescription>
+              <CardDescription>{t('setup.description', { count: THEORY_DRILL_RECOMMENDED_TASKS })}</CardDescription>
             </div>
             <Select onValueChange={handleSelectTopic} value={selectedTopicId}>
               <SelectTrigger aria-label={t('setup.chooseTopic')} className='w-full sm:w-64' size='sm'>
