@@ -197,9 +197,6 @@ export function PracticeSetup() {
               <div className='flex flex-wrap items-center gap-2 text-sm'>
                 <Badge variant='outline'>{level}</Badge>
                 <MasteryBadge attempts={topicProgress?.count ?? 0} value={topicProgress?.mastery ?? null} />
-                <span className='min-w-0 text-muted-foreground'>
-                  {topic.rules.map((rule) => rule.name).join(' + ')}
-                </span>
               </div>
               {error && <AiErrorNotice code={error.code} detail={error.detail} />}
               <Button
