@@ -1,12 +1,9 @@
-import { env } from '@local/core/envs';
-
 import i18n from 'i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
-import Backend from 'i18next-chained-backend';
-import HttpApi from 'i18next-http-backend';
 import { initReactI18next } from 'react-i18next';
 
-import translation from '../../../public/locales/ru-RU/translation.json';
+import translationEn from '../../../public/locales/en-US/translation.json';
+import translationRu from '../../../public/locales/ru-RU/translation.json';
 import { OBJECT_LANGUAGE } from '../consts';
 import { ILanguageKeys } from '../types';
 
@@ -17,23 +14,16 @@ export const browserLng = navigator.language;
 
 export type INameSpace = 'translation';
 
-export type IResources = typeof translation;
+export type IResources = typeof translationRu;
 
 i18n
-  .use(Backend)
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
-    load: 'currentOnly',
     defaultNS,
-    backend: {
-      backends: [HttpApi],
-      backendOptions: [
-        {
-          prefix: 'i18next_res_',
-          loadPath: `${env.basePath}locales/{{lng}}/{{ns}}.json`,
-        },
-      ],
+    resources: {
+      'ru-RU': { translation: translationRu },
+      'en-US': { translation: translationEn },
     },
     supportedLngs: supportedLngs,
     fallbackLng: fallbackLng,
