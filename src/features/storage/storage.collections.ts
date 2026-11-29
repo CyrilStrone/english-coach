@@ -1,7 +1,5 @@
-import { CardSessionSchema } from '@local/features/cards/cards.schema';
+import { InstalledPackSchema, InstalledTestSetSchema, PackAttemptSchema } from '@local/features/packs/packs.schema';
 import type { AppSettings } from '@local/features/settings/settings.schema';
-import type { Attempt, GeneratedTest } from '@local/features/tests/test.schema';
-import { TheoryDrillSchema, TheorySessionSchema } from '@local/features/theory-drills/theory-drill.schema';
 
 import {
   createCollection,
@@ -12,88 +10,61 @@ import {
 } from '@tanstack/react-db';
 
 import { AppSettingsSchema, createDefaultSettings } from '../settings/settings.schema';
-import { AttemptSchema, GeneratedTestSchema } from '../tests/test.schema';
 
 function createSettingsCollection() {
   return createCollection(
     localStorageCollectionOptions({
-      storageKey: 'english-coach:settings:v2',
+      storageKey: 'openstudia:settings:v1',
       schema: AppSettingsSchema,
       getKey: (item) => item.id,
     }),
   );
 }
 
-function createTestsCollection(db: IndexedDBInstance) {
+function createPacksCollection(db: IndexedDBInstance) {
   return createCollection(
     indexedDBCollectionOptions({
       db,
-      name: 'tests',
-      schema: GeneratedTestSchema,
+      name: 'packs',
+      schema: InstalledPackSchema,
       getKey: (item) => item.id,
     }),
   );
 }
 
-function createAttemptsCollection(db: IndexedDBInstance) {
+function createPackTestSetsCollection(db: IndexedDBInstance) {
   return createCollection(
     indexedDBCollectionOptions({
       db,
-      name: 'attempts',
-      schema: AttemptSchema,
-      getKey: (item) => item.id,
+      name: 'pack-test-sets',
+      schema: InstalledTestSetSchema,
+      getKey: (item) => item.key,
     }),
   );
 }
 
-function createCardSessionsCollection(db: IndexedDBInstance) {
+function createPackAttemptsCollection(db: IndexedDBInstance) {
   return createCollection(
     indexedDBCollectionOptions({
       db,
-      name: 'card-sessions',
-      schema: CardSessionSchema,
-      getKey: (item) => item.id,
-    }),
-  );
-}
-
-function createTheoryDrillsCollection(db: IndexedDBInstance) {
-  return createCollection(
-    indexedDBCollectionOptions({
-      db,
-      name: 'theory-drills',
-      schema: TheoryDrillSchema,
-      getKey: (item) => item.id,
-    }),
-  );
-}
-
-function createTheorySessionsCollection(db: IndexedDBInstance) {
-  return createCollection(
-    indexedDBCollectionOptions({
-      db,
-      name: 'theory-sessions',
-      schema: TheorySessionSchema,
+      name: 'pack-attempts',
+      schema: PackAttemptSchema,
       getKey: (item) => item.id,
     }),
   );
 }
 
 export type SettingsCollection = ReturnType<typeof createSettingsCollection>;
-export type TestsCollection = ReturnType<typeof createTestsCollection>;
-export type AttemptsCollection = ReturnType<typeof createAttemptsCollection>;
-export type CardSessionsCollection = ReturnType<typeof createCardSessionsCollection>;
-export type TheoryDrillsCollection = ReturnType<typeof createTheoryDrillsCollection>;
-export type TheorySessionsCollection = ReturnType<typeof createTheorySessionsCollection>;
+export type PacksCollection = ReturnType<typeof createPacksCollection>;
+export type PackTestSetsCollection = ReturnType<typeof createPackTestSetsCollection>;
+export type PackAttemptsCollection = ReturnType<typeof createPackAttemptsCollection>;
 
 export interface AppStorage {
   db: IndexedDBInstance;
   settings: SettingsCollection;
-  tests: TestsCollection;
-  attempts: AttemptsCollection;
-  cardSessions: CardSessionsCollection;
-  theoryDrills: TheoryDrillsCollection;
-  theorySessions: TheorySessionsCollection;
+  packs: PacksCollection;
+  packTestSets: PackTestSetsCollection;
+  packAttempts: PackAttemptsCollection;
 }
 
 let storagePromise: Promise<AppStorage> | null = null;
@@ -107,16 +78,11 @@ function readLegacySettings() {
     const data = parsed['s:app']?.data;
     if (!data) return null;
 
-    const feedbackLanguage = data.feedbackLanguage === 'en' ? 'en-US' : 'ru-RU';
-    const candidate = {
+    const result = AppSettingsSchema.safeParse({
       ...createDefaultSettings(),
       ...data,
-      id: 'app' as const,
-      feedbackLanguage,
-      model: '',
-      lastVerifiedAt: null,
-    };
-    const result = AppSettingsSchema.safeParse(candidate);
+      id: 'app',
+    });
 
     return result.success ? result.data : null;
   } catch {
@@ -126,36 +92,25 @@ function readLegacySettings() {
 
 async function initStorage(): Promise<AppStorage> {
   const db = await createIndexedDB({
-    name: 'english-coach',
-    version: 3,
-    stores: ['tests', 'attempts', 'card-sessions', 'theory-drills', 'theory-sessions'],
+    name: 'openstudia',
+    version: 1,
+    stores: ['packs', 'pack-test-sets', 'pack-attempts'],
   });
 
   const settings = createSettingsCollection();
-  const tests = createTestsCollection(db);
-  const attempts = createAttemptsCollection(db);
-  const cardSessions = createCardSessionsCollection(db);
-  const theoryDrills = createTheoryDrillsCollection(db);
-  const theorySessions = createTheorySessionsCollection(db);
+  const packs = createPacksCollection(db);
+  const packTestSets = createPackTestSetsCollection(db);
+  const packAttempts = createPackAttemptsCollection(db);
 
-  await Promise.all([
-    settings.preload(),
-    tests.preload(),
-    attempts.preload(),
-    cardSessions.preload(),
-    theoryDrills.preload(),
-    theorySessions.preload(),
-  ]);
+  await Promise.all([settings.preload(), packs.preload(), packTestSets.preload(), packAttempts.preload()]);
 
   if (!settings.get('app')) {
-    const legacySettings = readLegacySettings();
-    const insert = settings.insert(legacySettings ?? createDefaultSettings());
-    await insert.when('settled');
+    await settings.insert(readLegacySettings() ?? createDefaultSettings()).when('settled');
   }
 
   window.localStorage.removeItem('english-coach:settings:v1');
 
-  return { attempts, cardSessions, db, settings, tests, theoryDrills, theorySessions };
+  return { db, packAttempts, packs, packTestSets, settings };
 }
 
 export function getAppStorage(): Promise<AppStorage> {
@@ -169,4 +124,4 @@ export function getAppStorage(): Promise<AppStorage> {
   return storagePromise;
 }
 
-export type { AppSettings, Attempt, GeneratedTest };
+export type { AppSettings };

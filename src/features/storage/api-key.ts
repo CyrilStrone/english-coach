@@ -1,5 +1,5 @@
-const SESSION_KEY = 'english-coach:api-key:session';
-const LOCAL_KEY = 'english-coach:api-key:local';
+const SESSION_KEY = 'openstudia:api-key:session';
+const LOCAL_KEY = 'openstudia:api-key:local';
 
 export function readApiKey() {
   if (typeof window === 'undefined') return '';

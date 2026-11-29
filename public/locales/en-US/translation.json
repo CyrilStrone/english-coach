@@ -1,9 +1,9 @@
 {
   "app": {
-    "name": "English Coach",
-    "tagline": "Practice English with AI",
+    "name": "OpenStudia",
+    "tagline": "Learn anything",
     "loading": "Loading…",
-    "localOnly": "Tests, cards, and results are stored only in this browser."
+    "localOnly": "Packs, tests, and results are stored only in this browser."
   },
   "nav": {
     "tests": "Tests",
@@ -12,7 +12,9 @@
     "cards": "Cards",
     "progress": "Progress",
     "settings": "Settings",
-    "ai": "AI"
+    "ai": "AI",
+    "catalog": "Catalog",
+    "library": "Library"
   },
   "settings": {
     "title": "Settings",
@@ -56,8 +58,9 @@
       "onLaunch": "On launch",
       "onLaunchHint": "Once when the app opens.",
       "onEvent": "On events",
-      "onEventHint": "After creating, finishing, or leaving a test, deck, or theory review.",
-      "disabled": "Connect a repository and token first."
+      "onEventHint": "After installing or updating a pack, adding a test, or finishing an attempt.",
+      "disabled": "Connect a repository and token first.",
+      "auto": "Auto-sync, when enabled, runs on launch, after installing or updating a pack, adding a test, or finishing an attempt."
     },
     "error": {
       "title": "Sync error",
@@ -90,7 +93,7 @@
     },
     "how": {
       "title": "How it works",
-      "auto": "Auto-sync, when enabled, runs on launch and after creating, finishing, or leaving a test, deck, or theory review.",
+      "auto": "Auto-sync, when enabled, runs on launch, after installing or updating a pack, adding a test, or finishing an attempt.",
       "conflict": "If both sides changed, you choose whether to replace local with remote or the other way around.",
       "apiKey": "The AI API key is not synced. Re-enter it on a new device."
     }
@@ -251,13 +254,13 @@
     },
     "data": {
       "title": "Data",
-      "description": "Tests, cards, and results are stored locally in your browser.",
+      "description": "Packs, tests, and results are stored locally in this browser.",
       "used": "Storage used: {{size}}",
       "export": "Download backup",
       "exported": "Backup downloaded",
       "clear": "Delete all data",
       "clearTitle": "Delete all data?",
-      "clearDescription": "All tests, attempts, card sessions, and settings will be deleted. The API key will also be removed. This cannot be undone.",
+      "clearDescription": "All installed packs, tests, attempts, and settings will be removed. The API key will be removed too. This cannot be undone.",
       "cleared": "All data deleted"
     },
     "errors": {
@@ -857,7 +860,7 @@
   },
   "progress": {
     "title": "Progress",
-    "subtitle": "One result per topic and the full history of attempts.",
+    "subtitle": "Installed packs, results, and recent attempts.",
     "overall": "Average score",
     "overallHint": "Average across topics with at least one attempt.",
     "overallShort": "Across attempted topics",
@@ -866,11 +869,11 @@
     "dueHint": "Past the review date",
     "dueCount": "Due for review: {{count}}",
     "topics": "Topics",
-    "topicsHint": "Pick a topic to see details and start a practice format.",
+    "topicsHint": "Weak topics first. History and format launch live in the catalog.",
     "searchTopics": "Search topics",
     "noTopicsFound": "No topics found.",
     "attempts": "Test history",
-    "attemptsHint": "Checked tests and unfinished runs.",
+    "attemptsHint": "All completed tests",
     "testsHistory": {
       "empty": "No tests yet.",
       "emptyTopic": "No tests for this topic yet.",
@@ -895,7 +898,8 @@
     "actions": {
       "test": "Take a test",
       "cards": "Cards",
-      "theory": "Theory review"
+      "theory": "Theory review",
+      "catalog": "Open in catalog"
     },
     "unfinished": {
       "title": "Unfinished tests",
@@ -908,7 +912,7 @@
     "noData": "No results yet",
     "noDataText": "Generate and take your first test to see your topic mastery.",
     "noAttempts": "No attempts yet.",
-    "best": "Best",
+    "best": "Best result",
     "last": "Last",
     "nextReview": "Review",
     "lastAttempt": "Last attempt",
@@ -948,11 +952,139 @@
     "scoreBreakdown": "Score breakdown",
     "exercise": "Exercise {{number}}",
     "formula": "Score = 60% writing + 40% gaps. Mastery accounts for previous attempts.",
-    "back": "Back to progress"
+    "back": "Back to progress",
+    "packs": "Packs",
+    "packsHint": "Installed on this device",
+    "average": "Average score",
+    "averageHint": "Across all attempts",
+    "bestHint": "Highest score",
+    "packsListHint": "Results for installed packs.",
+    "noPacks": "No packs installed yet.",
+    "packAttempts": "Attempts: {{count}}",
+    "packAverage": "average {{value}}%",
+    "openPack": "Open",
+    "recent": "Recent attempts",
+    "recentHint": "Latest results across all packs.",
+    "testSets": "Test sets",
+    "testSetsHint": "Downloaded with packs"
   },
   "boundary": {
     "title": "Something went wrong",
     "text": "Try reloading the page. Your tests, cards, and results are stored locally.",
     "reload": "Reload"
+  },
+  "content": {
+    "loading": "Loading materials…",
+    "errorTitle": "Could not load materials",
+    "errorText": "Check your connection and try again.",
+    "retry": "Retry"
+  },
+  "catalog": {
+    "title": "Catalog",
+    "subtitle": "Topics by level and all history for each.",
+    "search": "Find a topic",
+    "inProgress": "Has unfinished work",
+    "attempts": "Attempts: {{count}}",
+    "lastScore": "last {{value}}%",
+    "cardsCount": "Cards: {{count}}",
+    "recall": "Recall: {{value}}%",
+    "columns": {
+      "tests": "Tests",
+      "cards": "Cards",
+      "theory": "Reviews"
+    },
+    "actions": {
+      "test": "Take a test",
+      "cards": "Build a deck",
+      "theory": "Review theory"
+    },
+    "empty": {
+      "tests": "No tests yet.",
+      "cards": "No decks yet.",
+      "theory": "No reviews yet.",
+      "search": "No topics found."
+    },
+    "showMore": "Show more"
+  },
+  "library": {
+    "title": "Library",
+    "subtitle": "Installed courses and new packs from the repository.",
+    "installed": "Installed",
+    "installedHint": "Courses available offline.",
+    "available": "Available",
+    "availableHint": "Packs from the public content repository.",
+    "empty": "Nothing installed yet. Add a course from the available list.",
+    "loading": "Loading catalog…",
+    "noPacks": "No packs available yet.",
+    "refresh": "Refresh catalog",
+    "install": "Install",
+    "update": "Update",
+    "open": "Open",
+    "remove": "Remove",
+    "removeTitle": "Remove this pack?",
+    "removeText": "The pack and its tests will be removed from this device. Attempts will be removed too.",
+    "installedState": "Installed",
+    "installedVersion": "Installed version {{version}}",
+    "updatedAt": "Updated {{date}}",
+    "source": "Content source",
+    "sourceLabel": "manifest.json URL",
+    "sourceHint": "Public JSON manifest of the pack repository.",
+    "applySource": "Apply",
+    "installedCount": "Installed: {{count}}",
+    "allInstalled": "All available packs are installed."
+  },
+  "pack": {
+    "back": "Back to library",
+    "notFound": "Pack not found",
+    "notFoundText": "It may not be installed or was removed.",
+    "theory": "Theory",
+    "tasksCount": "Tasks: {{count}}",
+    "lastScore": "last {{value}}%",
+    "start": "Start",
+    "noTests": "No tests in this section yet.",
+    "openTheory": "Open theory",
+    "sectionsCount": "Sections: {{count}}",
+    "practice": "To tests",
+    "noTheory": "No theory for this section.",
+    "toTests": "To tests",
+    "addTest": "Add test",
+    "addTestHint": "Paste a JSON test set URL from the repository.",
+    "section": "Section",
+    "testUrl": "Test URL",
+    "add": "Add",
+    "testAdded": "Test added",
+    "generateTest": "Generate test",
+    "generateHint": "AI will build a test from the selected section theory.",
+    "openSettings": "Open settings",
+    "taskCount": "Tasks",
+    "generateAction": "Generate",
+    "generating": "Generating…",
+    "generated": "Test generated",
+    "taskTypes": {
+      "single-choice": "Single choice",
+      "multiple-choice": "Multiple choice",
+      "short-answer": "Short answer",
+      "cloze": "Cloze",
+      "spot-error": "Spot the error",
+      "open-response": "Open response"
+    }
+  },
+  "packTest": {
+    "notFound": "Test not found",
+    "back": "Back to pack",
+    "tasksCount": "Tasks: {{count}}",
+    "answered": "Answered {{done}} of {{total}}",
+    "answerPlaceholder": "Type your answer",
+    "correct": "Correct",
+    "incorrect": "Incorrect",
+    "accepted": "Accepted answers: {{answers}}",
+    "submit": "Check",
+    "score": "Score: {{value}}%",
+    "resultLine": "Correct {{correct}} of {{total}}",
+    "again": "Try again",
+    "toPack": "Back to pack",
+    "clozePrompt": "Fill in the blanks",
+    "aiScore": "AI score: {{value}}%",
+    "grading": "Checking…"
   }
 }

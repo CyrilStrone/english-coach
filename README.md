@@ -1,6 +1,6 @@
-# English Coach
+# OpenStudia
 
-A local-first English practice app. It generates tests with an OpenAI-compatible AI provider, grades them, and tracks one mastery score per topic.
+A local-first learning app built on installable content packs. A pack is a course or subject with levels, sections, Markdown theory, and authored or AI-generated test sets. Packs are fetched from a public manifest, stored in IndexedDB, and work offline.
 
 ## Stack
 
@@ -56,40 +56,33 @@ src/
     i18n/                     i18next setup
     router/                   TanStack Router setup
   features/
-    ai/                       provider client, prompts, schemas, service
-    progress/                 topic progress projection
-    scoring/                  score formula and review scheduling
+    ai/                       provider client and errors
+    packs/                    pack schemas, install/update service, manifest provider, AI generation and grading
     settings/                 provider settings schema
     storage/                  TanStack DB collections, API-key storage
-    sync/                     manual Git snapshot, GitHub contents API, conflict resolution
-    tests/                    test schemas, cloze helpers, cloze UI, test-type registry
-    theory/                   Markdown renderer, section splitter, native theory diagrams, theory registry
-    theory-drills/            cached section drills, explain-back evaluation, grading
-    topics/
-      catalog/*.json          topic definitions
-      catalog/*.theory.*.md   detailed theory content
-      topics.registry.ts      JSON discovery and validation
+    sync/                     global Git snapshot, GitHub contents API, conflict resolution
+    theory/                   Markdown renderer
   layouts/
   pages/
-    ai/
-    progress/
-    tests/                    Tests page, test runner, cards setup/game/result, theory review
+    library/                  pack library, pack page, theory, generic test runner
+    progress/                 global pack results
+    settings/                 AI · Sync · Data
+public/content/
+  manifest.json               available packs
+  packs/<id>/pack.json        levels, sections, theory and test references
+  packs/<id>/theory/*.md      Markdown theory
+  packs/<id>/tests/*.json     authored test sets
 ```
 
 ## Routes
 
-- `/tests` — pick a format (test, cards, or theory review), a topic, settings, and generate
-- `/tests/:testId` — take a test; completed tests can be retaken
-- `/practice` and `/cards` — legacy links that redirect to `/tests`
-- `/theory` — topic library
-- `/theory/:topicId` — detailed theory with tables, diagrams, and a table of contents
-- `/progress` — topic mastery, attempt history, and card session history
-- `/progress/attempts/:attemptId` — detailed test result
-- `/progress/cards/:sessionId` — card session result and deck replay
+- `/library` — installed and available packs
+- `/library/:packId` — sections, theory and tests for one pack
+- `/library/:packId/theory/:sectionId` — Markdown theory
+- `/library/:packId/tests/:testSetId` — generic test runner and inline result
+- `/progress` — global attempts across all installed packs
 - `/settings` — AI provider, Git sync, and data management
-- `/ai` — legacy link that redirects to `/settings`
-
-Theory review splits a topic into its `##` sections. Each section gets a cached AI drill with a gap, a transformation, and an explain-back task. Explain-back is graded by AI against the section's key points, and every run is stored with a snapshot of the tasks so it can be replayed from history.
+- old `/tests`, `/theory`, `/catalog`, and related routes redirect to `/library`
 
 There is no authentication. The app is a static SPA with local browser storage.
 
@@ -99,32 +92,31 @@ Page content uses a small CSS enter animation (`.page-enter`) keyed by the curre
 
 The animation is disabled when `prefers-reduced-motion: reduce` is set.
 
-## Adding a Topic
+## Adding a pack
 
-Add a JSON file to `src/features/topics/catalog/`. The registry discovers it automatically and validates it with `TopicConfigSchema`.
-
-The config contains the topic rules, examples, allowed cloze answers, task counts, and scoring weights. It is a description of what to generate, not a ready-made test.
-
-Start from `used-to-must.json`.
-
-Detailed theory lives next to the JSON config:
+Add a folder under `public/content/packs/<id>/` with:
 
 ```text
-used-to-must.theory.ru-RU.md
-used-to-must.theory.en-US.md
+pack.json
+theory/*.md
+tests/*.json
 ```
 
-Markdown supports GFM tables, nested lists, blockquotes, and the `theory-timeline` / `theory-branches` fenced blocks. The theory page builds its table of contents from `##` and `###` headings automatically and groups topics by non-empty CEFR levels `A1`, `A2`, `B1`, `B2`.
+Add the pack to `public/content/manifest.json` with its `id`, `version`, localized title/description, language, tags, and `packUrl`.
+
+`pack.json` declares levels, sections, order, theory file paths, and test set paths. Every section and test set is validated with Zod before it reaches storage. To update a pack, bump the version in both the manifest and `pack.json`; installed packs then show **Update** in the library.
+
+Theory Markdown supports GFM tables, nested lists, blockquotes, and code blocks. Test sets support `single-choice`, `multiple-choice`, `short-answer`, `cloze`, `spot-error`, and `open-response` tasks. Open responses are graded by AI against the task rubric.
 
 ## Data Storage
 
 TanStack DB is the only data layer:
 
 - `settings` — `localStorageCollectionOptions` (`english-coach:settings:v2`)
-- `tests` — `indexedDBCollectionOptions` in the `english-coach` database
-- `attempts` — `indexedDBCollectionOptions` in the `english-coach` database
-
-The topic result is derived from the latest attempt, so each topic has exactly one current mastery result while all attempts remain in history.
+- `packs` — installed pack configs and downloaded theory
+- `packTestSets` — downloaded and user-added generic test sets
+- `packAttempts` — generic test results
+- legacy English collections (`tests`, `attempts`, `cardSessions`, `theoryDrills`, `theorySessions`)
 
 The API key is stored outside TanStack DB:
 
@@ -151,7 +143,7 @@ Provider setup is a strict flow:
 4. Click **Test model** to verify that the selected model responds.
 5. Only then **Save** becomes available.
 
-Changing the base URL, API key, or model invalidates the relevant checks. A saved configuration stores `lastVerifiedAt`; the Tests page only generates tests with a verified configuration.
+Changing the base URL, API key, or model invalidates the relevant checks. A saved configuration stores `lastVerifiedAt`; pack pages only enable AI generation with a verified configuration.
 
 Generation and evaluation use AI SDK structured outputs with Zod validation and one repair attempt. If a provider does not support JSON schema, turn off **Structured outputs** in Settings → AI.
 
@@ -159,7 +151,7 @@ Because this is a client-side app, the key is visible to the browser. For a publ
 
 ## Git sync
 
-Data sync is manual: **Settings → Sync**. There is no background sync.
+Sync is global across every installed pack and attempt. It is manual by default, with optional auto-sync on launch and on meaningful events: **Settings → Sync**.
 
 1. Create a **private** GitHub repository and add a README (the repository needs its first commit): <https://github.com/new>.
 2. Create a **fine-grained token** with `Contents: read and write` for that repository: <https://github.com/settings/personal-access-tokens/new>.

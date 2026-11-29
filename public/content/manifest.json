@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "packs": [
+    {
+      "id": "english-coach",
+      "version": "1.0.0",
+      "title": {
+        "ru-RU": "English Coach",
+        "en-US": "English Coach"
+      },
+      "description": {
+        "ru-RU": "Английская грамматика по уровням A1–B1.",
+        "en-US": "English grammar across levels A1–B1."
+      },
+      "language": "en",
+      "tags": [
+        "english",
+        "grammar"
+      ],
+      "packUrl": "packs/english-coach/pack.json"
+    },
+    {
+      "id": "python-basics",
+      "version": "1.0.0",
+      "title": {
+        "ru-RU": "Python Basics",
+        "en-US": "Python Basics"
+      },
+      "description": {
+        "ru-RU": "Переменные, типы данных и условия в Python.",
+        "en-US": "Variables, data types, and conditions in Python."
+      },
+      "language": "ru",
+      "tags": [
+        "python",
+        "programming"
+      ],
+      "packUrl": "packs/python-basics/pack.json"
+    }
+  ]
+}

@@ -7,21 +7,16 @@ import { useOnlineStatus } from '@local/core/hooks/use-online-status';
 import { cn } from '@local/lib/utils';
 
 import { Link, Outlet, useRouterState } from '@tanstack/react-router';
-import { BookOpen, BookOpenCheck, ChartNoAxesColumn, Settings, WifiOff } from 'lucide-react';
+import { ChartNoAxesColumn, LibraryBig, Settings, WifiOff } from 'lucide-react';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
 const NAV_ITEMS = [
   {
-    to: '/tests',
-    key: 'tests',
-    icon: BookOpenCheck,
-  },
-  {
-    to: '/theory',
-    key: 'theory',
-    icon: BookOpen,
+    to: '/library',
+    key: 'library',
+    icon: LibraryBig,
   },
   {
     to: '/progress',
@@ -58,7 +53,7 @@ export function LayoutApp() {
   return (
     <div className='min-h-screen bg-background text-foreground'>
       <aside className='fixed inset-y-0 left-0 z-30 hidden w-[var(--app-sidebar-width)] flex-col border-r bg-card/70 p-5 backdrop-blur lg:flex'>
-        <Link className='flex items-center rounded-xl px-2 py-2' to='/tests'>
+        <Link className='flex items-center rounded-xl px-2 py-2' to='/library'>
           <AppBrand />
         </Link>
 
@@ -98,7 +93,7 @@ export function LayoutApp() {
 
       <div className='overflow-x-clip lg:pl-[var(--app-sidebar-width)]'>
         <header className='sticky top-0 z-20 flex h-16 items-center justify-between border-b bg-background/85 px-4 backdrop-blur lg:hidden'>
-          <Link className='flex min-w-0 items-center gap-2' to='/tests'>
+          <Link className='flex min-w-0 items-center gap-2' to='/library'>
             <AppBrand compact />
           </Link>
           <div className='flex items-center gap-1'>

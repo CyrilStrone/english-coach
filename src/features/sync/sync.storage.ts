@@ -7,15 +7,15 @@ import {
   SyncStateSchema,
 } from './sync.schema';
 
-const CONFIG_KEY = 'english-coach:git-sync:v1';
-const PREFERENCES_KEY = 'english-coach:git-sync-preferences:v1';
-const STATE_KEY = 'english-coach:git-sync-state:v1';
-const DEVICE_KEY = 'english-coach:device-id';
+const CONFIG_KEY = 'openstudia:git-sync:v1';
+const PREFERENCES_KEY = 'openstudia:git-sync-preferences:v1';
+const STATE_KEY = 'openstudia:git-sync-state:v1';
+const DEVICE_KEY = 'openstudia:device-id';
 
 const DEFAULT_CONFIG: SyncConfig = {
   repo: '',
   branch: 'main',
-  path: 'english-coach-data.json',
+  path: 'openstudia-data.json',
   token: '',
 };
 

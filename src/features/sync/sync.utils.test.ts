@@ -8,11 +8,9 @@ import { decideSyncAction, decodeBase64, encodeBase64, hashSyncData, isSyncDataE
 function emptyData(now = '2026-01-01T00:00:00.000Z'): SyncData {
   return {
     settings: createDefaultSettings(now),
-    tests: [],
-    attempts: [],
-    cardSessions: [],
-    theoryDrills: [],
-    theorySessions: [],
+    packs: [],
+    packTestSets: [],
+    packAttempts: [],
   };
 }
 
@@ -30,7 +28,7 @@ describe('sync utils', () => {
   });
 
   it('round-trips UTF-8 through base64', () => {
-    const value = 'Привет, English Coach!';
+    const value = 'Привет, OpenStudia!';
     expect(decodeBase64(encodeBase64(value))).toBe(value);
   });
 

@@ -16,10 +16,10 @@ export default defineConfig(({ command }) => {
   const pkg = require('./package.json') as { version: string };
   const VITE_APP_VERSION = pkg.version;
 
-  const VITE_DEFAULT_NAME = env.VITE_DEFAULT_NAME || 'English Coach';
-  const VITE_DEFAULT_NAME_SHORT = env.VITE_DEFAULT_NAME_SHORT || 'English Coach';
+  const VITE_DEFAULT_NAME = env.VITE_DEFAULT_NAME || 'OpenStudia';
+  const VITE_DEFAULT_NAME_SHORT = env.VITE_DEFAULT_NAME_SHORT || 'OpenStudia';
   const VITE_DEFAULT_THEME_COLOR = env.VITE_DEFAULT_THEME_COLOR || '#0f766e';
-  const VITE_DEFAULT_DESCRIPTION = env.VITE_DEFAULT_DESCRIPTION || 'Practice English with AI';
+  const VITE_DEFAULT_DESCRIPTION = env.VITE_DEFAULT_DESCRIPTION || 'Learn anything with installable content packs';
   const VITE_API_URL = env.VITE_API_URL;
   const VITE_OUTPUT_DIR = env.VITE_OUTPUT_DIR || 'build';
   const VITE_BASE_PATH = env.VITE_BASE_PATH || '/';
@@ -101,7 +101,7 @@ export default defineConfig(({ command }) => {
         includeManifestIcons: false,
         injectRegister: null,
         workbox: {
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,json}'],
+          globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,json,md}'],
           cleanupOutdatedCaches: true,
           runtimeCaching: [
             {

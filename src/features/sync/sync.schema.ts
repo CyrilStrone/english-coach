@@ -1,19 +1,15 @@
-import { CardSessionSchema } from '@local/features/cards/cards.schema';
+import { InstalledPackSchema, InstalledTestSetSchema, PackAttemptSchema } from '@local/features/packs/packs.schema';
 import { AppSettingsSchema } from '@local/features/settings/settings.schema';
-import { AttemptSchema, GeneratedTestSchema } from '@local/features/tests/test.schema';
-import { TheoryDrillSchema, TheorySessionSchema } from '@local/features/theory-drills/theory-drill.schema';
 
 import { z } from 'zod';
 
-export const SYNC_SCHEMA_VERSION = 1;
+export const SYNC_SCHEMA_VERSION = 2;
 
 export const SyncDataSchema = z.object({
   settings: AppSettingsSchema,
-  tests: z.array(GeneratedTestSchema).default([]),
-  attempts: z.array(AttemptSchema).default([]),
-  cardSessions: z.array(CardSessionSchema).default([]),
-  theoryDrills: z.array(TheoryDrillSchema).default([]),
-  theorySessions: z.array(TheorySessionSchema).default([]),
+  packs: z.array(InstalledPackSchema).default([]),
+  packTestSets: z.array(InstalledTestSetSchema).default([]),
+  packAttempts: z.array(PackAttemptSchema).default([]),
 });
 
 export const SyncFileSchema = z.object({

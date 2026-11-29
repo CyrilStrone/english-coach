@@ -3,6 +3,7 @@ import { ProviderLanguage } from '@local/contexts/context-language';
 import { ProviderPWA } from '@local/contexts/context-pwa';
 import { ProviderRunActivity } from '@local/contexts/context-run-activity';
 import { ProviderTheme } from '@local/contexts/context-theme';
+import { ProviderPacks } from '@local/features/packs/packs.provider';
 import { ProviderStorage } from '@local/features/storage/storage.provider';
 import { ProviderSync } from '@local/features/sync/sync.provider';
 import { SyncDialog } from '@local/features/sync/sync-dialog';
@@ -16,13 +17,15 @@ function App() {
         <ProviderPWA>
           <ProviderTheme>
             <ProviderStorage>
-              <ProviderRunActivity>
-                <ProviderSync>
-                  <LayoutRouter />
-                  <SyncDialog />
-                  <Toaster />
-                </ProviderSync>
-              </ProviderRunActivity>
+              <ProviderPacks>
+                <ProviderRunActivity>
+                  <ProviderSync>
+                    <LayoutRouter />
+                    <SyncDialog />
+                    <Toaster />
+                  </ProviderSync>
+                </ProviderRunActivity>
+              </ProviderPacks>
             </ProviderStorage>
           </ProviderTheme>
         </ProviderPWA>

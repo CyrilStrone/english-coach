@@ -1,9 +1,12 @@
-import { CardSessionSchema } from '@local/features/cards/cards.schema';
+import {
+  InstalledPackSchema,
+  type InstalledTestSet,
+  InstalledTestSetSchema,
+  PackAttemptSchema,
+} from '@local/features/packs/packs.schema';
 import { AppSettingsSchema } from '@local/features/settings/settings.schema';
 import type { AppStorage } from '@local/features/storage/storage.collections';
 import { useStorage } from '@local/features/storage/storage.provider';
-import { AttemptSchema, GeneratedTestSchema } from '@local/features/tests/test.schema';
-import { TheoryDrillSchema, TheorySessionSchema } from '@local/features/theory-drills/theory-drill.schema';
 
 import { createContext, type PropsWithChildren, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -69,11 +72,9 @@ function buildLocalData(storage: AppStorage): SyncData | null {
 
   return {
     settings: AppSettingsSchema.parse(settings),
-    tests: z.array(GeneratedTestSchema).parse(storage.tests.toArray),
-    attempts: z.array(AttemptSchema).parse(storage.attempts.toArray),
-    cardSessions: z.array(CardSessionSchema).parse(storage.cardSessions.toArray),
-    theoryDrills: z.array(TheoryDrillSchema).parse(storage.theoryDrills.toArray),
-    theorySessions: z.array(TheorySessionSchema).parse(storage.theorySessions.toArray),
+    packs: z.array(InstalledPackSchema).parse(storage.packs.toArray),
+    packTestSets: z.array(InstalledTestSetSchema).parse(storage.packTestSets.toArray),
+    packAttempts: z.array(PackAttemptSchema).parse(storage.packAttempts.toArray),
   };
 }
 
@@ -81,6 +82,16 @@ async function replaceRows<T extends { id: string }>(collection: ReplaceableColl
   const current = collection.toArray;
   if (current.length > 0) {
     await collection.delete(current.map((row) => row.id)).when('settled');
+  }
+  if (next.length > 0) {
+    await collection.insert(next).when('settled');
+  }
+}
+
+async function replacePackTestSets(collection: AppStorage['packTestSets'], next: InstalledTestSet[]) {
+  const current = collection.toArray;
+  if (current.length > 0) {
+    await collection.delete(current.map((row) => row.key)).when('settled');
   }
   if (next.length > 0) {
     await collection.insert(next).when('settled');
@@ -140,11 +151,9 @@ export function ProviderSync({ children }: PropsWithChildren) {
         await storage.settings.insert(data.settings).when('settled');
       }
 
-      await replaceRows(storage.tests, data.tests);
-      await replaceRows(storage.attempts, data.attempts);
-      await replaceRows(storage.cardSessions, data.cardSessions);
-      await replaceRows(storage.theoryDrills, data.theoryDrills);
-      await replaceRows(storage.theorySessions, data.theorySessions);
+      await replaceRows(storage.packs, data.packs);
+      await replacePackTestSets(storage.packTestSets, data.packTestSets);
+      await replaceRows(storage.packAttempts, data.packAttempts);
     },
     [storage],
   );
@@ -326,11 +335,9 @@ export function ProviderSync({ children }: PropsWithChildren) {
     };
 
     const subscriptions = [
-      storage.tests.subscribeChanges(handleChanges('tests')),
-      storage.attempts.subscribeChanges(handleChanges('attempts')),
-      storage.cardSessions.subscribeChanges(handleChanges('cardSessions')),
-      storage.theoryDrills.subscribeChanges(handleChanges('theoryDrills')),
-      storage.theorySessions.subscribeChanges(handleChanges('theorySessions')),
+      storage.packs.subscribeChanges(handleChanges('packs')),
+      storage.packTestSets.subscribeChanges(handleChanges('packTestSets')),
+      storage.packAttempts.subscribeChanges(handleChanges('packAttempts')),
     ];
 
     return () => {

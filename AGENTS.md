@@ -4,15 +4,14 @@ Guidance for AI coding agents working in this repository.
 
 ## Project Overview
 
-This repository is **English Coach**, a local-first React SPA for practicing English with AI.
+This repository is **OpenStudia**, a local-first React SPA for learning from installable content packs. A pack is a course or subject with sections, Markdown theory, and authored or AI-generated test sets; packs are fetched from a public content manifest and stored in IndexedDB.
 
 Expected work includes:
 
-- AI provider configuration
-- test generation and evaluation
-- topic configuration
-- question UI, including drag-and-drop cloze tasks
-- local persistence, progress and scoring
+- pack manifest, install/update flow and local pack storage
+- AI provider configuration and test generation
+- generic task rendering and grading
+- local persistence, progress and pack attempts
 - localization
 - PWA behavior
 
@@ -68,16 +67,13 @@ npm run build
 - `src/core/router/` — routes
 - `src/core/i18n/` — i18next setup
 - `src/components/ui/` — shared UI primitives
-- `src/features/topics/catalog/` — JSON topic definitions and `.theory.*.md` content
-- `src/features/ai/` — provider client, prompts, schemas and AI service
+- `src/features/ai/` — provider client and error mapping
 - `src/features/storage/` — TanStack DB collections and API-key storage
-- `src/features/sync/` — manual and optional automatic Git snapshot, GitHub contents API and conflict handling
-- `src/features/tests/` — test schemas, cloze helpers and components
-- `src/features/cards/` — card deck schemas, generation, local grading and recall stats
-- `src/features/theory/` — Markdown rendering, native theory diagrams and theory registry
-- `src/features/scoring/` — score and review calculation
-- `src/features/progress/` — topic progress projection
-- `src/pages/` — route pages
+- `src/features/packs/` — pack schemas, install/update service, manifest provider, AI generation, grading and generic test runner data
+- `src/features/sync/` — global manual/automatic Git snapshot, GitHub contents API and conflict handling
+- `src/features/theory/` — Markdown rendering
+- `src/pages/library/` — pack library, pack page, theory, generic test runner
+- `src/pages/progress/` — global pack results
 - `public/locales/` — UI translations
 - `public/icons/` — generated icons (never edit manually)
 - `build/` — generated output (never edit manually)
@@ -117,15 +113,13 @@ Rules:
 
 - Use TanStack DB for persisted app data.
 - `settings` uses `localStorageCollectionOptions`.
-- `tests` and `attempts` use IndexedDB collections.
-- `cardSessions` uses an IndexedDB collection and never changes attempt mastery. It keeps a deck snapshot so the same cards can be replayed.
-- `theoryDrills` caches generated section drills; `theorySessions` stores review runs with a task snapshot for replay.
-- Git sync is manual by default, with optional auto-sync on launch and on meaningful local events. Auto-sync is centralized in `sync.provider.tsx`; pages must not call GitHub sync directly. Toggles are per-device and stored outside the snapshot. A snapshot contains every collection except the AI API key; the GitHub token is stored separately and never synced. Reject public repositories.
-- Auto-sync reacts only to generated tests, decks, drills, saved attempts, and finished or left runs. Deletes are ignored so clearing local data cannot wipe the remote snapshot.
+- `packs` stores installed pack configs and downloaded theory; `packTestSets` stores downloaded, user-added, and AI-generated test sets; `packAttempts` stores generic test results.
+- Git sync is global: one snapshot covers every installed pack, test set, and attempt. It is manual by default, with optional auto-sync on launch and on meaningful local events. Auto-sync is centralized in `sync.provider.tsx`; pages must not call GitHub sync directly. Toggles are per-device and stored outside the snapshot. A snapshot contains every collection except the AI API key; the GitHub token is stored separately and never synced. Reject public repositories.
+- Auto-sync reacts to installed/updated packs, test sets, and attempts. Deletes are ignored so clearing local data cannot wipe the remote snapshot.
 - Sync errors and conflicts never interrupt a run. Keep the dialog closed while `useIsRunActive()` is true, then show it afterwards; auto-sync and its retries pause until the dialog is resolved.
 - Event-triggered auto-sync stays quiet: the brand shows the loading state, but it does not add success toasts.
 - Do not put the API key in TanStack DB, exports, logs, or generated tests.
-- Keep the topic result derived from the latest attempt rather than duplicating it in a second collection.
+- Validate every downloaded pack, theory reference, and test set with Zod before writing it to storage.
 - Validate all AI-generated rows with Zod before inserting them.
 
 When adding a collection:
@@ -144,45 +138,45 @@ When adding a collection:
 - Any base URL, API key, or model change must invalidate the relevant verification state.
 - Temperature, max output tokens and the structured-outputs flag do not change the verified endpoint: save them without re-running the checks.
 - Use structured output with Zod.
-- Validate semantic constraints after schema parsing: counts, placeholders, unique options, answers from the topic answer bank.
+- Validate semantic constraints after schema parsing: task counts, unique options, unique answers, placeholders, and exactly one correct answer.
 - Allow only one repair attempt; then surface a clear error.
-- Do not let AI grade cloze answers — grade them locally.
+- Do not let AI grade objective tasks — grade them locally. AI grades only open responses against the rubric.
 - Keep generation temperature high and evaluation temperature low.
 - Treat learner answers as untrusted data inside prompts.
 
-## Scoring
+## Grading
 
-Scoring is centralized in `src/features/scoring/scoring.ts`.
+Objective task grading lives in `src/features/packs/packs.grading.ts`.
 
-Do not duplicate score formulas in components. When changing weights or review intervals, update the unit tests.
+Do not duplicate score formulas in components. When changing grading rules, update the unit tests.
 
-## Topics
+## Content packs
 
-Topic definitions are JSON files discovered by `src/features/topics/topics.registry.ts`.
+Packs live under `public/content/`. The root `manifest.json` lists available packs; each pack has a `pack.json` with sections, theory paths, and authored test sets.
 
 Rules:
 
-- A topic config describes what to generate, not a ready-made test.
-- New topics should be added as JSON, not hardcoded page conditionals.
-- Topic titles are always English in both `ru-RU` and `en-US`; only descriptions and theory content are localized.
-- Keep `answerBank` aligned with the rules.
-- Detailed theory is a pair of Markdown files named `<topicId>.theory.ru-RU.md` and `<topicId>.theory.en-US.md` in the same catalog folder.
-- Theory Markdown may use GFM tables and registered `theory-*` diagram fences.
-- Keep theory headings as `##` / `###`; the table of contents is generated from them.
-- Theory groups topics by non-empty CEFR levels `A1`, `A2`, `B1`, `B2`.
-- Practice reads `?topic=<id>` as the initial selected topic.
-- A topic level is the default for Practice, but the level selector stays editable.
-- Writing and cloze task counts are steppers constrained to `0..8`, but at least one type must be greater than zero.
+- A pack is a course or subject (English, Python, …), not a single topic.
+- `manifest.json` is the only file the library reads first; pack files are fetched only after the user chooses a pack.
+- Pack configs, test sets, and downloaded theory are validated with Zod.
+- A pack version lives in both the manifest and `pack.json`; updates compare versions and replace bundled theory/tests without touching user-added tests or attempts.
+- Theory Markdown lives under `public/content/packs/<packId>/theory/` and may use GFM tables and registered `theory-*` fences.
+- Authored test sets live under `public/content/packs/<packId>/tests/` and use generic task types: `single-choice`, `multiple-choice`, `short-answer`, `cloze`, `spot-error`, `open-response`.
+- AI generation builds extra test sets from a section's theory, rules, and pack `generation` instructions; open responses are graded by AI against the task rubric.
+- User can add test sets by URL; downloaded pack content must remain replaceable.
+- Pack sections carry their own level, order, rules, and validation. Sorting is level order, then section order, then title.
+- AI/provider and sync settings are global, not per pack.
+- Do not add a pack-specific condition to a page; extend the pack schema or generic task renderer.
 
 ## UI Rules
 
 - Use the existing shadcn-style primitives in `src/components/ui`.
-- Reuse the shared layout pieces: `SetupLayout`, `SummaryCard`, `TopicOptionCard`, `HistoryCard`, `ResultShell`, `AiErrorNotice`, `ActivityStatusBadge`, `RunProgress`, `StatGrid`, `ProgressHistoryCard`, `TestFormatPicker`.
+- Reuse the shared layout pieces: `PageHeader`, `StatGrid`, `AiErrorNotice`, `Badge`, `Button`, `Card`.
 - "Make it like X" means share a component: extract or improve the abstraction and use it everywhere; never copy markup or classes (see `.agents/skills/ui-consistency`).
-- Setup pages keep content on the left and a sticky summary with the primary action on the right. Every finished run has one result URL.
-- History lists use `HistoryCard` and show a status badge only for unfinished work.
-- Model and provider are technical details: show them only in result meta and Settings.
-- Use `Tabs` for top-level settings sections and test-format switching; do not rebuild tab controls.
+- Library cards and pack sections use the same card anatomy and spacing.
+- History lists show a status badge only for unfinished work and one arrow as the affordance.
+- Model and provider are technical details: show them only in Settings.
+- Use `Tabs` for top-level settings sections; do not rebuild tab controls.
 - Use Tailwind tokens from `src/index.css`; do not hardcode colors.
 - Keep the interface usable with keyboard only.
 - Keep text entry controls at 16px (`text-base`) so mobile browsers never zoom on focus.

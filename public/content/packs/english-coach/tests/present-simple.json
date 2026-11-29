@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "id": "present-simple-basics",
+  "version": "1.0.0",
+  "title": {
+    "ru-RU": "Present Simple: базовый набор",
+    "en-US": "Present Simple: basics"
+  },
+  "description": {
+    "ru-RU": "Формы, вопросы и отрицания в Present Simple.",
+    "en-US": "Forms, questions, and negatives in Present Simple."
+  },
+  "tasks": [
+    {
+      "id": "t1",
+      "type": "single-choice",
+      "prompt": "She ___ to work every day.",
+      "options": [
+        { "id": "a", "text": "go" },
+        { "id": "b", "text": "goes" },
+        { "id": "c", "text": "going" },
+        { "id": "d", "text": "went" }
+      ],
+      "answer": "b",
+      "explanation": "He / she / it takes the -s form: she goes."
+    },
+    {
+      "id": "t2",
+      "type": "single-choice",
+      "prompt": "___ you like coffee?",
+      "options": [
+        { "id": "a", "text": "Do" },
+        { "id": "b", "text": "Does" },
+        { "id": "c", "text": "Are" },
+        { "id": "d", "text": "Is" }
+      ],
+      "answer": "a",
+      "explanation": "Use do with I / you / we / they."
+    },
+    {
+      "id": "t3",
+      "type": "single-choice",
+      "prompt": "They ___ English every evening.",
+      "options": [
+        { "id": "a", "text": "study" },
+        { "id": "b", "text": "studies" },
+        { "id": "c", "text": "studying" },
+        { "id": "d", "text": "studied" }
+      ],
+      "answer": "a",
+      "explanation": "They takes the base form: study."
+    },
+    {
+      "id": "t4",
+      "type": "short-answer",
+      "prompt": "Write the third-person form of “watch”.",
+      "accepted": ["watches"],
+      "explanation": "Words ending in -ch take -es: watch → watches."
+    },
+    {
+      "id": "t5",
+      "type": "short-answer",
+      "prompt": "Make it negative: He drives to work.",
+      "accepted": ["he doesn't drive to work", "he does not drive to work"],
+      "explanation": "Use doesn't + base verb: He doesn't drive to work."
+    }
+  ]
+}

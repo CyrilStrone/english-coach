@@ -1,9 +1,6 @@
-import { isValidElement } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import rehypeSlug from 'rehype-slug';
 import remarkGfm from 'remark-gfm';
-
-import { isTheoryDiagramVariant, TheoryDiagram } from './theory-diagram';
 
 const components: Components = {
   h2: ({ node, children, ...props }) => {
@@ -104,27 +101,14 @@ const components: Components = {
       {children}
     </a>
   ),
-  pre: ({ children, ...props }) => {
-    const child = Array.isArray(children) ? children[0] : children;
-
-    if (isValidElement<{ className?: string }>(child)) {
-      const className = child.props.className ?? '';
-      const diagram = className.match(/language-theory-([a-z-]+)/)?.[1];
-
-      if (diagram && isTheoryDiagramVariant(diagram)) {
-        return <TheoryDiagram variant={diagram} />;
-      }
-    }
-
-    return (
-      <pre
-        className='my-6 overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-950 p-4 text-xs leading-6 text-zinc-100'
-        {...props}
-      >
-        {children}
-      </pre>
-    );
-  },
+  pre: ({ children, ...props }) => (
+    <pre
+      className='my-6 overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-950 p-4 text-xs leading-6 text-zinc-100'
+      {...props}
+    >
+      {children}
+    </pre>
+  ),
   code: ({ className, children, ...props }) => {
     const isBlock = Boolean(className?.includes('language-')) || String(children).includes('\n');
 

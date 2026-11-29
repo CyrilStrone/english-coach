@@ -58,7 +58,7 @@ async function createModel(config: AiProviderConfig, apiKey: string) {
   const { createOpenAICompatible } = await import('@ai-sdk/openai-compatible');
 
   const provider = createOpenAICompatible({
-    name: 'english-coach',
+    name: 'openstudia',
     baseURL: config.baseUrl.replace(/\/+$/, ''),
     apiKey: apiKey.trim() || 'not-needed',
     supportsStructuredOutputs: config.supportsStructuredOutputs,

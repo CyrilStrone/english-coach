@@ -1,0 +1,1864 @@
+{
+  "schemaVersion": 1,
+  "id": "english-coach",
+  "version": "1.0.0",
+  "title": {
+    "ru-RU": "English Coach",
+    "en-US": "English Coach"
+  },
+  "description": {
+    "ru-RU": "Английская грамматика по уровням A1–B1.",
+    "en-US": "English grammar across levels A1–B1."
+  },
+  "language": "en",
+  "tags": [
+    "english",
+    "grammar"
+  ],
+  "levels": [
+    {
+      "id": "A1",
+      "order": 10
+    },
+    {
+      "id": "A2",
+      "order": 20
+    },
+    {
+      "id": "B1",
+      "order": 30
+    },
+    {
+      "id": "B2",
+      "order": 40
+    }
+  ],
+  "sections": [
+    {
+      "id": "present-simple",
+      "level": "A1",
+      "order": 10,
+      "title": {
+        "ru-RU": "Present Simple",
+        "en-US": "Present Simple"
+      },
+      "description": {
+        "ru-RU": "Регулярные действия, привычки, факты и расписания.",
+        "en-US": "Regular actions, habits, facts, and timetables."
+      },
+      "rules": [
+        {
+          "id": "present-simple-forms",
+          "name": "present simple",
+          "summary": "Base verb for I/you/we/they; add -s or -es for he/she/it.",
+          "keyPoints": [
+            "I / you / we / they + V1",
+            "he / she / it + V-s",
+            "spelling: -s, -es, -ies, has"
+          ],
+          "examples": [
+            "I work in an office.",
+            "She works from home.",
+            "He watches films every evening.",
+            "They study English."
+          ]
+        },
+        {
+          "id": "do-does",
+          "name": "do / does",
+          "summary": "Use do/does for questions and don't/doesn't for negatives.",
+          "keyPoints": [
+            "Do I / you / we / they + V1?",
+            "Does he / she / it + V1?",
+            "don't / doesn't + V1"
+          ],
+          "examples": [
+            "Do you like coffee?",
+            "Does she work here?",
+            "I don't watch TV.",
+            "He doesn't drive."
+          ]
+        },
+        {
+          "id": "frequency-adverbs",
+          "name": "frequency adverbs",
+          "summary": "Always, usually, often, sometimes, rarely, never show how often something happens.",
+          "keyPoints": [
+            "before the main verb",
+            "after the verb be",
+            "with every day / once a week"
+          ],
+          "examples": [
+            "I usually get up at seven.",
+            "She is always late.",
+            "We go to the gym twice a week.",
+            "He never eats meat."
+          ]
+        }
+      ],
+      "theory": {
+        "ru-RU": "theory/present-simple.ru-RU.md",
+        "en-US": "theory/present-simple.en-US.md"
+      },
+      "testSets": [
+        "tests/present-simple.json",
+        "tests/present-simple-questions.json"
+      ],
+      "promptNotes": [
+        "For cloze, test both base forms and third-person forms.",
+        "Include do/does questions and don't/doesn't negatives.",
+        "Use clear time markers such as every day, usually, never, on Mondays.",
+        "Avoid ambiguous blanks where both the base form and the -s form are correct.",
+        "Keep the situations simple and concrete for A1 level."
+      ],
+      "validation": {
+        "cloze": {
+          "optionGroups": []
+        }
+      }
+    },
+    {
+      "id": "subject-pronouns",
+      "level": "A1",
+      "order": 20,
+      "title": {
+        "ru-RU": "Subject Pronouns",
+        "en-US": "Subject Pronouns"
+      },
+      "description": {
+        "ru-RU": "I, you, he, she, it, we, they — кто выполняет действие и где стоит местоимение.",
+        "en-US": "I, you, he, she, it, we, they: who does the action and where the pronoun goes."
+      },
+      "rules": [
+        {
+          "id": "subject-pronouns-set",
+          "name": "I, you, he, she, it, we, they",
+          "summary": "A subject pronoun replaces the person or thing that does the action. It goes before the verb.",
+          "keyPoints": [
+            "I / you / he / she / it for one person or thing",
+            "we / you / they for more than one",
+            "the subject pronoun comes before the verb",
+            "you is the same for one person and for many"
+          ],
+          "examples": [
+            "I am a student.",
+            "You are my friend.",
+            "He works here.",
+            "They live in London."
+          ]
+        },
+        {
+          "id": "subject-pronouns-gender",
+          "name": "he, she, it",
+          "summary": "Use he for a man or a boy, she for a woman or a girl, and it for a thing or an animal.",
+          "keyPoints": [
+            "he = male person",
+            "she = female person",
+            "it = thing, animal, weather, time, date",
+            "the verb after he / she / it takes -s in Present Simple"
+          ],
+          "examples": [
+            "He is my brother.",
+            "She is a doctor.",
+            "It is a small cat.",
+            "It is cold today."
+          ]
+        },
+        {
+          "id": "subject-pronouns-group",
+          "name": "we, you, they",
+          "summary": "We includes the speaker and other people. They replaces other people or things.",
+          "keyPoints": [
+            "we = I + other people",
+            "they = other people or things",
+            "you can mean one person or a group",
+            "use they for people and for things"
+          ],
+          "examples": [
+            "We are a family.",
+            "You are welcome.",
+            "They are my friends.",
+            "They are new shoes."
+          ]
+        }
+      ],
+      "theory": {
+        "ru-RU": "theory/subject-pronouns.ru-RU.md",
+        "en-US": "theory/subject-pronouns.en-US.md"
+      },
+      "testSets": [],
+      "promptNotes": [
+        "Cloze blanks must ask for a subject pronoun only, not for a possessive or object pronoun.",
+        "Do not create blanks where more than one pronoun is grammatically possible.",
+        "Use everyday A1 situations: family, school, work, friends, weather.",
+        "Include at least one sentence with it for weather or time.",
+        "Distractors must be clearly wrong in the specific sentence, for example he/she or we/they.",
+        "Keep the verbs simple: be, have, like, work, live, play, go."
+      ],
+      "validation": {
+        "cloze": {
+          "optionGroups": []
+        }
+      }
+    },
+    {
+      "id": "object-pronouns",
+      "level": "A1",
+      "order": 30,
+      "title": {
+        "ru-RU": "Object Pronouns",
+        "en-US": "Object Pronouns"
+      },
+      "description": {
+        "ru-RU": "me, you, him, her, it, us, them — после глагола и предлога.",
+        "en-US": "me, you, him, her, it, us, them: after a verb and after a preposition."
+      },
+      "rules": [
+        {
+          "id": "object-pronouns-set",
+          "name": "me, you, him, her, it, us, them",
+          "summary": "An object pronoun replaces the person or thing that receives the action.",
+          "keyPoints": [
+            "I → me, you → you",
+            "he → him, she → her, it → it",
+            "we → us, they → them",
+            "the object pronoun comes after the verb or preposition"
+          ],
+          "examples": [
+            "Call me, please.",
+            "I know him.",
+            "She likes them.",
+            "This gift is for us."
+          ]
+        },
+        {
+          "id": "object-pronouns-after-verb",
+          "name": "after a verb",
+          "summary": "Use an object pronoun after verbs such as help, see, like, love, meet, call, tell, give, show.",
+          "keyPoints": [
+            "verb + object pronoun",
+            "not a subject pronoun after the verb",
+            "him / her for people",
+            "it / them for things"
+          ],
+          "examples": [
+            "I see her every day.",
+            "We help them.",
+            "He called me yesterday.",
+            "Please show us the photo."
+          ]
+        },
+        {
+          "id": "object-pronouns-after-preposition",
+          "name": "after a preposition",
+          "summary": "Use an object pronoun after prepositions such as for, with, to, at, about.",
+          "keyPoints": [
+            "for + me / you / him / her",
+            "with + us / them",
+            "about + it",
+            "to + him / her"
+          ],
+          "examples": [
+            "This is for you.",
+            "Come with us.",
+            "I am talking about it.",
+            "She is waiting for him."
+          ]
+        }
+      ],
+      "theory": {
+        "ru-RU": "theory/object-pronouns.ru-RU.md",
+        "en-US": "theory/object-pronouns.en-US.md"
+      },
+      "testSets": [],
+      "promptNotes": [
+        "Cloze blanks must ask for an object pronoun only.",
+        "Do not create blanks where a subject pronoun also fits.",
+        "Test pronouns after both a verb and a preposition.",
+        "Use everyday A1 verbs and situations: call, see, help, like, wait, talk.",
+        "Distractors must be clearly wrong, for example I/me or he/him.",
+        "Keep sentences short and concrete."
+      ],
+      "validation": {
+        "cloze": {
+          "optionGroups": []
+        }
+      }
+    },
+    {
+      "id": "possessive-adjectives",
+      "level": "A1",
+      "order": 40,
+      "title": {
+        "ru-RU": "Possessive Adjectives",
+        "en-US": "Possessive Adjectives"
+      },
+      "description": {
+        "ru-RU": "my, your, his, her, its, our, their — чей это предмет или человек.",
+        "en-US": "my, your, his, her, its, our, their: whose thing or person it is."
+      },
+      "rules": [
+        {
+          "id": "possessive-adjectives-forms",
+          "name": "my, your, his, her, its, our, their",
+          "summary": "A possessive adjective goes before a noun and shows who owns it.",
+          "keyPoints": [
+            "I → my, you → your",
+            "he → his, she → her, it → its",
+            "we → our, they → their",
+            "the possessive adjective always stands before the noun"
+          ],
+          "examples": [
+            "This is my bag.",
+            "Your phone is new.",
+            "His car is red.",
+            "Their house is big."
+          ]
+        },
+        {
+          "id": "possessive-adjectives-owner",
+          "name": "his, her, its",
+          "summary": "His, her, and its depend on the owner, not on the noun after them.",
+          "keyPoints": [
+            "his for a male owner",
+            "her for a female owner",
+            "its for a thing or an animal",
+            "the noun after the possessive adjective can be any gender"
+          ],
+          "examples": [
+            "Tom loves his dog.",
+            "Anna loves her dog.",
+            "The cat drinks its milk.",
+            "Her brother is ten."
+          ]
+        },
+        {
+          "id": "possessive-adjectives-article",
+          "name": "no article, no apostrophe",
+          "summary": "Do not use a, an, or the before a possessive adjective, and do not add an apostrophe.",
+          "keyPoints": [
+            "my book, not the my book",
+            "my, your, his, her, its, our, their have no apostrophe",
+            "its = possessive; it's = it is",
+            "the noun can be singular or plural"
+          ],
+          "examples": [
+            "My sister is a nurse.",
+            "It's my book.",
+            "The dog wags its tail.",
+            "Their children are at school."
+          ]
+        }
+      ],
+      "theory": {
+        "ru-RU": "theory/possessive-adjectives.ru-RU.md",
+        "en-US": "theory/possessive-adjectives.en-US.md"
+      },
+      "testSets": [],
+      "promptNotes": [
+        "Cloze blanks must ask for a possessive adjective only.",
+        "Do not create blanks where his and her are both possible; make the owner clear.",
+        "Test its as a possessive form and contrast it with it's in explanations, not as a blank.",
+        "Use everyday A1 nouns: bag, phone, car, house, dog, book, sister, brother.",
+        "Distractors must be wrong for the specific owner, for example his/her or our/their.",
+        "Keep sentences short and concrete."
+      ],
+      "validation": {
+        "cloze": {
+          "optionGroups": []
+        }
+      }
+    },
+    {
+      "id": "this-that-these-those",
+      "level": "A1",
+      "order": 50,
+      "title": {
+        "ru-RU": "This, That, These, Those",
+        "en-US": "This, That, These, Those"
+      },
+      "description": {
+        "ru-RU": "Рядом или далеко, один предмет или несколько: this, that, these, those.",
+        "en-US": "Near or far, one thing or many: this, that, these, those."
+      },
+      "rules": [
+        {
+          "id": "demonstratives-singular",
+          "name": "this / that",
+          "summary": "Use this for one thing near you and that for one thing farther away.",
+          "keyPoints": [
+            "this = near, one thing",
+            "that = far, one thing",
+            "this / that + singular noun",
+            "this / that + is"
+          ],
+          "examples": [
+            "This book is new.",
+            "That house is old.",
+            "This is my phone.",
+            "That is her car."
+          ]
+        },
+        {
+          "id": "demonstratives-plural",
+          "name": "these / those",
+          "summary": "Use these for things near you and those for things farther away.",
+          "keyPoints": [
+            "these = near, many things",
+            "those = far, many things",
+            "these / those + plural noun",
+            "these / those + are"
+          ],
+          "examples": [
+            "These shoes are new.",
+            "Those apples are old.",
+            "These are my friends.",
+            "Those are her books."
+          ]
+        },
+        {
+          "id": "demonstratives-agreement",
+          "name": "noun and verb agreement",
+          "summary": "Keep the demonstrative, the noun, and the verb in agreement: one or many.",
+          "keyPoints": [
+            "this / that + singular noun + is",
+            "these / those + plural noun + are",
+            "no article after this / that / these / those",
+            "use these / those for people too"
+          ],
+          "examples": [
+            "This car is fast.",
+            "These cars are fast.",
+            "That child is happy.",
+            "Those children are happy."
+          ]
+        }
+      ],
+      "theory": {
+        "ru-RU": "theory/this-that-these-those.ru-RU.md",
+        "en-US": "theory/this-that-these-those.en-US.md"
+      },
+      "testSets": [],
+      "promptNotes": [
+        "Cloze blanks must ask for a demonstrative only.",
+        "Always show whether the thing is near or far and whether it is singular or plural.",
+        "Do not create blanks where this and that are both possible.",
+        "Test noun and verb agreement: this is, these are.",
+        "Distractors must be wrong for the specific number or distance.",
+        "Use simple A1 nouns: book, phone, car, house, shoe, apple, child."
+      ],
+      "validation": {
+        "cloze": {
+          "optionGroups": []
+        }
+      }
+    },
+    {
+      "id": "plural-nouns",
+      "level": "A1",
+      "order": 60,
+      "title": {
+        "ru-RU": "Plural Nouns",
+        "en-US": "Plural Nouns"
+      },
+      "description": {
+        "ru-RU": "Как образуется множественное число: -s, -es, -ies и особые формы.",
+        "en-US": "How plurals are formed: -s, -es, -ies, and irregular forms."
+      },
+      "rules": [
+        {
+          "id": "plural-s",
+          "name": "-s",
+          "summary": "Add -s to most countable nouns to make the plural.",
+          "keyPoints": [
+            "cat → cats",
+            "book → books",
+            "dog → dogs",
+            "the -s sounds like /s/ or /z/"
+          ],
+          "examples": [
+            "Two cats are in the garden.",
+            "I have three books.",
+            "The dogs are friendly.",
+            "She likes apples."
+          ]
+        },
+        {
+          "id": "plural-es-ies",
+          "name": "-es and -ies",
+          "summary": "Add -es after -s, -sh, -ch, -x, and some -o words; change consonant + y to -ies.",
+          "keyPoints": [
+            "bus → buses, box → boxes",
+            "watch → watches, dish → dishes",
+            "baby → babies, city → cities",
+            "boy → boys, day → days"
+          ],
+          "examples": [
+            "There are two buses.",
+            "She has three watches.",
+            "The babies are sleeping.",
+            "The cities are big."
+          ]
+        },
+        {
+          "id": "plural-irregular",
+          "name": "irregular plurals",
+          "summary": "Some nouns have an irregular plural form that you need to learn by heart.",
+          "keyPoints": [
+            "man → men, woman → women",
+            "child → children, person → people",
+            "foot → feet, tooth → teeth, mouse → mice",
+            "sheep → sheep, fish → fish"
+          ],
+          "examples": [
+            "Two men are working.",
+            "The children are at school.",
+            "My feet are cold.",
+            "I see three sheep."
+          ]
+        },
+        {
+          "id": "plural-spelling",
+          "name": "spelling and uncountable nouns",
+          "summary": "Watch the ending -f / -fe and remember that uncountable nouns have no plural.",
+          "keyPoints": [
+            "knife → knives, wife → wives, leaf → leaves",
+            "photo → photos, piano → pianos",
+            "tomato → tomatoes, potato → potatoes",
+            "water, money, information, advice have no plural"
+          ],
+          "examples": [
+            "The knives are on the table.",
+            "I have two photos.",
+            "We need some tomatoes.",
+            "Water is important."
+          ]
+        }
+      ],
+      "theory": {
+        "ru-RU": "theory/plural-nouns.ru-RU.md",
+        "en-US": "theory/plural-nouns.en-US.md"
+      },
+      "testSets": [],
+      "promptNotes": [
+        "Cloze blanks must ask for a plural noun only.",
+        "Always show the number or a quantifier so the plural is required: two, three, many, some.",
+        "Do not create blanks where the singular and the plural are both possible.",
+        "Include regular -s, -es, -ies, and at least one irregular form across the test.",
+        "Do not use uncountable nouns as cloze answers; explain them in the explanation field if needed.",
+        "Use everyday A1 nouns and keep the sentence short."
+      ],
+      "validation": {
+        "cloze": {
+          "optionGroups": []
+        }
+      }
+    },
+    {
+      "id": "prepositions-of-place",
+      "level": "A1",
+      "order": 70,
+      "title": {
+        "ru-RU": "Prepositions of Place",
+        "en-US": "Prepositions of Place"
+      },
+      "description": {
+        "ru-RU": "in, on, at, under, next to, between и другие предлоги: где находится предмет.",
+        "en-US": "in, on, at, under, next to, between, and more: where something is."
+      },
+      "rules": [
+        {
+          "id": "place-in-on-at",
+          "name": "in, on, at",
+          "summary": "In means inside a space, on means on a surface, and at means at a point or a place.",
+          "keyPoints": [
+            "in the box, in the room, in the car",
+            "on the table, on the wall, on the bus",
+            "at the door, at the bus stop, at home",
+            "at + place as a point, not as a container"
+          ],
+          "examples": [
+            "The keys are in the bag.",
+            "The cup is on the table.",
+            "She is at the bus stop.",
+            "I am at home."
+          ]
+        },
+        {
+          "id": "place-position-words",
+          "name": "under, next to, between",
+          "summary": "Use these words to show the position of one thing compared with another.",
+          "keyPoints": [
+            "under / over",
+            "next to / near",
+            "between A and B",
+            "behind / in front of / opposite"
+          ],
+          "examples": [
+            "The cat is under the chair.",
+            "The shop is next to the bank.",
+            "The car is in front of the house.",
+            "The park is between the school and the shop."
+          ]
+        },
+        {
+          "id": "place-fixed-phrases",
+          "name": "fixed phrases",
+          "summary": "Some everyday places use a fixed preposition that you can learn as a phrase.",
+          "keyPoints": [
+            "at home, at school, at work",
+            "on the bus, on the train, on the plane",
+            "in the car, in bed",
+            "on the wall, on the floor"
+          ],
+          "examples": [
+            "She is at work.",
+            "He is on the bus.",
+            "The children are at school.",
+            "The picture is on the wall."
+          ]
+        }
+      ],
+      "theory": {
+        "ru-RU": "theory/prepositions-of-place.ru-RU.md",
+        "en-US": "theory/prepositions-of-place.en-US.md"
+      },
+      "testSets": [],
+      "promptNotes": [
+        "Cloze blanks must ask for a preposition of place only.",
+        "Make the position clear so only one preposition fits the sentence.",
+        "Do not test time prepositions in this topic.",
+        "Include at least one fixed phrase such as at home, at work, or on the bus.",
+        "Use simple A1 objects and places: bag, table, chair, box, house, shop, school.",
+        "Distractors must be clearly wrong for the specific picture or sentence."
+      ],
+      "validation": {
+        "cloze": {
+          "optionGroups": []
+        }
+      }
+    },
+    {
+      "id": "adverbs-of-frequency",
+      "level": "A1",
+      "order": 80,
+      "title": {
+        "ru-RU": "Adverbs of Frequency",
+        "en-US": "Adverbs of Frequency"
+      },
+      "description": {
+        "ru-RU": "always, usually, often, sometimes, rarely, never: как часто и где ставить наречие.",
+        "en-US": "always, usually, often, sometimes, rarely, never: how often and where to put them."
+      },
+      "rules": [
+        {
+          "id": "frequency-scale",
+          "name": "always → never",
+          "summary": "Frequency adverbs show how often something happens, from 100% to 0%.",
+          "keyPoints": [
+            "always = 100%",
+            "usually = most of the time",
+            "often = frequently",
+            "sometimes = occasionally",
+            "rarely / seldom / hardly ever = almost never",
+            "never = 0%"
+          ],
+          "examples": [
+            "I always drink water in the morning.",
+            "She usually walks to work.",
+            "We sometimes eat out.",
+            "He never drinks coffee."
+          ]
+        },
+        {
+          "id": "frequency-position",
+          "name": "word order",
+          "summary": "Put the adverb before the main verb but after the verb be.",
+          "keyPoints": [
+            "before the main verb: I always walk",
+            "after be: she is always late",
+            "between an auxiliary and the verb: I have never been there",
+            "time expressions go at the end: every day, twice a week"
+          ],
+          "examples": [
+            "I usually get up at seven.",
+            "She is always tired in the evening.",
+            "We have never visited London.",
+            "They go to the gym twice a week."
+          ]
+        },
+        {
+          "id": "frequency-questions",
+          "name": "how often",
+          "summary": "Use how often to ask about frequency, and answer with an adverb or a time expression.",
+          "keyPoints": [
+            "How often do you ...?",
+            "How often does he ...?",
+            "never makes the verb positive",
+            "short answers: every day, once a week, not very often"
+          ],
+          "examples": [
+            "How often do you play tennis?",
+            "How often does she call you?",
+            "I play twice a week.",
+            "He never eats meat."
+          ]
+        }
+      ],
+      "validation": {
+        "cloze": {
+          "optionGroups": []
+        }
+      },
+      "theory": {
+        "ru-RU": "theory/adverbs-of-frequency.ru-RU.md",
+        "en-US": "theory/adverbs-of-frequency.en-US.md"
+      },
+      "testSets": [],
+      "promptNotes": [
+        "Cloze blanks must ask for a frequency adverb only.",
+        "Do not create blanks where two adverbs are equally correct.",
+        "Test word order in writing tasks: before the main verb and after be.",
+        "Include one sentence with never and a positive verb.",
+        "Use everyday A1 activities: get up, walk, eat, drink, watch, play, visit.",
+        "Distractors must be clearly wrong for the specific frequency."
+      ]
+    },
+    {
+      "id": "present-continuous",
+      "level": "A2",
+      "order": 10,
+      "title": {
+        "ru-RU": "Present Continuous",
+        "en-US": "Present Continuous"
+      },
+      "description": {
+        "ru-RU": "Действие в процессе: сейчас, вокруг сейчас, временная ситуация или договорённость на будущее.",
+        "en-US": "An action in progress: now, around now, a temporary situation, or a future arrangement."
+      },
+      "rules": [
+        {
+          "id": "present-continuous-forms",
+          "name": "present continuous",
+          "summary": "Form the present continuous with am/is/are + verb-ing, including the -ing spelling rules.",
+          "keyPoints": [
+            "I am working / I'm working",
+            "he / she / it is working",
+            "we / you / they are working",
+            "drop -e, change -ie to y, double the final consonant"
+          ],
+          "examples": [
+            "She is driving to work.",
+            "We're having a shower.",
+            "He's writing an email.",
+            "They're running in the park."
+          ]
+        },
+        {
+          "id": "present-continuous-now",
+          "name": "now and temporary",
+          "summary": "Use the continuous for actions happening now, around now, temporary situations, and changes.",
+          "keyPoints": [
+            "now / at the moment",
+            "today / this week / these days",
+            "temporary situations",
+            "changes: getting better, increasing"
+          ],
+          "examples": [
+            "Please don't make noise. I'm trying to work.",
+            "I'm living with friends until I find a flat.",
+            "You're working hard today.",
+            "My English is getting better."
+          ]
+        },
+        {
+          "id": "present-continuous-questions",
+          "name": "continuous questions",
+          "summary": "Questions and negatives use be before the subject or not after be; never do/does with be + -ing.",
+          "keyPoints": [
+            "Am I / Is she / Are you + -ing?",
+            "I'm not / she isn't / they aren't + -ing",
+            "short answers with am/is/are",
+            "no do/does with the continuous"
+          ],
+          "examples": [
+            "Are you listening to me?",
+            "What is she doing?",
+            "I'm not working today.",
+            "Yes, I am. / No, she isn't."
+          ]
+        },
+        {
+          "id": "present-simple-contrast",
+          "name": "present simple vs continuous",
+          "summary": "Use the simple for routines and permanent facts, the continuous for actions now and temporary situations.",
+          "keyPoints": [
+            "routine / permanent → present simple",
+            "now / temporary → present continuous",
+            "state verbs are not usually continuous",
+            "always + -ing shows an annoying habit"
+          ],
+          "examples": [
+            "I usually get up at seven, but today I'm getting up late.",
+            "Water boils at 100 degrees.",
+            "I want something to eat.",
+            "You're always losing your keys."
+          ]
+        },
+        {
+          "id": "present-continuous-future",
+          "name": "continuous for future",
+          "summary": "Use the present continuous for future arrangements that are already decided, not for timetables.",
+          "keyPoints": [
+            "fixed personal arrangements",
+            "tomorrow / next week / on Saturday",
+            "present simple for timetables",
+            "do not use will for arrangements"
+          ],
+          "examples": [
+            "I'm meeting Kate tomorrow.",
+            "We're going to the cinema tonight.",
+            "The train leaves at 11.30.",
+            "What are you doing on Saturday?"
+          ]
+        }
+      ],
+      "theory": {
+        "ru-RU": "theory/present-continuous.ru-RU.md",
+        "en-US": "theory/present-continuous.en-US.md"
+      },
+      "testSets": [],
+      "promptNotes": [
+        "Test the form am/is/are + -ing, not just the auxiliary: include full verb forms such as is working and are playing.",
+        "Include -ing spelling contrasts: write/writing, run/running, lie/lying, study/studying.",
+        "Use clear time markers for the present: now, at the moment, today, this week, these days.",
+        "For future arrangements use tomorrow, next week, on Saturday, and make the arrangement clear; compare with a timetable in the present simple.",
+        "Do not use state verbs such as know, want, like, need, believe, understand, belong, or seem in the continuous.",
+        "Include at least one contrast between a routine (present simple) and an action now (present continuous).",
+        "Questions and negatives must not use do/does with be: Are you working? / She isn't working.",
+        "Distractors should test be agreement, the -ing ending, and do/does mistakes."
+      ],
+      "validation": {
+        "cloze": {
+          "optionGroups": []
+        }
+      }
+    },
+    {
+      "id": "past-simple",
+      "level": "A2",
+      "order": 20,
+      "title": {
+        "ru-RU": "Past Simple",
+        "en-US": "Past Simple"
+      },
+      "description": {
+        "ru-RU": "Завершённые действия и состояния в прошлом: правильные и неправильные глаголы, вопросы, отрицания и отличия от других времён.",
+        "en-US": "Finished actions and states in the past: regular and irregular verbs, questions, negatives, and contrasts with other tenses."
+      },
+      "rules": [
+        {
+          "id": "past-simple-forms",
+          "name": "past simple",
+          "summary": "Form the past simple with -ed for regular verbs or an irregular past form; learn the -ed spelling rules.",
+          "keyPoints": [
+            "regular verbs: work → worked",
+            "irregular verbs: go → went, see → saw",
+            "spelling: studied, stopped, lived, played",
+            "be: was / were"
+          ],
+          "examples": [
+            "I worked in a shop last year.",
+            "She wrote three emails yesterday.",
+            "They studied all weekend.",
+            "We were at home."
+          ]
+        },
+        {
+          "id": "past-simple-finished",
+          "name": "finished actions",
+          "summary": "Use the past simple for finished actions and states at a finished time in the past.",
+          "keyPoints": [
+            "yesterday / last week / in 2010 / two days ago",
+            "a sequence of past events",
+            "past states: was, had, knew, liked",
+            "details of a past story"
+          ],
+          "examples": [
+            "Mozart lived from 1756 to 1791.",
+            "I got up, had breakfast, and went to work.",
+            "We visited Rome two years ago.",
+            "Tom lost his key yesterday."
+          ]
+        },
+        {
+          "id": "past-simple-questions",
+          "name": "did / didn't",
+          "summary": "Questions and negatives use did/didn't + base verb; be uses was/were without did.",
+          "keyPoints": [
+            "Did you go? / I didn't go.",
+            "did + base verb, not the past form",
+            "Was she at home? / They weren't late.",
+            "no did with was/were"
+          ],
+          "examples": [
+            "Did you enjoy the party?",
+            "I didn't buy anything.",
+            "What did you do at the weekend?",
+            "Was the weather good?"
+          ]
+        },
+        {
+          "id": "past-simple-vs-continuous",
+          "name": "past simple vs continuous",
+          "summary": "Use the past simple for a complete action and the past continuous for an action in progress around it.",
+          "keyPoints": [
+            "complete action → past simple",
+            "action in progress → past continuous",
+            "interruption: I was walking when I saw Dan",
+            "sequence: I stopped and we talked"
+          ],
+          "examples": [
+            "We walked home after the party.",
+            "We were walking home when I met Dan.",
+            "It was raining when I got up.",
+            "I stopped and we talked for a while."
+          ]
+        },
+        {
+          "id": "past-simple-vs-present-perfect",
+          "name": "past simple vs present perfect",
+          "summary": "Use the past simple for a finished time; use the present perfect for a result or an unfinished period up to now.",
+          "keyPoints": [
+            "finished time → past simple",
+            "result now / unfinished period → present perfect",
+            "yesterday vs today",
+            "I saw him yesterday. / I have seen him today."
+          ],
+          "examples": [
+            "I did a lot of work yesterday.",
+            "I've done a lot of work today.",
+            "She left two hours ago.",
+            "She has just left."
+          ]
+        }
+      ],
+      "theory": {
+        "ru-RU": "theory/past-simple.ru-RU.md",
+        "en-US": "theory/past-simple.en-US.md"
+      },
+      "testSets": [],
+      "promptNotes": [
+        "Use clear finished-time markers: yesterday, last week, in 2010, two days ago, when I was a child.",
+        "Include both regular and irregular verbs; test spellings such as studied, stopped, planned, danced, preferred.",
+        "Questions and negatives use did/didn't + base verb, never the past form after did.",
+        "Be uses was/were and does not take did: Was she at home? / They weren't late.",
+        "Include a sequence of past events and at least one contrast with past continuous or present perfect.",
+        "Do not use the present perfect with a finished past time such as yesterday or last week.",
+        "Distractors should test irregular past forms, did + base verb, was/were agreement, and -ed spelling.",
+        "For cloze, use only verb forms from the answer bank so every answer stays unambiguous."
+      ],
+      "validation": {
+        "cloze": {
+          "optionGroups": []
+        }
+      }
+    },
+    {
+      "id": "past-continuous",
+      "level": "A2",
+      "order": 30,
+      "title": {
+        "ru-RU": "Past Continuous",
+        "en-US": "Past Continuous"
+      },
+      "description": {
+        "ru-RU": "Действие в процессе в прошлом: фон, временная ситуация, прерванное действие и параллельные процессы.",
+        "en-US": "An action in progress in the past: background, temporary situations, interrupted actions, and parallel processes."
+      },
+      "rules": [
+        {
+          "id": "past-continuous-forms",
+          "name": "past continuous",
+          "summary": "Form the past continuous with was/were + verb-ing, including the -ing spelling rules.",
+          "keyPoints": [
+            "I / he / she / it was working",
+            "you / we / they were working",
+            "wasn't / weren't + -ing",
+            "Was/Were + subject + -ing?"
+          ],
+          "examples": [
+            "I was working at eight.",
+            "They were playing tennis.",
+            "She wasn't listening.",
+            "Were you sleeping?"
+          ]
+        },
+        {
+          "id": "past-continuous-progress",
+          "name": "action in progress",
+          "summary": "Use the past continuous for an action in progress at a particular past moment or around it.",
+          "keyPoints": [
+            "at 8 o'clock yesterday / at that moment",
+            "the action had started but was not finished",
+            "temporary past situations",
+            "background description"
+          ],
+          "examples": [
+            "At 10.30 they were playing tennis.",
+            "This time last year I was living in Hong Kong.",
+            "It was raining when I got up.",
+            "I was staying with friends that week."
+          ]
+        },
+        {
+          "id": "past-continuous-interruption",
+          "name": "interrupted actions",
+          "summary": "A past continuous action can be interrupted by a shorter past simple event with when.",
+          "keyPoints": [
+            "was/were doing something when something happened",
+            "past simple for the short event",
+            "while for the longer process",
+            "parallel actions with while"
+          ],
+          "examples": [
+            "We were walking home when I met Dan.",
+            "I was having dinner when the phone rang.",
+            "While I was cooking, she was reading.",
+            "I hurt my back while I was working in the garden."
+          ]
+        },
+        {
+          "id": "past-simple-vs-continuous",
+          "name": "past simple vs continuous",
+          "summary": "Use the past continuous for a process and the past simple for a complete event or a sequence of events.",
+          "keyPoints": [
+            "process → past continuous",
+            "complete event / sequence → past simple",
+            "state verbs are not normally continuous",
+            "when/while show the relationship"
+          ],
+          "examples": [
+            "We were walking home. / We walked home.",
+            "I stopped and we talked.",
+            "I knew the answer.",
+            "I wanted to go home."
+          ]
+        }
+      ],
+      "theory": {
+        "ru-RU": "theory/past-continuous.ru-RU.md",
+        "en-US": "theory/past-continuous.en-US.md"
+      },
+      "testSets": [],
+      "promptNotes": [
+        "Use the past continuous for an action in progress at a particular past moment: at 8 o'clock yesterday, at that moment, this time last year.",
+        "Include interrupted actions: past continuous + when + past simple (We were walking home when I met Dan).",
+        "Include parallel actions with while (While I was cooking, she was reading).",
+        "Use the past simple, not the continuous, for a sequence of completed events (I stopped and we talked).",
+        "Do not use state verbs such as know, want, like, need, understand, or belong in the continuous.",
+        "Questions and negatives use was/were, never did: Were you working? / I wasn't working.",
+        "Test was/were agreement and -ing spelling: running, writing, lying, sitting, driving.",
+        "For cloze, use only verb forms from the answer bank so every answer stays unambiguous."
+      ],
+      "validation": {
+        "cloze": {
+          "optionGroups": []
+        }
+      }
+    },
+    {
+      "id": "have-and-have-got",
+      "level": "A2",
+      "order": 40,
+      "title": {
+        "ru-RU": "Have and have got",
+        "en-US": "Have and have got"
+      },
+      "description": {
+        "ru-RU": "Владение, отношения, состояния и действия: когда нужен have, когда have got и чем они различаются.",
+        "en-US": "Possession, relationships, states, and actions: when to use have, when to use have got, and how they differ."
+      },
+      "rules": [
+        {
+          "id": "have-got",
+          "name": "have got",
+          "summary": "Have got means the same as have for possession, relationships, characteristics, illnesses, and appointments.",
+          "keyPoints": [
+            "I / you / we / they have got",
+            "he / she / it has got",
+            "no do/does with have got",
+            "no continuous forms for possession"
+          ],
+          "examples": [
+            "They've got a new car.",
+            "Lisa has got two brothers.",
+            "I've got a headache.",
+            "Have you got a drill?"
+          ]
+        },
+        {
+          "id": "have-actions",
+          "name": "have + noun",
+          "summary": "Use have, not have got, for actions and experiences such as meals, showers, holidays, and good times.",
+          "keyPoints": [
+            "have breakfast / a shower / a good time",
+            "have got is not possible here",
+            "continuous forms are possible",
+            "questions and negatives use do/does/did"
+          ],
+          "examples": [
+            "I have breakfast at seven.",
+            "She's having a shower.",
+            "We had a great time.",
+            "Did you have trouble finding us?"
+          ]
+        },
+        {
+          "id": "have-continuous",
+          "name": "have + -ing",
+          "summary": "Have in action expressions can be continuous, unlike possessive have and have got.",
+          "keyPoints": [
+            "I'm having lunch",
+            "She's having a shower",
+            "We're having a good time",
+            "not I've got lunch / she's got a shower"
+          ],
+          "examples": [
+            "I'm having lunch with my sister.",
+            "She's having a shower right now.",
+            "We're having a great time on holiday.",
+            "Are you having breakfast?"
+          ]
+        },
+        {
+          "id": "have-vs-have-got",
+          "name": "have / have got",
+          "summary": "Have and have got are the same in meaning, but differ in register, questions, negatives, and past forms.",
+          "keyPoints": [
+            "have got is more informal",
+            "Do you have...? / Have you got...?",
+            "past possession uses had",
+            "American English prefers have"
+          ],
+          "examples": [
+            "Do you have any questions?",
+            "Have you got any questions?",
+            "Lisa had long hair when she was a child.",
+            "Did you have a car in Paris?"
+          ]
+        }
+      ],
+      "theory": {
+        "ru-RU": "theory/have-and-have-got.ru-RU.md",
+        "en-US": "theory/have-and-have-got.en-US.md"
+      },
+      "testSets": [],
+      "promptNotes": [
+        "Use have got only for possession, relationships, characteristics, illnesses, and appointments.",
+        "Never use have got with actions and experiences such as breakfast, a shower, a good time, or a baby.",
+        "Do not use continuous forms with have got or with have for possession.",
+        "Questions and negatives with have got use have/has before the subject and not after it: Have you got...? / I haven't got...",
+        "Questions and negatives with plain have use do/does/did: Do you have...? / I don't have...",
+        "For possession in the past use had, not had got; use did/didn't in past questions and negatives.",
+        "Include at least one contrast between British have got and American/formal have.",
+        "Mix full and contracted forms across the test: have got / 've got, has got / 's got, have not got / haven't got, do not have / don't have.",
+        "Include at least one writing task and at least one cloze exercise that contrast possession with an action: I have a car / I've got a car vs I'm having a shower / We're having a good time.",
+        "For the action meaning, test am/is/are having explicitly: I'm having lunch, She's having a shower, We're having a good time.",
+        "Never use have got in action expressions with breakfast, a shower, a good time, or a baby.",
+        "Distractors should test have/has agreement, the presence of got, do/does/did support, and the difference between have and am/is/are having."
+      ],
+      "validation": {
+        "cloze": {
+          "optionGroups": []
+        }
+      }
+    },
+    {
+      "id": "articles-a-an-the",
+      "level": "A2",
+      "order": 50,
+      "title": {
+        "ru-RU": "Articles (a / an / the)",
+        "en-US": "Articles (a / an / the)"
+      },
+      "description": {
+        "ru-RU": "Неопределённый, определённый и нулевой артикль: правила, исключения и ловушки.",
+        "en-US": "Indefinite, definite, and zero article: rules, exceptions, and traps."
+      },
+      "rules": [
+        {
+          "id": "a-an",
+          "name": "a / an",
+          "summary": "Use a/an with a singular countable noun when it is one of many or mentioned for the first time.",
+          "keyPoints": [
+            "a + consonant sound",
+            "an + vowel sound",
+            "jobs, frequency, speed, first mention"
+          ],
+          "examples": [
+            "She is a teacher.",
+            "I saw a dog in the park.",
+            "He is an honest person.",
+            "We meet twice a week."
+          ]
+        },
+        {
+          "id": "the",
+          "name": "the",
+          "summary": "Use the when the noun is specific, already known, unique, or clarified by context.",
+          "keyPoints": [
+            "second mention",
+            "unique things",
+            "superlatives and ordinals",
+            "rivers, seas, groups, names with of"
+          ],
+          "examples": [
+            "I saw a dog. The dog was friendly.",
+            "The sun is bright today.",
+            "She is the best student in the class.",
+            "The Amazon is the longest river in South America."
+          ]
+        },
+        {
+          "id": "zero-article",
+          "name": "zero article",
+          "summary": "Use no article with plural or uncountable nouns in a general sense, and in many fixed expressions.",
+          "keyPoints": [
+            "plural / uncountable general meaning",
+            "countries, cities, languages, meals",
+            "school, hospital, bed, prison for their purpose",
+            "by car, on foot, at home"
+          ],
+          "examples": [
+            "I like coffee.",
+            "Cats are independent.",
+            "She goes to school by bus.",
+            "We had breakfast at home."
+          ]
+        }
+      ],
+      "theory": {
+        "ru-RU": "theory/articles-a-an-the.ru-RU.md",
+        "en-US": "theory/articles-a-an-the.en-US.md"
+      },
+      "testSets": [],
+      "promptNotes": [
+        "Use the symbol ∅ as a valid answer for the zero article.",
+        "Do not create ambiguous blanks where more than one article is correct.",
+        "Across the whole test, use each answer at least twice: a, an, the, and ∅.",
+        "Test a vs an by sound, not by letter: a university, an hour, a European, an MBA.",
+        "Test first vs second mention, unique nouns, jobs, and frequency/speed expressions.",
+        "Include at least one contrast such as go to school vs go to the school, or in hospital vs in the hospital.",
+        "Distractors must be clearly wrong in the specific sentence.",
+        "Use A2-level vocabulary and explain exceptions in the explanation field."
+      ],
+      "validation": {
+        "cloze": {
+          "optionGroups": []
+        }
+      }
+    },
+    {
+      "id": "present-perfect",
+      "level": "B1",
+      "order": 10,
+      "title": {
+        "ru-RU": "Present Perfect",
+        "en-US": "Present Perfect"
+      },
+      "description": {
+        "ru-RU": "Прошлое действие с результатом сейчас, опыт, незаконченный период и for/since — и чем это отличается от Past Simple.",
+        "en-US": "A past action with a result now, experience, an unfinished period, and for/since — and how it differs from the past simple."
+      },
+      "rules": [
+        {
+          "id": "present-perfect-forms",
+          "name": "present perfect",
+          "summary": "Form the present perfect with have/has + past participle, including irregular participles.",
+          "keyPoints": [
+            "I / you / we / they have done",
+            "he / she / it has done",
+            "haven't / hasn't + past participle",
+            "Have/Has + subject + past participle?"
+          ],
+          "examples": [
+            "I have finished my work.",
+            "She has lost her key.",
+            "They haven't arrived yet.",
+            "Have you seen this film?"
+          ]
+        },
+        {
+          "id": "present-perfect-result",
+          "name": "result now",
+          "summary": "Use the present perfect when a past action has a result or connection with now.",
+          "keyPoints": [
+            "the result matters now",
+            "new or recent information",
+            "just / already / yet",
+            "gone to vs been to"
+          ],
+          "examples": [
+            "I've lost my key. I can't get in.",
+            "She has gone to Italy.",
+            "I've just had lunch.",
+            "Have you finished yet?"
+          ]
+        },
+        {
+          "id": "present-perfect-experience",
+          "name": "experience",
+          "summary": "Use the present perfect for life experience with ever/never and been to.",
+          "keyPoints": [
+            "Have you ever been to China?",
+            "I've never eaten caviar.",
+            "She has read it three times.",
+            "It's the first time I've driven a car."
+          ],
+          "examples": [
+            "I've been to lots of places.",
+            "Have you ever ridden a horse?",
+            "I've never had a car.",
+            "This is the second time this has happened."
+          ]
+        },
+        {
+          "id": "present-perfect-unfinished",
+          "name": "unfinished time",
+          "summary": "Use the present perfect for a period that continues up to now: today, this week, recently, for and since.",
+          "keyPoints": [
+            "today / this week / this year",
+            "recently / so far / since I arrived",
+            "for + period, since + start",
+            "how long have you ...?"
+          ],
+          "examples": [
+            "I've drunk four cups of coffee today.",
+            "It hasn't rained this week.",
+            "I've known him for years.",
+            "She has lived here since 2010."
+          ]
+        },
+        {
+          "id": "present-perfect-vs-past-simple",
+          "name": "present perfect vs past simple",
+          "summary": "Use the past simple for a finished time and the present perfect for a result or an unfinished period.",
+          "keyPoints": [
+            "yesterday / last week / in 2010 / ago → past simple",
+            "today / this week / recently → present perfect",
+            "When did ...? → past simple",
+            "no present perfect with a finished time"
+          ],
+          "examples": [
+            "I saw him yesterday.",
+            "I have seen him today.",
+            "When did she leave?",
+            "She has just left."
+          ]
+        }
+      ],
+      "theory": {
+        "ru-RU": "theory/present-perfect.ru-RU.md",
+        "en-US": "theory/present-perfect.en-US.md"
+      },
+      "testSets": [],
+      "promptNotes": [
+        "Use have/has + past participle and test both regular and irregular participles: finished, seen, written, been, gone.",
+        "Include result-now situations: I've lost my key, she has gone out, he has cut his finger.",
+        "Test just, already and yet in natural positions, including questions and negatives.",
+        "Test experience with ever/never and been to: Have you ever been to China? I've never eaten caviar.",
+        "Test unfinished periods with today, this week, this year, recently, so far, for and since.",
+        "Include a contrast between present perfect and past simple; never use the present perfect with yesterday, last week, in 2010, or a finished time.",
+        "Use When did ...? with the past simple, not the present perfect.",
+        "Include gone to (= there now) versus been to (= visited and returned).",
+        "Questions and negatives use have/has: Have you seen it? / I haven't finished yet.",
+        "For cloze, use only forms from the answer bank so every answer stays unambiguous."
+      ],
+      "validation": {
+        "cloze": {
+          "optionGroups": []
+        }
+      }
+    },
+    {
+      "id": "present-perfect-continuous",
+      "level": "B1",
+      "order": 20,
+      "title": {
+        "ru-RU": "Present Perfect Continuous",
+        "en-US": "Present Perfect Continuous"
+      },
+      "description": {
+        "ru-RU": "Процесс от прошлого до сейчас: недавно закончился, всё ещё продолжается или повторяется — и чем он отличается от Present Perfect Simple.",
+        "en-US": "A process from the past until now: recently stopped, still continuing, or repeated — and how it differs from the present perfect simple."
+      },
+      "rules": [
+        {
+          "id": "present-perfect-continuous-forms",
+          "name": "present perfect continuous",
+          "summary": "Form the present perfect continuous with have/has been + verb-ing.",
+          "keyPoints": [
+            "I / you / we / they have been doing",
+            "he / she / it has been doing",
+            "haven't / hasn't been + -ing",
+            "Have/Has + subject + been + -ing?"
+          ],
+          "examples": [
+            "I have been working all morning.",
+            "She has been studying for two hours.",
+            "They haven't been listening.",
+            "Have you been running?"
+          ]
+        },
+        {
+          "id": "present-perfect-continuous-result",
+          "name": "recent activity",
+          "summary": "Use the continuous for an activity that has recently stopped and has a visible result now.",
+          "keyPoints": [
+            "recently or just stopped",
+            "visible result now",
+            "out of breath, tired, dirty, wet",
+            "activity matters, not completion"
+          ],
+          "examples": [
+            "The ground is wet. It has been raining.",
+            "Why are you out of breath? Have you been running?",
+            "Paul is very tired. He has been working hard.",
+            "My hands are dirty. I have been repairing my bike."
+          ]
+        },
+        {
+          "id": "present-perfect-continuous-duration",
+          "name": "how long / for / since",
+          "summary": "Use the continuous for an activity continuing up to now, especially with how long, for and since.",
+          "keyPoints": [
+            "how long have you been ...?",
+            "for + period",
+            "since + start",
+            "repeated actions up to now"
+          ],
+          "examples": [
+            "How long have you been learning English?",
+            "It has been raining for two hours.",
+            "She has been playing tennis since she was eight.",
+            "They have been going there for years."
+          ]
+        },
+        {
+          "id": "present-perfect-continuous-vs-simple",
+          "name": "continuous vs simple",
+          "summary": "Use the continuous for the activity or process; use the simple for a completed result, amount, or number of times.",
+          "keyPoints": [
+            "process → continuous",
+            "completed result → simple",
+            "how long → continuous",
+            "how much / how many / how many times → simple"
+          ],
+          "examples": [
+            "She has been painting her bedroom.",
+            "She has painted her bedroom.",
+            "How many pages have you read?",
+            "I have known him for years."
+          ]
+        }
+      ],
+      "theory": {
+        "ru-RU": "theory/present-perfect-continuous.ru-RU.md",
+        "en-US": "theory/present-perfect-continuous.en-US.md"
+      },
+      "testSets": [],
+      "promptNotes": [
+        "Test the full form have/has been + -ing, including contractions and questions: Have you been working?",
+        "Include a recently stopped activity with a visible result now: The ground is wet. It has been raining.",
+        "Include duration with for, since and how long: I have been learning English for two years / since 2020.",
+        "Include repeated actions up to now: She has been playing tennis since she was eight.",
+        "Contrast the continuous (activity/process) with the present perfect simple (completed result): She has been painting the room vs She has painted the room.",
+        "Use how long with the continuous and how much / how many / how many times with the simple.",
+        "Do not use state verbs such as know, have, like, need, or understand in the continuous: I have known, I have had.",
+        "Test -ing spelling: running, writing, sitting, lying, travelling/traveling.",
+        "Questions and negatives use have/has, never do/does: Has she been working? / I haven't been sleeping.",
+        "For cloze, use only forms from the answer bank so every answer stays unambiguous."
+      ],
+      "validation": {
+        "cloze": {
+          "optionGroups": []
+        }
+      }
+    },
+    {
+      "id": "past-perfect",
+      "level": "B1",
+      "order": 30,
+      "title": {
+        "ru-RU": "Past Perfect",
+        "en-US": "Past Perfect"
+      },
+      "description": {
+        "ru-RU": "Действие, которое произошло раньше другого прошлого: had + V3, already/just/never, by the time и порядок событий.",
+        "en-US": "An action that happened before another past moment: had + V3, already/just/never, by the time, and the order of events."
+      },
+      "rules": [
+        {
+          "id": "past-perfect-forms",
+          "name": "past perfect",
+          "summary": "Form the past perfect with had + past participle for every person.",
+          "keyPoints": [
+            "I / you / he / she / it / we / they had done",
+            "I'd / he'd / they'd done",
+            "hadn't + V3",
+            "Had + subject + V3?"
+          ],
+          "examples": [
+            "I had finished before they arrived.",
+            "She'd already left.",
+            "They hadn't flown before.",
+            "Had you seen it before?"
+          ]
+        },
+        {
+          "id": "past-perfect-earlier",
+          "name": "earlier past action",
+          "summary": "Use the past perfect for an earlier action when you are already talking about a later past moment.",
+          "keyPoints": [
+            "earlier action before another past action",
+            "when Sarah arrived, Paul had gone home",
+            "already / just / never / before",
+            "by the time"
+          ],
+          "examples": [
+            "When we got home, somebody had broken into the flat.",
+            "She'd already seen the film.",
+            "They hadn't flown before.",
+            "By the time we arrived, the film had started."
+          ]
+        },
+        {
+          "id": "past-perfect-vs-past-simple",
+          "name": "past perfect vs past simple",
+          "summary": "Use the past perfect for the earlier event and the past simple for the later event or the main story.",
+          "keyPoints": [
+            "earlier event → past perfect",
+            "later event / sequence → past simple",
+            "with before and after the order is often clear",
+            "when can introduce the later event"
+          ],
+          "examples": [
+            "When Sarah arrived, Paul had gone home.",
+            "Paul left before Sarah arrived.",
+            "We arrived, found the mess, and called the police.",
+            "The film had started when we got there."
+          ]
+        },
+        {
+          "id": "past-perfect-vs-present-perfect",
+          "name": "past perfect vs present perfect",
+          "summary": "The present perfect looks at now; the past perfect looks back from a past moment.",
+          "keyPoints": [
+            "present perfect: reference point now",
+            "past perfect: reference point in the past",
+            "I've seen her vs I'd seen her before then",
+            "same V3, different time reference"
+          ],
+          "examples": [
+            "I've seen her before.",
+            "I'd seen her before, but I couldn't remember where.",
+            "We aren't hungry. We've just had lunch.",
+            "We weren't hungry. We'd just had lunch."
+          ]
+        }
+      ],
+      "theory": {
+        "ru-RU": "theory/past-perfect.ru-RU.md",
+        "en-US": "theory/past-perfect.en-US.md"
+      },
+      "testSets": [],
+      "promptNotes": [
+        "Use had + past participle for all persons and test irregular participles: gone, seen, written, done, been.",
+        "Set an earlier past action before another past moment: When Sarah arrived, Paul had gone home.",
+        "Include already, just, never and before in natural positions: She'd already left; They hadn't flown before.",
+        "Include by the time: By the time we arrived, the film had started.",
+        "Contrast the past perfect (earlier) with the past simple (later/main story): When Sarah arrived, Paul had gone home.",
+        "Contrast present perfect (reference now) and past perfect (reference in the past): I've seen her vs I'd seen her before then.",
+        "Questions and negatives use had: Had you seen it? / I hadn't finished.",
+        "Do not use did with the past perfect and do not use V2 after had: had went is wrong.",
+        "For cloze, use only forms from the answer bank so every answer stays unambiguous."
+      ],
+      "validation": {
+        "cloze": {
+          "optionGroups": []
+        }
+      }
+    },
+    {
+      "id": "past-perfect-continuous",
+      "level": "B1",
+      "order": 40,
+      "title": {
+        "ru-RU": "Past Perfect Continuous",
+        "en-US": "Past Perfect Continuous"
+      },
+      "description": {
+        "ru-RU": "Длительный процесс до другого прошлого события: had been + V-ing, длительность, видимый результат и отличия от Past Continuous.",
+        "en-US": "A longer process before another past event: had been + V-ing, duration, visible results, and contrasts with the past continuous."
+      },
+      "rules": [
+        {
+          "id": "past-perfect-continuous-forms",
+          "name": "past perfect continuous",
+          "summary": "Form the past perfect continuous with had been + verb-ing for every person.",
+          "keyPoints": [
+            "I / you / he / she / it / we / they had been doing",
+            "I'd been / he'd been",
+            "hadn't been + -ing",
+            "Had + subject + been + -ing?"
+          ],
+          "examples": [
+            "I had been working all day.",
+            "She'd been waiting for an hour.",
+            "They hadn't been listening.",
+            "Had you been running?"
+          ]
+        },
+        {
+          "id": "past-perfect-continuous-duration",
+          "name": "duration before past",
+          "summary": "Use the continuous for how long an activity had been happening before another past event.",
+          "keyPoints": [
+            "for + period / since + start",
+            "how long had you been ...?",
+            "activity before another past event",
+            "repeated actions up to a past point"
+          ],
+          "examples": [
+            "We'd been playing for half an hour when it started to rain.",
+            "She'd been working there for twelve years.",
+            "I'd been going there for years.",
+            "How long had you been waiting?"
+          ]
+        },
+        {
+          "id": "past-perfect-continuous-result",
+          "name": "result before past",
+          "summary": "Use the continuous when a recently stopped activity explains a visible result at a past moment.",
+          "keyPoints": [
+            "dirty, tired, wet, out of breath",
+            "the activity had just stopped",
+            "result at a past moment",
+            "process matters, not completion"
+          ],
+          "examples": [
+            "My hands were dirty because I'd been repairing my bike.",
+            "Tom was tired because he'd been working hard.",
+            "The ground was wet. It had been raining.",
+            "James was out of breath. He'd been running."
+          ]
+        },
+        {
+          "id": "past-perfect-continuous-contrasts",
+          "name": "perfect continuous contrasts",
+          "summary": "Contrast it with the present perfect continuous and the past continuous.",
+          "keyPoints": [
+            "before now → I've been doing",
+            "before a past moment → I'd been doing",
+            "in progress at a past time → I was doing",
+            "state verbs use the simple perfect"
+          ],
+          "examples": [
+            "I've been waiting for 20 minutes. / I'd been waiting for 20 minutes when the bus came.",
+            "It was raining. / It had been raining, so the ground was wet.",
+            "I'd known him for years.",
+            "She'd had long hair."
+          ]
+        }
+      ],
+      "theory": {
+        "ru-RU": "theory/past-perfect-continuous.ru-RU.md",
+        "en-US": "theory/past-perfect-continuous.en-US.md"
+      },
+      "testSets": [],
+      "promptNotes": [
+        "Use had been + V-ing for every person and test both full and contracted forms: I had been waiting / I'd been waiting.",
+        "Set a longer activity before another past event: We'd been playing for half an hour when it started to rain.",
+        "Include duration with for, since and how long before the past point: She'd been working there for twelve years.",
+        "Include a visible result at a past moment: Tom was tired because he'd been working hard.",
+        "Contrast past perfect continuous (before a past moment) with present perfect continuous (before now).",
+        "Contrast it with the past continuous: It was raining when we went out vs It had been raining, so the ground was wet.",
+        "Do not use state verbs such as know, have, like, need, or understand in the continuous: had known, had had.",
+        "Questions and negatives use had, never did: Had you been working? / I hadn't been sleeping.",
+        "Test -ing spelling: running, writing, sitting, lying, travelling/traveling.",
+        "For cloze, use only forms from the answer bank so every answer stays unambiguous."
+      ],
+      "validation": {
+        "cloze": {
+          "optionGroups": []
+        }
+      }
+    },
+    {
+      "id": "used-to-do",
+      "level": "B1",
+      "order": 50,
+      "title": {
+        "ru-RU": "Used to (do)",
+        "en-US": "Used to (do)"
+      },
+      "description": {
+        "ru-RU": "Прошлые привычки и состояния, которых больше нет: used to + V1, вопросы и отрицания, would и be used to.",
+        "en-US": "Past habits and states that are no longer true: used to + V1, questions and negatives, would, and be used to."
+      },
+      "rules": [
+        {
+          "id": "used-to",
+          "name": "used to",
+          "summary": "Use used to + base verb for past habits and states that are no longer true.",
+          "keyPoints": [
+            "used to + V1",
+            "past habits: I used to play tennis",
+            "past states: I used to live there",
+            "no present form: not I use to"
+          ],
+          "examples": [
+            "I used to walk to school every day.",
+            "She used to have long hair.",
+            "We used to live in a small village.",
+            "There used to be a cinema here."
+          ]
+        },
+        {
+          "id": "did-you-use-to",
+          "name": "did you use to",
+          "summary": "Questions and negatives use did/didn't + use to + base verb.",
+          "keyPoints": [
+            "Did you use to ...?",
+            "I didn't use to ...",
+            "use to after did/didn't",
+            "used not to is also possible"
+          ],
+          "examples": [
+            "Did you use to eat a lot of sweets?",
+            "I didn't use to like coffee.",
+            "She didn't use to travel much.",
+            "I used not to like him."
+          ]
+        },
+        {
+          "id": "used-to-vs-past-simple",
+          "name": "used to vs past simple",
+          "summary": "Use used to for repeated past habits and states; use the past simple for a single finished event.",
+          "keyPoints": [
+            "repeated past habit → used to",
+            "single event → past simple",
+            "past state → used to",
+            "not used for present habits"
+          ],
+          "examples": [
+            "I used to play tennis a lot.",
+            "I played tennis yesterday.",
+            "She used to live in London.",
+            "She moved to London in 2020."
+          ]
+        },
+        {
+          "id": "used-to-contrasts",
+          "name": "would and be used to",
+          "summary": "Would can replace used to for repeated actions, not states; be/get used to + -ing means 'be accustomed to'.",
+          "keyPoints": [
+            "would + V1 for repeated past actions",
+            "not would for past states",
+            "be used to + -ing = be accustomed",
+            "get used to + -ing = become accustomed"
+          ],
+          "examples": [
+            "We would go swimming every summer.",
+            "I used to have a bike. — not I would have",
+            "I'm used to living alone.",
+            "She got used to driving on the left."
+          ]
+        }
+      ],
+      "theory": {
+        "ru-RU": "theory/used-to-do.ru-RU.md",
+        "en-US": "theory/used-to-do.en-US.md"
+      },
+      "testSets": [],
+      "promptNotes": [
+        "Use used to + base verb for past habits and states that are no longer true: I used to play tennis, I used to live there.",
+        "Do not use used to for the present or for a single past event: use the present simple or the past simple.",
+        "Questions and negatives use did/didn't + use to + V1: Did you use to...? / I didn't use to...",
+        "Include the alternative negative used not to.",
+        "Use would + V1 only for repeated past actions, not for past states: we would go swimming, but I used to have a bike.",
+        "Contrast used to do with be/get used to + -ing: I used to live alone vs I'm used to living alone.",
+        "Do not use used to with a present time marker such as now or these days.",
+        "Distractors should test used to vs use to, past simple for single events, would vs used to, and be used to + -ing.",
+        "For cloze, use only forms from the answer bank so every answer stays unambiguous."
+      ],
+      "validation": {
+        "cloze": {
+          "optionGroups": []
+        }
+      }
+    },
+    {
+      "id": "used-to-must",
+      "level": "B1",
+      "order": 60,
+      "title": {
+        "ru-RU": "Must",
+        "en-US": "Must"
+      },
+      "description": {
+        "ru-RU": "Сильные обязанности, запреты и уверенные выводы: must, mustn't, must be и разница с have to.",
+        "en-US": "Strong obligations, prohibitions, and confident deductions: must, mustn't, must be, and the difference from have to."
+      },
+      "rules": [
+        {
+          "id": "must",
+          "name": "must",
+          "summary": "Must expresses strong obligation, prohibition in the negative, and confident deduction.",
+          "keyPoints": [
+            "must + V1, no to",
+            "no -s for he/she/it",
+            "mustn't = prohibition",
+            "must be = confident deduction"
+          ],
+          "examples": [
+            "You must wear a seatbelt.",
+            "Passengers mustn't smoke here.",
+            "He must be tired after the trip.",
+            "I must finish this today."
+          ]
+        }
+      ],
+      "theory": {
+        "ru-RU": "theory/used-to-must.ru-RU.md",
+        "en-US": "theory/used-to-must.en-US.md"
+      },
+      "testSets": [],
+      "promptNotes": [
+        "Test must for strong obligation and rules: You must wear a seatbelt.",
+        "Test mustn't for prohibition: You mustn't smoke here.",
+        "Test must be / must have for confident deduction: He must be tired; She must have left.",
+        "Do not add to or -s after must, and do not use don't must.",
+        "Contrast mustn't (prohibition) with don't have to (no obligation)."
+      ],
+      "validation": {
+        "cloze": {
+          "optionGroups": []
+        }
+      }
+    }
+  ],
+  "generation": {
+    "enabled": true,
+    "instructions": "Use clear British English. Test one rule per task. Avoid ambiguous answers.",
+    "taskTypes": [
+      "single-choice",
+      "multiple-choice",
+      "short-answer",
+      "cloze",
+      "spot-error",
+      "open-response"
+    ]
+  }
+}

@@ -1,0 +1,256 @@
+import { PageHeader } from '@local/components/page-header';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@local/components/ui/alert-dialog';
+import { Badge } from '@local/components/ui/badge';
+import { Button } from '@local/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@local/components/ui/card';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@local/components/ui/collapsible';
+import { Input } from '@local/components/ui/input';
+import { Label } from '@local/components/ui/label';
+import { usePacks } from '@local/features/packs/packs.provider';
+import type { ManifestPack } from '@local/features/packs/packs.schema';
+import { useStorage } from '@local/features/storage/storage.provider';
+import { cn, formatDate, localizedText } from '@local/lib/utils';
+
+import { useLiveQuery } from '@tanstack/react-db';
+import { Link } from '@tanstack/react-router';
+import { BookOpenCheck, ChevronDown, Download, LibraryBig, LoaderCircle, RefreshCw, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+function versionParts(version: string) {
+  return version.split('.').map((part) => Number.parseInt(part, 10) || 0);
+}
+
+function isNewer(remote: string, local: string) {
+  const a = versionParts(remote);
+  const b = versionParts(local);
+  for (let index = 0; index < Math.max(a.length, b.length); index += 1) {
+    if ((a[index] ?? 0) !== (b[index] ?? 0)) return (a[index] ?? 0) > (b[index] ?? 0);
+  }
+  return false;
+}
+
+function PackCard({
+  installed,
+  onInstall,
+  onRemove,
+  onUpdate,
+  pack,
+  busy,
+}: {
+  installed?: { updatedAt: string; version: string };
+  onInstall?: () => void;
+  onRemove?: () => void;
+  onUpdate?: () => void;
+  pack: ManifestPack;
+  busy: boolean;
+}) {
+  const { t, i18n } = useTranslation('translation', { keyPrefix: 'library' });
+
+  return (
+    <Card className='flex flex-col'>
+      <CardHeader>
+        <div className='flex items-start justify-between gap-3'>
+          <div className='min-w-0 space-y-1.5'>
+            <CardTitle className='text-lg'>{localizedText(pack.title, i18n.language)}</CardTitle>
+            <CardDescription className='line-clamp-3 leading-6'>
+              {localizedText(pack.description, i18n.language)}
+            </CardDescription>
+          </div>
+          <Badge variant={installed ? 'secondary' : 'outline'}>
+            {installed ? t('installedState') : pack.language.toUpperCase()}
+          </Badge>
+        </div>
+      </CardHeader>
+      <CardContent className='mt-auto space-y-3'>
+        <div className='flex flex-wrap items-center gap-2 text-xs text-muted-foreground'>
+          <Badge variant='outline'>v{pack.version}</Badge>
+          {installed && <span>{t('installedVersion', { version: installed.version })}</span>}
+          {installed && (
+            <span>
+              {t('updatedAt', { date: formatDate(installed.updatedAt, i18n.language, { dateStyle: 'medium' }) })}
+            </span>
+          )}
+        </div>
+        <div className='flex flex-wrap gap-2'>
+          {installed ? (
+            <>
+              <Button asChild size='sm'>
+                <Link params={{ packId: pack.id }} to='/library/$packId'>
+                  <BookOpenCheck />
+                  {t('open')}
+                </Link>
+              </Button>
+              {isNewer(pack.version, installed.version) && (
+                <Button disabled={busy} onClick={onUpdate} size='sm' variant='outline'>
+                  {busy ? <LoaderCircle className='animate-spin' /> : <RefreshCw />}
+                  {t('update')}
+                </Button>
+              )}
+              <Button disabled={busy} onClick={onRemove} size='sm' variant='ghost'>
+                <Trash2 />
+                {t('remove')}
+              </Button>
+            </>
+          ) : (
+            <Button disabled={busy} onClick={onInstall} size='sm'>
+              {busy ? <LoaderCircle className='animate-spin' /> : <Download />}
+              {t('install')}
+            </Button>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+export function PageLibrary() {
+  const { t } = useTranslation('translation', { keyPrefix: 'library' });
+  const { t: tCommon } = useTranslation('translation', { keyPrefix: 'common' });
+  const { packs } = useStorage();
+  const { data: installedRows } = useLiveQuery((q) => q.from({ pack: packs }));
+  const { error, install, installingId, loading, manifest, refresh, remove, setSource, sourceUrl } = usePacks();
+  const [source, setSourceValue] = useState(sourceUrl);
+  const [removeId, setRemoveId] = useState<string | null>(null);
+  const [sourceOpen, setSourceOpen] = useState(false);
+
+  const installed = new Map((installedRows ?? []).map((row) => [row.id, row]));
+  const available = manifest?.packs ?? [];
+  const unpacked = available.filter((pack) => !installed.has(pack.id));
+
+  return (
+    <div className='space-y-6'>
+      <PageHeader description={t('subtitle')} title={t('title')} />
+
+      <div className='flex flex-wrap items-center gap-2'>
+        <Button disabled={loading} onClick={() => void refresh()} size='sm' variant='outline'>
+          {loading ? <LoaderCircle className='animate-spin' /> : <RefreshCw />}
+          {t('refresh')}
+        </Button>
+        {installed.size > 0 && <Badge variant='outline'>{t('installedCount', { count: installed.size })}</Badge>}
+      </div>
+
+      {error && (
+        <div className='rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm break-words text-destructive'>
+          {error}
+        </div>
+      )}
+
+      <Card>
+        <CardHeader>
+          <CardTitle className='flex items-center gap-2'>
+            <LibraryBig className='size-4 text-primary' />
+            {t('installed')}
+          </CardTitle>
+          <CardDescription>{t('installedHint')}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {(installedRows ?? []).length === 0 ? (
+            <p className='rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground'>
+              {t('empty')}
+            </p>
+          ) : (
+            <div className='grid gap-4 md:grid-cols-2'>
+              {(installedRows ?? []).map((pack) => {
+                const remote = available.find((item) => item.id === pack.id);
+                return (
+                  <PackCard
+                    busy={installingId === pack.id}
+                    installed={{ updatedAt: pack.updatedAt, version: pack.version }}
+                    key={pack.id}
+                    onRemove={() => setRemoveId(pack.id)}
+                    onUpdate={() => remote && void install(remote)}
+                    pack={remote ?? { ...pack, packUrl: '' }}
+                  />
+                );
+              })}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className='flex items-center gap-2'>
+            <Download className='size-4 text-primary' />
+            {t('available')}
+          </CardTitle>
+          <CardDescription>{t('availableHint')}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {available.length === 0 ? (
+            <p className='rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground'>
+              {loading ? t('loading') : t('noPacks')}
+            </p>
+          ) : unpacked.length === 0 ? (
+            <p className='rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground'>
+              {t('allInstalled')}
+            </p>
+          ) : (
+            <div className='grid gap-4 md:grid-cols-2'>
+              {unpacked.map((pack) => (
+                <PackCard
+                  busy={installingId === pack.id}
+                  key={pack.id}
+                  onInstall={() => void install(pack)}
+                  pack={pack}
+                />
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Collapsible onOpenChange={setSourceOpen} open={sourceOpen}>
+        <CollapsibleTrigger asChild>
+          <Button className='w-full justify-between' type='button' variant='ghost'>
+            {t('source')}
+            <ChevronDown className={cn('transition-transform', sourceOpen && 'rotate-180')} />
+          </Button>
+        </CollapsibleTrigger>
+        <CollapsibleContent className='pt-2'>
+          <div className='space-y-2'>
+            <Label htmlFor='content-source'>{t('sourceLabel')}</Label>
+            <div className='flex flex-col gap-2 sm:flex-row'>
+              <Input id='content-source' onChange={(event) => setSourceValue(event.target.value)} value={source} />
+              <Button disabled={loading} onClick={() => void setSource(source)} type='button'>
+                {t('applySource')}
+              </Button>
+            </div>
+            <p className='text-xs leading-5 text-muted-foreground'>{t('sourceHint')}</p>
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
+
+      <AlertDialog onOpenChange={(open) => !open && setRemoveId(null)} open={Boolean(removeId)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('removeTitle')}</AlertDialogTitle>
+            <AlertDialogDescription>{t('removeText')}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{tCommon('cancel')}</AlertDialogCancel>
+            <AlertDialogAction
+              className='bg-destructive text-destructive-foreground hover:bg-destructive/90'
+              onClick={() => {
+                if (removeId) void remove(removeId);
+                setRemoveId(null);
+              }}
+            >
+              {t('remove')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}

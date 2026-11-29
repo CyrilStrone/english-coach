@@ -19,11 +19,9 @@ function byId<T extends { id: string }>(rows: T[]) {
 export function hashSyncData(data: SyncData) {
   const canonical: SyncData = {
     settings: data.settings,
-    tests: byId(data.tests),
-    attempts: byId(data.attempts),
-    cardSessions: byId(data.cardSessions),
-    theoryDrills: byId(data.theoryDrills),
-    theorySessions: byId(data.theorySessions),
+    packs: byId(data.packs),
+    packTestSets: [...data.packTestSets].sort((a, b) => a.key.localeCompare(b.key)),
+    packAttempts: byId(data.packAttempts),
   };
 
   let hash = 5381;
@@ -35,13 +33,7 @@ export function hashSyncData(data: SyncData) {
 }
 
 export function isSyncDataEmpty(data: SyncData) {
-  return (
-    data.tests.length === 0 &&
-    data.attempts.length === 0 &&
-    data.cardSessions.length === 0 &&
-    data.theoryDrills.length === 0 &&
-    data.theorySessions.length === 0
-  );
+  return data.packs.length === 0 && data.packTestSets.length === 0 && data.packAttempts.length === 0;
 }
 
 export type SyncAction = 'none' | 'push' | 'pull' | 'conflict';

@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 
 import { type ResolvedTheme, type Theme, type ThemeContextValue, type ThemeProviderProps } from './context.types';
 
-const STORAGE_KEY = 'english-coach:theme';
+const STORAGE_KEY = 'openstudia:theme';
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 function getSystemTheme(): ResolvedTheme {

@@ -1,0 +1,74 @@
+import { describe, expect, it } from 'vitest';
+
+import { taskScore } from './packs.grading';
+import type { TestTask } from './packs.schema';
+
+const single: TestTask = {
+  answer: 'b',
+  id: 't1',
+  options: [
+    { id: 'a', text: 'go' },
+    { id: 'b', text: 'goes' },
+  ],
+  prompt: 'She ___ to work.',
+  type: 'single-choice',
+};
+
+const multiple: TestTask = {
+  answers: ['a', 'c'],
+  id: 't2',
+  options: [
+    { id: 'a', text: 'I work' },
+    { id: 'b', text: 'She work' },
+    { id: 'c', text: 'They work' },
+  ],
+  prompt: 'Correct?',
+  type: 'multiple-choice',
+};
+
+const cloze: TestTask = {
+  blanks: [
+    { answer: 'goes', id: 'b1', options: ['go', 'goes'] },
+    { answer: 'studies', id: 'b2', options: ['study', 'studies'] },
+  ],
+  id: 't3',
+  text: 'She {{b1}} and {{b2}}.',
+  type: 'cloze',
+};
+
+const spot: TestTask = {
+  id: 't4',
+  prompt: 'Find the error.',
+  segments: [
+    { error: false, id: 's1', text: 'She' },
+    { error: true, id: 's2', text: 'go' },
+    { error: false, id: 's3', text: 'to work' },
+  ],
+  type: 'spot-error',
+};
+
+describe('taskScore', () => {
+  it('grades objective task types locally', () => {
+    expect(taskScore(single, 'b')).toBe(100);
+    expect(taskScore(single, 'a')).toBe(0);
+    expect(taskScore(multiple, ['c', 'a'])).toBe(100);
+    expect(taskScore(multiple, ['a'])).toBe(0);
+    expect(taskScore(cloze, { b1: 'goes', b2: 'studies' })).toBe(100);
+    expect(taskScore(cloze, { b1: 'go', b2: 'studies' })).toBe(0);
+    expect(taskScore(spot, ['s2'])).toBe(100);
+    expect(taskScore(spot, ['s1'])).toBe(0);
+  });
+
+  it('uses the AI evaluation for open responses', () => {
+    const open: TestTask = {
+      id: 't5',
+      minWords: 10,
+      prompt: 'Explain the rule.',
+      rubric: 'Mentions -s for third person.',
+      type: 'open-response',
+    };
+
+    expect(taskScore(open, 'answer', { score: 80 })).toBe(80);
+    expect(taskScore(open, 'answer')).toBe(0);
+  });
+});
