@@ -6,7 +6,7 @@ import { useOnlineStatus } from '@local/core/hooks/use-online-status';
 import { cn } from '@local/lib/utils';
 
 import { Link, Outlet, useRouterState } from '@tanstack/react-router';
-import { BookOpen, BookOpenCheck, ChartNoAxesColumn, GraduationCap, Sparkles, WifiOff } from 'lucide-react';
+import { BookOpen, BookOpenCheck, ChartNoAxesColumn, GraduationCap, Settings, WifiOff } from 'lucide-react';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -28,9 +28,9 @@ const NAV_ITEMS = [
     icon: ChartNoAxesColumn,
   },
   {
-    to: '/ai',
-    key: 'ai',
-    icon: Sparkles,
+    to: '/settings',
+    key: 'settings',
+    icon: Settings,
   },
 ] as const;
 
@@ -56,7 +56,7 @@ export function LayoutApp() {
 
   return (
     <div className='min-h-screen bg-background text-foreground'>
-      <aside className='fixed inset-y-0 left-0 z-30 hidden w-[272px] flex-col border-r bg-card/70 p-5 backdrop-blur lg:flex'>
+      <aside className='fixed inset-y-0 left-0 z-30 hidden w-[var(--app-sidebar-width)] flex-col border-r bg-card/70 p-5 backdrop-blur lg:flex'>
         <Link className='flex items-center gap-3 rounded-xl px-2 py-2' to='/tests'>
           <span className='flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm'>
             <GraduationCap className='size-5' />
@@ -101,7 +101,7 @@ export function LayoutApp() {
         </div>
       </aside>
 
-      <div className='lg:pl-[272px]'>
+      <div className='overflow-x-clip lg:pl-[var(--app-sidebar-width)]'>
         <header className='sticky top-0 z-20 flex h-16 items-center justify-between border-b bg-background/85 px-4 backdrop-blur lg:hidden'>
           <Link className='flex min-w-0 items-center gap-2' to='/tests'>
             <span className='flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground'>
@@ -126,7 +126,7 @@ export function LayoutApp() {
           </div>
         )}
 
-        <main className='mx-auto w-full min-w-0 max-w-6xl overflow-x-clip px-4 pt-6 pb-28 sm:px-6 lg:px-8 lg:pt-10 lg:pb-14'>
+        <main className='mx-auto w-full min-w-0 max-w-6xl px-4 pt-6 pb-28 sm:px-6 lg:px-8 lg:pt-10 lg:pb-14'>
           <Outlet />
         </main>
       </div>

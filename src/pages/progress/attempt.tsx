@@ -75,9 +75,9 @@ export function PageAttempt() {
         />
       </div>
 
-      <div className='grid grid-cols-1 gap-6 lg:grid-cols-[320px_minmax(0,1fr)]'>
+      <div className='grid grid-cols-1 items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)]'>
         <Card>
-          <CardContent className='flex flex-col items-center gap-5 text-center'>
+          <CardContent className='flex flex-col items-start gap-5 text-left'>
             <ScoreRing label={t('score')} size={156} strokeWidth={12} value={attempt.totalScore} />
             <div className='w-full space-y-3 text-left'>
               {writingTasks.length > 0 && <ScoreLine label={t('writing')} value={attempt.writingResult.score} />}

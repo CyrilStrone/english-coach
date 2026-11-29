@@ -401,12 +401,14 @@ export function PageTestRunner() {
         />
       </div>
 
-      <div className='sticky top-16 z-10 -mx-4 border-y bg-background/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:top-0 lg:-mx-8 lg:px-8'>
-        <div className='flex items-center justify-between gap-4 text-xs'>
-          <span className='font-medium'>{t('progress', { filled, total })}</span>
-          <span className='text-muted-foreground'>{progress}%</span>
+      <div className='full-bleed-content sticky top-16 z-10 border-y bg-background/90 py-3 backdrop-blur lg:top-0'>
+        <div className='mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8'>
+          <div className='flex items-center justify-between gap-4 text-xs'>
+            <span className='font-medium'>{t('progress', { filled, total })}</span>
+            <span className='text-muted-foreground'>{progress}%</span>
+          </div>
+          <Progress className='mt-2 h-1.5' value={progress} />
         </div>
-        <Progress className='mt-2 h-1.5' value={progress} />
       </div>
 
       {hasWriting && (

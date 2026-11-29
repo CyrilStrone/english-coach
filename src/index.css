@@ -85,6 +85,7 @@
   --radius-xl: calc(var(--radius) + 4px);
   --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --app-sidebar-width: 272px;
 }
 
 @layer base {
@@ -138,6 +139,18 @@ html body[data-scroll-locked] {
 }
 
 @layer components {
+  .full-bleed-content {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+  }
+
+  @media (min-width: 1024px) {
+    .full-bleed-content {
+      width: calc(100vw - var(--app-sidebar-width));
+      margin-left: calc(50% - (100vw - var(--app-sidebar-width)) / 2);
+    }
+  }
+
   .surface-grid {
     background-image:
       linear-gradient(to right, color-mix(in srgb, var(--border) 55%, transparent) 1px, transparent 1px),

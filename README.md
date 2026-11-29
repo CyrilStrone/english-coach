@@ -61,6 +61,7 @@ src/
     scoring/                  score formula and review scheduling
     settings/                 provider settings schema
     storage/                  TanStack DB collections, API-key storage
+    sync/                     manual Git snapshot, GitHub contents API, conflict resolution
     tests/                    test schemas, cloze helpers, cloze UI, test-type registry
     theory/                   Markdown renderer, section splitter, native theory diagrams, theory registry
     theory-drills/            cached section drills, explain-back evaluation, grading
@@ -85,7 +86,8 @@ src/
 - `/progress` — topic mastery, attempt history, and card session history
 - `/progress/attempts/:attemptId` — detailed test result
 - `/progress/cards/:sessionId` — card session result and deck replay
-- `/ai` — provider, model, connection test, data management
+- `/settings` — AI provider, Git sync, and data management
+- `/ai` — legacy link that redirects to `/settings`
 
 Theory review splits a topic into its `##` sections. Each section gets a cached AI drill with a gap, a transformation, and an explain-back task. Explain-back is graded by AI against the section's key points, and every run is stored with a snapshot of the tasks so it can be replayed from history.
 
@@ -151,9 +153,19 @@ Provider setup is a strict flow:
 
 Changing the base URL, API key, or model invalidates the relevant checks. A saved configuration stores `lastVerifiedAt`; the Tests page only generates tests with a verified configuration.
 
-Generation and evaluation use AI SDK structured outputs with Zod validation and one repair attempt. If a provider does not support JSON schema, turn off **Structured outputs** in the AI tab.
+Generation and evaluation use AI SDK structured outputs with Zod validation and one repair attempt. If a provider does not support JSON schema, turn off **Structured outputs** in Settings → AI.
 
 Because this is a client-side app, the key is visible to the browser. For a public multi-user deployment, put the provider behind a server-side proxy. The provider must also allow browser requests (CORS); local Ollama requires `OLLAMA_ORIGINS`.
+
+## Git sync
+
+Data sync is manual: **Settings → Sync**. There is no background sync.
+
+1. Create a **private** GitHub repository and add a README (the repository needs its first commit): <https://github.com/new>.
+2. Create a **fine-grained token** with `Contents: read and write` for that repository: <https://github.com/settings/personal-access-tokens/new>.
+3. Paste `owner/repo`, the branch, and the token, then press **Sync**.
+
+The app stores one JSON snapshot in the repository. If both local and remote data changed, it asks whether to replace local with remote or remote with local. The AI API key and the GitHub token are never included in the snapshot; public repositories are rejected.
 
 ## Localization
 

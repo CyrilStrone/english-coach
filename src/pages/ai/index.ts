@@ -1,1 +1,1 @@
-export { PageAi } from './ai';
+export { PageSettings } from './ai';

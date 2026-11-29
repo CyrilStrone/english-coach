@@ -5,14 +5,14 @@
   "type": "module",
   "packageManager": "npm@11.19.1",
   "scripts": {
-    "check": "biome check src && tsc --noEmit",
+    "check": "biome check . && tsc --noEmit",
     "typecheck": "tsc --noEmit",
     "start": "vite",
     "build": "tsc && vite build",
     "test": "vitest run",
     "test:watch": "vitest",
-    "biome:lint": "biome lint src",
-    "biome:format": "biome format --write src",
+    "biome:lint": "biome lint .",
+    "biome:format": "biome format --write .",
     "bundle-visualizer": "npx vite-bundle-visualizer"
   },
   "dependencies": {
@@ -29,6 +29,7 @@
     "@radix-ui/react-separator": "^1.2.0",
     "@radix-ui/react-slot": "^1.5.0",
     "@radix-ui/react-switch": "^1.4.1",
+    "@radix-ui/react-tabs": "^1.2.1",
     "@tanstack/db": "1.0.0-rc.1.5",
     "@tanstack/react-db": "1.0.0-rc.1.5",
     "@tanstack/react-router": "^1.120.5",

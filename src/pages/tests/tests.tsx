@@ -2,6 +2,7 @@ import { PageHeader } from '@local/components/page-header';
 import { Badge } from '@local/components/ui/badge';
 import { Button } from '@local/components/ui/button';
 import { Card, CardContent } from '@local/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@local/components/ui/tabs';
 import { isApiKeyRequired } from '@local/features/settings/settings.utils';
 import { readApiKey } from '@local/features/storage/api-key';
 import { useStorage } from '@local/features/storage/storage.provider';
@@ -63,38 +64,25 @@ export function PageTests() {
         title={t('title')}
       />
 
-      {showFormatPicker && (
-        <section aria-labelledby='test-format' className='space-y-3'>
-          <h2 className='text-xs font-medium tracking-wide text-muted-foreground uppercase' id='test-format'>
-            {t('format')}
-          </h2>
-          <div className='grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4'>
-            {TEST_TYPE_META.map(({ id, icon: Icon }) => {
-              const active = id === type;
-
-              return (
-                <button
-                  aria-pressed={active}
+      <Tabs className='gap-6' onValueChange={(value) => handleTypeChange(value as TestType)} value={type}>
+        {showFormatPicker && (
+          <section aria-labelledby='test-format' className='space-y-3'>
+            <h2 className='text-xs font-medium tracking-wide text-muted-foreground uppercase' id='test-format'>
+              {t('format')}
+            </h2>
+            <TabsList className='grid h-auto w-full grid-cols-2 gap-3 rounded-none bg-transparent p-0 sm:grid-cols-3 sm:gap-4'>
+              {TEST_TYPE_META.map(({ id, icon: Icon }) => (
+                <TabsTrigger
                   className={cn(
-                    'flex min-w-0 flex-col items-start gap-2 rounded-2xl border p-3 text-left transition-[border-color,background-color,box-shadow] outline-none sm:flex-row sm:items-center sm:gap-3 sm:p-4',
-                    'focus-visible:ring-2 focus-visible:ring-ring/40',
+                    'group flex h-auto min-w-0 flex-col items-start justify-start gap-2 rounded-2xl border border-border bg-card p-3 text-left whitespace-normal shadow-none transition-[border-color,background-color,box-shadow] outline-none sm:flex-row sm:items-center sm:gap-3 sm:p-4',
+                    'hover:border-primary/30 hover:bg-accent/20',
+                    'data-[state=active]:border-primary/50 data-[state=active]:bg-accent/40 data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-primary/10',
                     id === 'theory' && 'col-span-2 max-sm:flex-row max-sm:items-center sm:col-span-1',
-                    active
-                      ? 'border-primary/50 bg-accent/40 shadow-sm ring-1 ring-primary/10'
-                      : 'bg-card hover:border-primary/30 hover:bg-accent/20',
                   )}
                   key={id}
-                  onClick={() => handleTypeChange(id)}
-                  type='button'
+                  value={id}
                 >
-                  <span
-                    className={cn(
-                      'flex size-9 shrink-0 items-center justify-center rounded-xl border sm:size-10',
-                      active
-                        ? 'border-primary/30 bg-primary text-primary-foreground'
-                        : 'border-border bg-muted/50 text-muted-foreground',
-                    )}
-                  >
+                  <span className='flex size-9 shrink-0 items-center justify-center rounded-xl border border-border bg-muted/50 text-muted-foreground sm:size-10 group-data-[state=active]:border-primary/30 group-data-[state=active]:bg-primary group-data-[state=active]:text-primary-foreground'>
                     <Icon className='size-5' />
                   </span>
                   <span className='min-w-0'>
@@ -103,37 +91,39 @@ export function PageTests() {
                       {t(`types.${id}.hint`)}
                     </span>
                   </span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-      )}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </section>
+        )}
 
-      {!providerReady && !sectionRunning && (
-        <Card className='border-warning/40 bg-warning/5'>
-          <CardContent className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
-            <div className='flex items-start gap-3'>
-              <CircleAlert className='mt-0.5 size-5 text-warning' />
-              <div>
-                <p className='font-medium'>{t('providerMissing.title')}</p>
-                <p className='mt-1 text-sm text-muted-foreground'>{t('providerMissing.text')}</p>
+        {!providerReady && !sectionRunning && (
+          <Card className='border-warning/40 bg-warning/5'>
+            <CardContent className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
+              <div className='flex items-start gap-3'>
+                <CircleAlert className='mt-0.5 size-5 text-warning' />
+                <div>
+                  <p className='font-medium'>{t('providerMissing.title')}</p>
+                  <p className='mt-1 text-sm text-muted-foreground'>{t('providerMissing.text')}</p>
+                </div>
               </div>
-            </div>
-            <Button asChild variant='outline'>
-              <Link to='/ai'>{t('providerMissing.action')}</Link>
-            </Button>
-          </CardContent>
-        </Card>
-      )}
+              <Button asChild variant='outline'>
+                <Link to='/settings'>{t('providerMissing.action')}</Link>
+              </Button>
+            </CardContent>
+          </Card>
+        )}
 
-      {type === 'test' ? (
-        <PracticeSetup />
-      ) : type === 'cards' ? (
-        <CardsSetup onRunningChange={handleSectionRunning} />
-      ) : (
-        <TheorySetup onRunningChange={handleSectionRunning} />
-      )}
+        <TabsContent value='test'>
+          <PracticeSetup />
+        </TabsContent>
+        <TabsContent value='cards'>
+          <CardsSetup onRunningChange={handleSectionRunning} />
+        </TabsContent>
+        <TabsContent value='theory'>
+          <TheorySetup onRunningChange={handleSectionRunning} />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

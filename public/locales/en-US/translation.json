@@ -10,7 +10,72 @@
     "theory": "Theory",
     "cards": "Cards",
     "progress": "Progress",
+    "settings": "Settings",
     "ai": "AI"
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "AI provider, sync, and data.",
+    "tabs": {
+      "ai": "AI",
+      "sync": "Sync",
+      "data": "Data"
+    }
+  },
+  "sync": {
+    "title": "Git sync",
+    "description": "Manual sync of all data with a private GitHub repository.",
+    "repo": "Repository",
+    "repoHint": "Private repositories available to the token.",
+    "branch": "Branch",
+    "path": "File",
+    "token": "Fine-grained token",
+    "tokenHint": "Token with Contents: read and write. Stored only in this browser.",
+    "loadRepos": "Load repositories",
+    "reloadRepos": "Refresh list",
+    "loadingRepos": "Loading repositories…",
+    "repoPlaceholder": "Choose a repository",
+    "branchPlaceholder": "Choose a branch",
+    "loadingBranches": "Loading branches…",
+    "emptyRepoHint": "This repository has no branches yet. The default branch will be created on the first sync.",
+    "showToken": "Show token",
+    "advanced": "Advanced",
+    "pathHint": "Defaults to english-coach-data.json.",
+    "security": "The GitHub token and the AI API key are never written to the data file. Re-enter the API key on a new device.",
+    "action": "Sync",
+    "syncing": "Syncing…",
+    "lastSync": "Last sync: {{date}}",
+    "success": "Synced.",
+    "alreadySynced": "Already in sync.",
+    "pushed": "Local data pushed to GitHub.",
+    "pulled": "Data pulled from GitHub.",
+    "errors": {
+      "noSettings": "No local settings to sync.",
+      "privateRepo": "The repository must be private.",
+      "noRepos": "The token has no available private repositories."
+    },
+    "setup": {
+      "title": "How to connect",
+      "description": "Create a private repository and a token once.",
+      "repo": "Create a private repository:",
+      "repoAfter": "— choose Private. A README is optional: the first file is created on sync.",
+      "token": "Create a fine-grained token:",
+      "tokenAfter": "— Repository access: Only select repositories → this repository.",
+      "permissions": "Permissions → Contents: Read and write. Metadata read-only is added automatically.",
+      "finish": "Paste the token, press Load repositories, choose a repository and branch, then press Sync."
+    },
+    "conflict": {
+      "title": "The data differs",
+      "text": "Local and remote data changed independently. Choose what to keep.",
+      "useRemote": "Replace with remote",
+      "useLocal": "Replace with local"
+    },
+    "how": {
+      "title": "How it works",
+      "noAuto": "Sync runs only when you press the button. There is no auto-sync.",
+      "conflict": "If both sides changed, you choose whether to replace local with remote or the other way around.",
+      "apiKey": "The AI API key is not synced. Re-enter it on a new device."
+    }
   },
   "common": {
     "save": "Save",

@@ -71,6 +71,7 @@ npm run build
 - `src/features/topics/catalog/` — JSON topic definitions and `.theory.*.md` content
 - `src/features/ai/` — provider client, prompts, schemas and AI service
 - `src/features/storage/` — TanStack DB collections and API-key storage
+- `src/features/sync/` — manual Git snapshot, GitHub contents API and conflict handling
 - `src/features/tests/` — test schemas, cloze helpers and components
 - `src/features/cards/` — card deck schemas, generation, local grading and recall stats
 - `src/features/theory/` — Markdown rendering, native theory diagrams and theory registry
@@ -119,6 +120,7 @@ Rules:
 - `tests` and `attempts` use IndexedDB collections.
 - `cardSessions` uses an IndexedDB collection and never changes attempt mastery. It keeps a deck snapshot so the same cards can be replayed.
 - `theoryDrills` caches generated section drills; `theorySessions` stores review runs with a task snapshot for replay.
+- Git sync is manual only. A snapshot contains every collection except the AI API key; the GitHub token is stored separately and never synced. Reject public repositories.
 - Do not put the API key in TanStack DB, exports, logs, or generated tests.
 - Keep the topic result derived from the latest attempt rather than duplicating it in a second collection.
 - Validate all AI-generated rows with Zod before inserting them.
@@ -171,6 +173,7 @@ Rules:
 ## UI Rules
 
 - Use the existing shadcn-style primitives in `src/components/ui`.
+- Use `Tabs` for top-level settings sections and test-format switching; do not rebuild tab controls.
 - Use Tailwind tokens from `src/index.css`; do not hardcode colors.
 - Keep the interface usable with keyboard only.
 - Keep text entry controls at 16px (`text-base`) so mobile browsers never zoom on focus.
@@ -181,6 +184,7 @@ Rules:
 - Do not animate the sidebar or header during route transitions.
 - Do not add shared-element morphing for titles or cards.
 - Respect `prefers-reduced-motion: reduce` for any remaining motion.
+- Keep LF line endings and 2-space indentation; `npm run check` runs Biome over the whole repository.
 - Do not allow horizontal page scrolling; constrain grid children with `min-w-0` and keep wide tables inside their own scroll container.
 - Avoid hardcoded UI strings; use i18n keys.
 
@@ -189,7 +193,7 @@ Rules:
 - UI supports `ru-RU` and `en-US`, with `ru-RU` as the fallback.
 - Locale files live under `public/locales/ru-RU/` and `public/locales/en-US/`.
 - Test content is always English.
-- AI feedback language is selected in the AI settings.
+- AI feedback language is selected in Settings → AI.
 - Add keys to both locale files.
 - Do not hardcode Russian or English UI text in components.
 

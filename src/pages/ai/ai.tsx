@@ -19,6 +19,7 @@ import { Label } from '@local/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@local/components/ui/select';
 import { Separator } from '@local/components/ui/separator';
 import { Switch } from '@local/components/ui/switch';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@local/components/ui/tabs';
 import { usePWA } from '@local/contexts/context-pwa';
 import { listProviderModels, testProviderConnection } from '@local/features/ai/ai.client';
 import { type AiErrorCode, AiServiceError, asAiErrorCode } from '@local/features/ai/ai.errors';
@@ -33,6 +34,7 @@ import {
 import { isApiKeyRequired, presetValues, toProviderConfig } from '@local/features/settings/settings.utils';
 import { clearApiKey, readApiKey, saveApiKey } from '@local/features/storage/api-key';
 import { useStorage } from '@local/features/storage/storage.provider';
+import { SyncSettings } from '@local/features/sync/sync-settings';
 import { formatBytes, formatDate } from '@local/lib/utils';
 
 import { useLiveQuery } from '@tanstack/react-db';
@@ -94,8 +96,9 @@ function preferencesSignature(settings: AppSettings) {
   });
 }
 
-export function PageAi() {
+export function PageSettings() {
   const { t, i18n } = useTranslation('translation', { keyPrefix: 'ai' });
+  const { t: tSettings } = useTranslation('translation', { keyPrefix: 'settings' });
   const { t: tCommon } = useTranslation('translation', { keyPrefix: 'common' });
   const { t: tAiErrors } = useTranslation('translation', { keyPrefix: 'ai.errors' });
   const { t: tPwa } = useTranslation('translation', { keyPrefix: 'pwa' });
@@ -391,322 +394,342 @@ export function PageAi() {
           : t('connection.changed');
 
   return (
-    <div className='space-y-8'>
-      <PageHeader description={t('subtitle')} title={t('title')} />
+    <div className='mx-auto w-full max-w-5xl space-y-8'>
+      <PageHeader description={tSettings('subtitle')} title={tSettings('title')} />
 
-      <div className='grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]'>
-        <div className='min-w-0 space-y-6'>
-          <Card>
-            <CardHeader>
-              <CardTitle className='flex items-center gap-2'>
-                <WandSparkles className='size-4 text-primary' />
-                {t('provider.title')}
-              </CardTitle>
-              <CardDescription>{t('provider.description')}</CardDescription>
-              <p className='mt-2 rounded-lg bg-muted/50 px-3 py-2 text-xs leading-5 text-muted-foreground'>
-                {t('connection.flowHint')}
-              </p>
-            </CardHeader>
-            <CardContent className='space-y-5'>
-              <div className='space-y-2'>
-                <Label htmlFor='provider-preset'>{t('provider.preset')}</Label>
-                <Select
-                  onValueChange={(value) => handlePresetChange(value as ProviderPreset)}
-                  value={form.providerPreset}
-                >
-                  <SelectTrigger id='provider-preset'>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {ProviderPresetList.map((item) => (
-                      <SelectItem key={item.id} value={item.id}>
-                        {item.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+      <Tabs className='gap-6' defaultValue='ai'>
+        <TabsList className='grid w-full grid-cols-3 sm:w-auto'>
+          <TabsTrigger value='ai'>{tSettings('tabs.ai')}</TabsTrigger>
+          <TabsTrigger value='sync'>{tSettings('tabs.sync')}</TabsTrigger>
+          <TabsTrigger value='data'>{tSettings('tabs.data')}</TabsTrigger>
+        </TabsList>
 
-              <div className='space-y-2'>
-                <Label htmlFor='provider-base-url'>{t('provider.baseUrl')}</Label>
-                <Input
-                  autoComplete='off'
-                  id='provider-base-url'
-                  onChange={(event) => patchConnection({ baseUrl: event.target.value }, true)}
-                  placeholder={t('provider.baseUrlPlaceholder')}
-                  spellCheck={false}
-                  value={form.baseUrl}
-                />
-              </div>
-
-              <div className='space-y-2'>
-                <Label htmlFor='provider-api-key'>{t('provider.apiKey')}</Label>
-                <div className='relative'>
-                  <KeyRound className='pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground' />
-                  <Input
-                    autoComplete='off'
-                    className='pr-11 pl-9 font-mono'
-                    id='provider-api-key'
-                    onChange={(event) => handleApiKeyChange(event.target.value)}
-                    placeholder={t('provider.apiKeyPlaceholder')}
-                    type={showKey ? 'text' : 'password'}
-                    value={apiKey}
-                  />
-                  <button
-                    aria-label={t('provider.showKey')}
-                    className='absolute top-1/2 right-2 -translate-y-1/2 rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground'
-                    onClick={() => setShowKey((value) => !value)}
-                    type='button'
-                  >
-                    {showKey ? <EyeOff className='size-4' /> : <Eye className='size-4' />}
-                  </button>
-                </div>
-                <p className='text-xs text-muted-foreground'>{t('provider.apiKeyHint')}</p>
-              </div>
-
-              <div className='flex items-start justify-between gap-4 rounded-xl border bg-muted/40 p-4'>
-                <div className='space-y-0.5'>
-                  <Label htmlFor='remember-key'>{t('provider.rememberKey')}</Label>
-                  <p className='text-xs text-muted-foreground'>{t('provider.rememberKeyHint')}</p>
-                </div>
-                <Switch
-                  checked={form.rememberApiKey}
-                  id='remember-key'
-                  onCheckedChange={(value) => patchPreferences({ rememberApiKey: value })}
-                />
-              </div>
-
-              <div className='rounded-xl border bg-background/50 p-4'>
-                <div className='flex flex-wrap items-center justify-between gap-2'>
-                  <p className='flex items-center gap-2 text-sm font-medium'>
-                    <span className='flex size-5 items-center justify-center rounded-full bg-primary/10 text-[11px] text-primary'>
-                      1
-                    </span>
-                    {t('connection.stepApi')}
+        <TabsContent forceMount value='ai'>
+          <div className='grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]'>
+            <div className='min-w-0 space-y-6'>
+              <Card>
+                <CardHeader>
+                  <CardTitle className='flex items-center gap-2'>
+                    <WandSparkles className='size-4 text-primary' />
+                    {t('provider.title')}
+                  </CardTitle>
+                  <CardDescription>{t('provider.description')}</CardDescription>
+                  <p className='mt-2 rounded-lg bg-muted/50 px-3 py-2 text-xs leading-5 text-muted-foreground'>
+                    {t('connection.flowHint')}
                   </p>
-                  {apiState.status === 'verified' && (
-                    <Badge variant='success'>
-                      <CheckCircle2 className='size-3' />
-                      {t('connection.apiVerified')}
-                    </Badge>
-                  )}
-                  {apiState.status === 'error' && (
-                    <Badge variant='destructive'>
-                      <CircleAlert className='size-3' />
-                      {t('connection.apiFailed')}
-                    </Badge>
-                  )}
-                </div>
-
-                <div className='mt-3 flex flex-wrap items-center gap-2'>
-                  <Button
-                    disabled={isBusy || !form.baseUrl.trim() || (isApiKeyRequired(form) && !apiKey.trim())}
-                    onClick={handleCheckApi}
-                    variant='outline'
-                  >
-                    {apiState.status === 'checking' ? <LoaderCircle className='animate-spin' /> : <WandSparkles />}
-                    {apiState.status === 'checking' ? t('connection.checkingApi') : t('connection.checkApi')}
-                  </Button>
-                  {apiState.status === 'verified' && (
-                    <span className='text-xs text-muted-foreground'>
-                      {t('connection.apiVerifiedCount', { count: apiState.count })}
-                    </span>
-                  )}
-                </div>
-
-                {apiState.status === 'unsupported' && (
-                  <p className='mt-2 text-xs leading-5 text-warning'>{t('connection.apiUnsupported')}</p>
-                )}
-                {apiState.status === 'error' && (
-                  <div className='mt-2 text-xs text-destructive'>
-                    <p>{tAiErrors(apiState.code)}</p>
-                    {apiState.detail && (
-                      <p className='mt-1 line-clamp-2 font-mono text-[11px] opacity-75'>{apiState.detail}</p>
-                    )}
+                </CardHeader>
+                <CardContent className='space-y-5'>
+                  <div className='space-y-2'>
+                    <Label htmlFor='provider-preset'>{t('provider.preset')}</Label>
+                    <Select
+                      onValueChange={(value) => handlePresetChange(value as ProviderPreset)}
+                      value={form.providerPreset}
+                    >
+                      <SelectTrigger id='provider-preset'>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {ProviderPresetList.map((item) => (
+                          <SelectItem key={item.id} value={item.id}>
+                            {item.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
-                )}
-              </div>
 
-              <Collapsible onOpenChange={setAdvancedOpen} open={advancedOpen}>
-                <CollapsibleTrigger asChild>
-                  <Button className='w-full justify-between' type='button' variant='ghost'>
-                    {t('advanced.title')}
-                    <ChevronDown
-                      className={advancedOpen ? 'rotate-180 transition-transform' : 'transition-transform'}
+                  <div className='space-y-2'>
+                    <Label htmlFor='provider-base-url'>{t('provider.baseUrl')}</Label>
+                    <Input
+                      autoComplete='off'
+                      id='provider-base-url'
+                      onChange={(event) => patchConnection({ baseUrl: event.target.value }, true)}
+                      placeholder={t('provider.baseUrlPlaceholder')}
+                      spellCheck={false}
+                      value={form.baseUrl}
                     />
-                  </Button>
-                </CollapsibleTrigger>
-                <CollapsibleContent className='space-y-5 pt-4'>
-                  <div className='grid gap-4 sm:grid-cols-2'>
-                    <div className='space-y-2'>
-                      <Label htmlFor='provider-temperature'>{t('advanced.temperature')}</Label>
-                      <Input
-                        id='provider-temperature'
-                        max={2}
-                        min={0}
-                        onChange={(event) => patchOptions({ temperature: Number(event.target.value) })}
-                        step={0.1}
-                        type='number'
-                        value={form.temperature}
-                      />
-                    </div>
-                    <div className='space-y-2'>
-                      <Label htmlFor='provider-max-tokens'>{t('advanced.maxTokens')}</Label>
-                      <Input
-                        id='provider-max-tokens'
-                        max={32000}
-                        min={256}
-                        onChange={(event) => patchOptions({ maxOutputTokens: Number(event.target.value) })}
-                        step={256}
-                        type='number'
-                        value={form.maxOutputTokens}
-                      />
-                    </div>
                   </div>
-                  <div className='flex items-start justify-between gap-4 rounded-xl border p-4'>
+
+                  <div className='space-y-2'>
+                    <Label htmlFor='provider-api-key'>{t('provider.apiKey')}</Label>
+                    <div className='relative'>
+                      <KeyRound className='pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground' />
+                      <Input
+                        autoComplete='off'
+                        className='pr-11 pl-9 font-mono'
+                        id='provider-api-key'
+                        onChange={(event) => handleApiKeyChange(event.target.value)}
+                        placeholder={t('provider.apiKeyPlaceholder')}
+                        type={showKey ? 'text' : 'password'}
+                        value={apiKey}
+                      />
+                      <Button
+                        aria-label={t('provider.showKey')}
+                        className='absolute top-1/2 right-2 -translate-y-1/2 text-muted-foreground'
+                        onClick={() => setShowKey((value) => !value)}
+                        size='icon-sm'
+                        type='button'
+                        variant='ghost'
+                      >
+                        {showKey ? <EyeOff /> : <Eye />}
+                      </Button>
+                    </div>
+                    <p className='text-xs text-muted-foreground'>{t('provider.apiKeyHint')}</p>
+                  </div>
+
+                  <div className='flex items-start justify-between gap-4 rounded-xl border bg-muted/40 p-4'>
                     <div className='space-y-0.5'>
-                      <Label htmlFor='structured-outputs'>{t('advanced.structuredOutputs')}</Label>
-                      <p className='text-xs text-muted-foreground'>{t('advanced.structuredOutputsHint')}</p>
+                      <Label htmlFor='remember-key'>{t('provider.rememberKey')}</Label>
+                      <p className='text-xs text-muted-foreground'>{t('provider.rememberKeyHint')}</p>
                     </div>
                     <Switch
-                      checked={form.supportsStructuredOutputs}
-                      id='structured-outputs'
-                      onCheckedChange={(value) => patchOptions({ supportsStructuredOutputs: value })}
+                      checked={form.rememberApiKey}
+                      id='remember-key'
+                      onCheckedChange={(value) => patchPreferences({ rememberApiKey: value })}
                     />
                   </div>
-                </CollapsibleContent>
-              </Collapsible>
 
-              <div className='rounded-xl border bg-background/50 p-4'>
-                <div className='flex flex-wrap items-center justify-between gap-2'>
-                  <p className='flex items-center gap-2 text-sm font-medium'>
-                    <span className='flex size-5 items-center justify-center rounded-full bg-primary/10 text-[11px] text-primary'>
-                      2
-                    </span>
-                    {t('connection.stepModel')}
-                  </p>
-                  {modelState.status === 'verified' && (
-                    <Badge variant='success'>
-                      <CheckCircle2 className='size-3' />
-                      {t('connection.modelVerified')}
-                    </Badge>
-                  )}
-                  {modelState.status === 'error' && (
-                    <Badge variant='destructive'>
-                      <CircleAlert className='size-3' />
-                      {t('connection.modelFailed')}
-                    </Badge>
-                  )}
-                </div>
+                  <div className='rounded-xl border bg-background/50 p-4'>
+                    <div className='flex flex-wrap items-center justify-between gap-2'>
+                      <p className='flex items-center gap-2 text-sm font-medium'>
+                        <span className='flex size-5 items-center justify-center rounded-full bg-primary/10 text-[11px] text-primary'>
+                          1
+                        </span>
+                        {t('connection.stepApi')}
+                      </p>
+                      {apiState.status === 'verified' && (
+                        <Badge variant='success'>
+                          <CheckCircle2 className='size-3' />
+                          {t('connection.apiVerified')}
+                        </Badge>
+                      )}
+                      {apiState.status === 'error' && (
+                        <Badge variant='destructive'>
+                          <CircleAlert className='size-3' />
+                          {t('connection.apiFailed')}
+                        </Badge>
+                      )}
+                    </div>
 
-                <div className='mt-4 space-y-2'>
-                  <Label htmlFor='provider-model'>{t('provider.model')}</Label>
-                  <ModelCombobox
-                    disabled={!apiUsable || isBusy}
-                    id='provider-model'
-                    models={models}
-                    onChange={patchModel}
-                    placeholder={t('provider.modelPlaceholderReady')}
-                    value={form.model}
-                  />
-                  {!apiUsable && (
-                    <p className='flex items-center gap-1 text-xs text-muted-foreground'>
-                      <LockKeyhole className='size-3' />
-                      {t('provider.modelLocked')}
-                    </p>
-                  )}
-                </div>
+                    <div className='mt-3 flex flex-wrap items-center gap-2'>
+                      <Button
+                        disabled={isBusy || !form.baseUrl.trim() || (isApiKeyRequired(form) && !apiKey.trim())}
+                        onClick={handleCheckApi}
+                        variant='outline'
+                      >
+                        {apiState.status === 'checking' ? <LoaderCircle className='animate-spin' /> : <WandSparkles />}
+                        {apiState.status === 'checking' ? t('connection.checkingApi') : t('connection.checkApi')}
+                      </Button>
+                      {apiState.status === 'verified' && (
+                        <span className='text-xs text-muted-foreground'>
+                          {t('connection.apiVerifiedCount', { count: apiState.count })}
+                        </span>
+                      )}
+                    </div>
 
-                <div className='mt-3 flex flex-wrap items-center gap-2'>
-                  <Button
-                    disabled={isBusy || !apiUsable || !form.model.trim()}
-                    onClick={handleTestModel}
-                    variant='outline'
-                  >
-                    {modelState.status === 'testing' ? <LoaderCircle className='animate-spin' /> : <ShieldCheck />}
-                    {modelState.status === 'testing' ? t('connection.checkingModel') : t('connection.checkModel')}
-                  </Button>
-                  {modelState.status === 'verified' && (
-                    <span className='text-xs text-success'>{t('connection.latency', { ms: modelState.latency })}</span>
-                  )}
-                </div>
-
-                {modelState.status === 'error' && (
-                  <div className='mt-2 text-xs text-destructive'>
-                    <p>{tAiErrors(modelState.code)}</p>
-                    {modelState.detail && (
-                      <p className='mt-1 line-clamp-2 font-mono text-[11px] opacity-75'>{modelState.detail}</p>
+                    {apiState.status === 'unsupported' && (
+                      <p className='mt-2 text-xs leading-5 text-warning'>{t('connection.apiUnsupported')}</p>
+                    )}
+                    {apiState.status === 'error' && (
+                      <div className='mt-2 text-xs text-destructive'>
+                        <p>{tAiErrors(apiState.code)}</p>
+                        {apiState.detail && (
+                          <p className='mt-1 line-clamp-2 font-mono text-[11px] opacity-75'>{apiState.detail}</p>
+                        )}
+                      </div>
                     )}
                   </div>
-                )}
-              </div>
 
-              <Separator />
+                  <Collapsible onOpenChange={setAdvancedOpen} open={advancedOpen}>
+                    <CollapsibleTrigger asChild>
+                      <Button className='w-full justify-between' type='button' variant='ghost'>
+                        {t('advanced.title')}
+                        <ChevronDown
+                          className={advancedOpen ? 'rotate-180 transition-transform' : 'transition-transform'}
+                        />
+                      </Button>
+                    </CollapsibleTrigger>
+                    <CollapsibleContent className='space-y-5 pt-4'>
+                      <div className='grid gap-4 sm:grid-cols-2'>
+                        <div className='space-y-2'>
+                          <Label htmlFor='provider-temperature'>{t('advanced.temperature')}</Label>
+                          <Input
+                            id='provider-temperature'
+                            max={2}
+                            min={0}
+                            onChange={(event) => patchOptions({ temperature: Number(event.target.value) })}
+                            step={0.1}
+                            type='number'
+                            value={form.temperature}
+                          />
+                        </div>
+                        <div className='space-y-2'>
+                          <Label htmlFor='provider-max-tokens'>{t('advanced.maxTokens')}</Label>
+                          <Input
+                            id='provider-max-tokens'
+                            max={32000}
+                            min={256}
+                            onChange={(event) => patchOptions({ maxOutputTokens: Number(event.target.value) })}
+                            step={256}
+                            type='number'
+                            value={form.maxOutputTokens}
+                          />
+                        </div>
+                      </div>
+                      <div className='flex items-start justify-between gap-4 rounded-xl border p-4'>
+                        <div className='space-y-0.5'>
+                          <Label htmlFor='structured-outputs'>{t('advanced.structuredOutputs')}</Label>
+                          <p className='text-xs text-muted-foreground'>{t('advanced.structuredOutputsHint')}</p>
+                        </div>
+                        <Switch
+                          checked={form.supportsStructuredOutputs}
+                          id='structured-outputs'
+                          onCheckedChange={(value) => patchOptions({ supportsStructuredOutputs: value })}
+                        />
+                      </div>
+                    </CollapsibleContent>
+                  </Collapsible>
 
-              <div className='flex flex-wrap items-center gap-2'>
-                <Button disabled={!canSave || isBusy} onClick={handleSave}>
-                  {busy === 'saving' ? <LoaderCircle className='animate-spin' /> : null}
-                  {isSavedVerified && !isDirty ? t('connection.savedVerified') : tCommon('save')}
-                </Button>
-                {!canSave && !isSavedVerified && <span className='text-xs text-muted-foreground'>{saveHint}</span>}
-                {isSavedVerified && liveSettings?.lastVerifiedAt && (
-                  <span className='text-xs text-success'>
-                    {t('connection.savedAt', {
-                      date: formatDate(liveSettings.lastVerifiedAt, i18n.language, {
-                        dateStyle: 'medium',
-                        timeStyle: 'short',
-                      }),
-                    })}
-                  </span>
-                )}
-                <span className='ml-auto text-xs text-muted-foreground'>{preset.label}</span>
-              </div>
-            </CardContent>
-          </Card>
+                  <div className='rounded-xl border bg-background/50 p-4'>
+                    <div className='flex flex-wrap items-center justify-between gap-2'>
+                      <p className='flex items-center gap-2 text-sm font-medium'>
+                        <span className='flex size-5 items-center justify-center rounded-full bg-primary/10 text-[11px] text-primary'>
+                          2
+                        </span>
+                        {t('connection.stepModel')}
+                      </p>
+                      {modelState.status === 'verified' && (
+                        <Badge variant='success'>
+                          <CheckCircle2 className='size-3' />
+                          {t('connection.modelVerified')}
+                        </Badge>
+                      )}
+                      {modelState.status === 'error' && (
+                        <Badge variant='destructive'>
+                          <CircleAlert className='size-3' />
+                          {t('connection.modelFailed')}
+                        </Badge>
+                      )}
+                    </div>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>{t('feedback.title')}</CardTitle>
-              <CardDescription>{t('feedback.description')}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className='max-w-xs space-y-2'>
-                <Label htmlFor='feedback-language'>{t('feedback.title')}</Label>
-                <Select
-                  onValueChange={(value) =>
-                    patchPreferences({ feedbackLanguage: value as AppSettings['feedbackLanguage'] })
-                  }
-                  value={form.feedbackLanguage}
-                >
-                  <SelectTrigger id='feedback-language'>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value='ru-RU'>Русский</SelectItem>
-                    <SelectItem value='en-US'>English</SelectItem>
-                  </SelectContent>
-                </Select>
-                <p className='text-xs text-muted-foreground'>
-                  {form.feedbackLanguage === 'ru-RU' ? t('feedback.currentRu') : t('feedback.currentEn')}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+                    <div className='mt-4 space-y-2'>
+                      <Label htmlFor='provider-model'>{t('provider.model')}</Label>
+                      <ModelCombobox
+                        disabled={!apiUsable || isBusy}
+                        id='provider-model'
+                        models={models}
+                        onChange={patchModel}
+                        placeholder={t('provider.modelPlaceholderReady')}
+                        value={form.model}
+                      />
+                      {!apiUsable && (
+                        <p className='flex items-center gap-1 text-xs text-muted-foreground'>
+                          <LockKeyhole className='size-3' />
+                          {t('provider.modelLocked')}
+                        </p>
+                      )}
+                    </div>
 
-        <div className='space-y-6 lg:sticky lg:top-8 lg:self-start'>
-          <Card className='border-warning/30 bg-warning/5'>
-            <CardHeader>
-              <CardTitle className='flex items-center gap-2 text-warning'>
-                <ShieldAlert className='size-4' />
-                {t('security.title')}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className='text-sm leading-6 text-muted-foreground'>{t('security.text')}</p>
-            </CardContent>
-          </Card>
+                    <div className='mt-3 flex flex-wrap items-center gap-2'>
+                      <Button
+                        disabled={isBusy || !apiUsable || !form.model.trim()}
+                        onClick={handleTestModel}
+                        variant='outline'
+                      >
+                        {modelState.status === 'testing' ? <LoaderCircle className='animate-spin' /> : <ShieldCheck />}
+                        {modelState.status === 'testing' ? t('connection.checkingModel') : t('connection.checkModel')}
+                      </Button>
+                      {modelState.status === 'verified' && (
+                        <span className='text-xs text-success'>
+                          {t('connection.latency', { ms: modelState.latency })}
+                        </span>
+                      )}
+                    </div>
 
+                    {modelState.status === 'error' && (
+                      <div className='mt-2 text-xs text-destructive'>
+                        <p>{tAiErrors(modelState.code)}</p>
+                        {modelState.detail && (
+                          <p className='mt-1 line-clamp-2 font-mono text-[11px] opacity-75'>{modelState.detail}</p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  <Separator />
+
+                  <div className='flex flex-wrap items-center gap-2'>
+                    <Button disabled={!canSave || isBusy} onClick={handleSave}>
+                      {busy === 'saving' ? <LoaderCircle className='animate-spin' /> : null}
+                      {isSavedVerified && !isDirty ? t('connection.savedVerified') : tCommon('save')}
+                    </Button>
+                    {!canSave && !isSavedVerified && <span className='text-xs text-muted-foreground'>{saveHint}</span>}
+                    {isSavedVerified && liveSettings?.lastVerifiedAt && (
+                      <span className='text-xs text-success'>
+                        {t('connection.savedAt', {
+                          date: formatDate(liveSettings.lastVerifiedAt, i18n.language, {
+                            dateStyle: 'medium',
+                            timeStyle: 'short',
+                          }),
+                        })}
+                      </span>
+                    )}
+                    <span className='ml-auto text-xs text-muted-foreground'>{preset.label}</span>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle>{t('feedback.title')}</CardTitle>
+                  <CardDescription>{t('feedback.description')}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className='max-w-xs space-y-2'>
+                    <Label htmlFor='feedback-language'>{t('feedback.title')}</Label>
+                    <Select
+                      onValueChange={(value) =>
+                        patchPreferences({ feedbackLanguage: value as AppSettings['feedbackLanguage'] })
+                      }
+                      value={form.feedbackLanguage}
+                    >
+                      <SelectTrigger id='feedback-language'>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value='ru-RU'>Русский</SelectItem>
+                        <SelectItem value='en-US'>English</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <p className='text-xs text-muted-foreground'>
+                      {form.feedbackLanguage === 'ru-RU' ? t('feedback.currentRu') : t('feedback.currentEn')}
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            <div className='space-y-6 lg:sticky lg:top-8 lg:self-start'>
+              <Card className='border-warning/30 bg-warning/5'>
+                <CardHeader>
+                  <CardTitle className='flex items-center gap-2 text-warning'>
+                    <ShieldAlert className='size-4' />
+                    {t('security.title')}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className='text-sm leading-6 text-muted-foreground'>{t('security.text')}</p>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </TabsContent>
+
+        <TabsContent forceMount value='sync'>
+          <SyncSettings />
+        </TabsContent>
+
+        <TabsContent forceMount value='data'>
           <Card>
             <CardHeader>
               <CardTitle className='flex items-center gap-2'>
@@ -719,21 +742,23 @@ export function PageAi() {
               <div className='rounded-xl border bg-muted/30 p-3 text-sm'>
                 {t('data.used', { size: formatBytes(storageSize ?? 0) })}
               </div>
-              <Button className='w-full justify-start' onClick={() => void handleExport()} variant='outline'>
-                <Download />
-                {t('data.export')}
-              </Button>
-              <Button
-                className='w-full justify-start'
-                onClick={() => {
-                  pwa.resetAppCache();
-                  toast.success(tPwa('cacheReset'));
-                }}
-                variant='outline'
-              >
-                <RefreshCw />
-                {tPwa('resetCache')}
-              </Button>
+              <div className='grid gap-3 sm:grid-cols-2'>
+                <Button className='w-full justify-start' onClick={() => void handleExport()} variant='outline'>
+                  <Download />
+                  {t('data.export')}
+                </Button>
+                <Button
+                  className='w-full justify-start'
+                  onClick={() => {
+                    pwa.resetAppCache();
+                    toast.success(tPwa('cacheReset'));
+                  }}
+                  variant='outline'
+                >
+                  <RefreshCw />
+                  {tPwa('resetCache')}
+                </Button>
+              </div>
 
               <AlertDialog>
                 <AlertDialogTrigger asChild>
@@ -762,8 +787,8 @@ export function PageAi() {
               </AlertDialog>
             </CardContent>
           </Card>
-        </div>
-      </div>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

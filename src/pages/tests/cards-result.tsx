@@ -36,9 +36,9 @@ export function CardsResult({
 
   return (
     <div className='space-y-6'>
-      <div className='grid grid-cols-1 gap-6 lg:grid-cols-[320px_minmax(0,1fr)]'>
+      <div className='grid grid-cols-1 items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)]'>
         <Card>
-          <CardContent className='flex flex-col items-center gap-4 text-center'>
+          <CardContent className='flex flex-col items-start gap-4 text-left'>
             <ScoreRing label={t('score')} size={156} strokeWidth={12} value={session.score} />
             <div className='grid w-full grid-cols-2 gap-2 text-left'>
               <div className='rounded-xl border bg-muted/30 p-3'>
