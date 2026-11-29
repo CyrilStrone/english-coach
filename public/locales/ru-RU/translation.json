@@ -174,6 +174,7 @@
       "title": "Дополнительно",
       "temperature": "Temperature",
       "maxTokens": "Max output tokens",
+      "maxTokensHint": "Модели с рассуждением (DeepSeek, Qwen thinking и похожие) тратят этот лимит на размышления. Для них ставь 12000 или больше.",
       "structuredOutputs": "Structured outputs",
       "structuredOutputsHint": "Выключи, если провайдер не поддерживает JSON schema."
     },

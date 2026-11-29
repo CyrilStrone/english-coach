@@ -574,6 +574,7 @@ export function PageSettings() {
                             type='number'
                             value={form.maxOutputTokens}
                           />
+                          <p className='text-xs leading-5 text-muted-foreground'>{t('advanced.maxTokensHint')}</p>
                         </div>
                       </div>
                       <div className='flex items-start justify-between gap-4 rounded-xl border p-4'>
