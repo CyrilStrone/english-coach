@@ -508,11 +508,11 @@ export function PageTestRunner() {
 
       <Card className='bg-card/95 shadow-lg backdrop-blur'>
         <CardContent className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
-          <div>
+          <div className='min-w-0'>
             <p className='text-sm font-medium'>{t('progress', { filled, total })}</p>
             <p className='mt-0.5 text-xs text-muted-foreground'>{t('submit.hint')}</p>
           </div>
-          <Button className='sm:min-w-44' disabled={evaluating} onClick={requestSubmit} size='lg'>
+          <Button className='shrink-0 sm:min-w-44' disabled={evaluating} onClick={requestSubmit} size='lg'>
             {evaluating ? <LoaderCircle className='animate-spin' /> : <Sparkles />}
             {evaluating ? t('submit.submitting') : t('submit.action')}
           </Button>

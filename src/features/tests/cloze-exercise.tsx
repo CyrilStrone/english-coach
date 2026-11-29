@@ -159,14 +159,15 @@ export function ClozeExerciseCard({
 
   return (
     <div className='rounded-2xl border bg-card p-5 shadow-sm'>
-      <div className='flex items-center justify-between gap-3'>
-        <div className='flex items-center gap-2'>
+      <div className='flex flex-wrap items-start justify-between gap-x-3 gap-y-2'>
+        <div className='flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1'>
           <Badge variant='outline'>{t('exercise', { number: index + 1 })}</Badge>
-          <span className='text-xs text-muted-foreground'>
+          <span className='text-xs whitespace-nowrap text-muted-foreground'>
             {t('summary', { gaps: exercise.blanks.length, options: exercise.options.length })}
           </span>
         </div>
         <Button
+          className='ml-auto shrink-0'
           disabled={exercise.blanks.every((blank) => !answers[blank.id])}
           onClick={() => {
             onReset();
