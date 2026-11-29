@@ -1,5 +1,6 @@
 import { MasteryBadge } from '@local/components/mastery-badge';
 import { PageHeader } from '@local/components/page-header';
+import { StatGrid } from '@local/components/stat-grid';
 import { Badge } from '@local/components/ui/badge';
 import { Button } from '@local/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@local/components/ui/card';
@@ -26,7 +27,6 @@ import {
   ChartNoAxesColumn,
   Gauge,
   Layers,
-  type LucideIcon,
   Search,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -64,48 +64,6 @@ function MiniTrend({ scores }: { scores: number[] }) {
         />
       ))}
     </div>
-  );
-}
-
-function KpiCard({
-  icon: Icon,
-  label,
-  value,
-  hint,
-  tone = 'default',
-  className,
-}: {
-  icon: LucideIcon;
-  label: string;
-  value: string;
-  hint?: string;
-  tone?: 'default' | 'warning';
-  className?: string;
-}) {
-  return (
-    <Card
-      className={cn(
-        'h-full justify-between gap-0 p-4',
-        tone === 'warning' && 'border-warning/40 bg-warning/5',
-        className,
-      )}
-    >
-      <div className='flex items-start justify-between gap-2'>
-        <div className='min-w-0'>
-          <p className='text-[11px] font-medium tracking-wide text-muted-foreground uppercase'>{label}</p>
-          <p className='mt-1 text-2xl font-semibold tabular-nums'>{value}</p>
-        </div>
-        <span
-          className={cn(
-            'flex size-8 shrink-0 items-center justify-center rounded-lg border bg-muted/40 text-muted-foreground',
-            tone === 'warning' && 'border-warning/30 bg-warning/10 text-warning',
-          )}
-        >
-          <Icon className='size-4' />
-        </span>
-      </div>
-      {hint && <p className='mt-2 text-[11px] leading-4 text-muted-foreground'>{hint}</p>}
-    </Card>
   );
 }
 
@@ -326,44 +284,44 @@ export function PageProgress() {
     <div className='space-y-6'>
       <PageHeader description={t('subtitle')} title={t('title')} />
 
-      <div className='grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5'>
-        <KpiCard
-          hint={t('overallShort')}
-          icon={Gauge}
-          label={t('overall')}
-          value={allAttempts.length === 0 ? '—' : `${overall}%`}
-        />
-        <KpiCard
-          hint={t('dueHint')}
-          icon={CalendarClock}
-          label={t('due')}
-          tone={dueCount > 0 ? 'warning' : 'default'}
-          value={`${dueCount}`}
-        />
-        <KpiCard
-          hint={
-            latestAttempt
+      <StatGrid
+        items={[
+          {
+            hint: t('overallShort'),
+            icon: Gauge,
+            label: t('overall'),
+            value: allAttempts.length === 0 ? '—' : `${overall}%`,
+          },
+          {
+            hint: t('dueHint'),
+            icon: CalendarClock,
+            label: t('due'),
+            tone: dueCount > 0 ? 'warning' : 'default',
+            value: `${dueCount}`,
+          },
+          {
+            hint: latestAttempt
               ? formatDate(latestAttempt.completedAt, i18n.language, { dateStyle: 'medium' })
-              : tCommon('noData')
-          }
-          icon={ChartNoAxesColumn}
-          label={tCommon('attempts')}
-          value={`${allAttempts.length}`}
-        />
-        <KpiCard
-          hint={t('cardSessions', { count: cardSummary.sessions })}
-          icon={Layers}
-          label={t('cards')}
-          value={overallRecall === null ? '—' : `${overallRecall}%`}
-        />
-        <KpiCard
-          className='col-span-2 lg:col-span-1'
-          hint={t('theorySessions', { count: theorySummary.completed })}
-          icon={Brain}
-          label={t('theory')}
-          value={theorySummary.score === null ? '—' : `${theorySummary.score}%`}
-        />
-      </div>
+              : tCommon('noData'),
+            icon: ChartNoAxesColumn,
+            label: tCommon('attempts'),
+            value: `${allAttempts.length}`,
+          },
+          {
+            hint: t('cardSessions', { count: cardSummary.sessions }),
+            icon: Layers,
+            label: t('cards'),
+            value: overallRecall === null ? '—' : `${overallRecall}%`,
+          },
+          {
+            className: 'col-span-2 lg:col-span-1',
+            hint: t('theorySessions', { count: theorySummary.completed }),
+            icon: Brain,
+            label: t('theory'),
+            value: theorySummary.score === null ? '—' : `${theorySummary.score}%`,
+          },
+        ]}
+      />
 
       <div className='grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px]'>
         <Card>

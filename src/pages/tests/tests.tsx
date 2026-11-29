@@ -1,28 +1,22 @@
 import { PageHeader } from '@local/components/page-header';
 import { Button } from '@local/components/ui/button';
 import { Card, CardContent } from '@local/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@local/components/ui/tabs';
+import { Tabs, TabsContent } from '@local/components/ui/tabs';
 import { isApiKeyRequired } from '@local/features/settings/settings.utils';
 import { readApiKey } from '@local/features/storage/api-key';
 import { useStorage } from '@local/features/storage/storage.provider';
+import { TestFormatPicker } from '@local/features/tests/format-picker';
 import type { TestType } from '@local/features/tests/test-types';
-import { cn } from '@local/lib/utils';
 
 import { useLiveQuery } from '@tanstack/react-db';
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
-import { BookOpenCheck, Brain, CircleAlert, Layers, type LucideIcon } from 'lucide-react';
+import { CircleAlert } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { CardsSetup } from './cards-setup';
 import { PracticeSetup } from './practice-setup';
 import { TheorySetup } from './theory-setup';
-
-const TEST_TYPE_META: { id: TestType; icon: LucideIcon }[] = [
-  { id: 'test', icon: BookOpenCheck },
-  { id: 'cards', icon: Layers },
-  { id: 'theory', icon: Brain },
-];
 
 export function PageTests() {
   const { t } = useTranslation('translation', { keyPrefix: 'tests' });
@@ -55,35 +49,7 @@ export function PageTests() {
       <PageHeader description={t('subtitle')} title={t('title')} />
 
       <Tabs className='gap-6' onValueChange={(value) => handleTypeChange(value as TestType)} value={type}>
-        <section aria-labelledby='test-format' className='space-y-3'>
-          <h2 className='text-xs font-medium tracking-wide text-muted-foreground uppercase' id='test-format'>
-            {t('format')}
-          </h2>
-          <TabsList className='grid h-auto w-full grid-cols-2 gap-3 rounded-none bg-transparent p-0 sm:grid-cols-3 sm:gap-4'>
-            {TEST_TYPE_META.map(({ id, icon: Icon }) => (
-              <TabsTrigger
-                className={cn(
-                  'group flex h-auto min-w-0 flex-col items-start justify-start gap-2 rounded-2xl border border-border bg-card p-3 text-left whitespace-normal shadow-none transition-[border-color,background-color,box-shadow] outline-none disabled:opacity-50 sm:flex-row sm:items-center sm:gap-3 sm:p-4',
-                  'hover:border-primary/30 hover:bg-accent/20',
-                  'data-[state=active]:border-primary/50 data-[state=active]:bg-accent/40 data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-primary/10',
-                  id === 'theory' && 'col-span-2 max-sm:flex-row max-sm:items-center sm:col-span-1',
-                )}
-                disabled={sectionRunning && id !== type}
-                key={id}
-                value={id}
-              >
-                <span className='flex size-9 shrink-0 items-center justify-center rounded-xl border border-border bg-muted/50 text-muted-foreground sm:size-10 group-data-[state=active]:border-primary/30 group-data-[state=active]:bg-primary group-data-[state=active]:text-primary-foreground'>
-                  <Icon className='size-5' />
-                </span>
-                <span className='min-w-0'>
-                  <span className='block text-sm font-semibold'>{t(`types.${id}.label`)}</span>
-                  <span className='mt-0.5 block text-xs leading-5 text-muted-foreground'>{t(`types.${id}.hint`)}</span>
-                </span>
-              </TabsTrigger>
-            ))}
-          </TabsList>
-          {sectionRunning && <p className='text-xs leading-5 text-muted-foreground'>{t('formatLocked')}</p>}
-        </section>
+        <TestFormatPicker locked={sectionRunning} value={type} />
 
         {!providerReady && !sectionRunning && (
           <Card className='border-warning/40 bg-warning/5'>
