@@ -173,6 +173,10 @@ Rules:
 ## UI Rules
 
 - Use the existing shadcn-style primitives in `src/components/ui`.
+- Reuse the shared layout pieces: `SetupLayout`, `SummaryCard`, `TopicOptionCard`, `HistoryCard`, `ResultShell`, `AiErrorNotice`, `ActivityStatusBadge`.
+- Setup pages keep content on the left and a sticky summary with the primary action on the right. Every finished run has one result URL.
+- History lists use `HistoryCard` and show a status badge only for unfinished work.
+- Model and provider are technical details: show them only in result meta and Settings.
 - Use `Tabs` for top-level settings sections and test-format switching; do not rebuild tab controls.
 - Use Tailwind tokens from `src/index.css`; do not hardcode colors.
 - Keep the interface usable with keyboard only.
