@@ -102,6 +102,12 @@ export const PageRouteCardSession = createRoute({
   path: '/progress/cards/$sessionId',
 });
 
+export const PageRouteTheorySession = createRoute({
+  getParentRoute: () => LayoutRouteRoot,
+  component: lazyRouteComponent(() => import('@local/pages/progress'), 'PageTheorySession'),
+  path: '/progress/theory/$sessionId',
+});
+
 export const PageRouteSettings = createRoute({
   getParentRoute: () => LayoutRouteRoot,
   component: lazyRouteComponent(() => import('@local/pages/ai'), 'PageSettings'),
@@ -128,6 +134,7 @@ const routeTree = LayoutRouteRoot.addChildren({
   PageRouteProgress,
   PageRouteAttempt,
   PageRouteCardSession,
+  PageRouteTheorySession,
   PageRouteSettings,
   LegacyAiRoute,
 });

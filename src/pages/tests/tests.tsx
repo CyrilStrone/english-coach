@@ -1,5 +1,4 @@
 import { PageHeader } from '@local/components/page-header';
-import { Badge } from '@local/components/ui/badge';
 import { Button } from '@local/components/ui/button';
 import { Card, CardContent } from '@local/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@local/components/ui/tabs';
@@ -40,7 +39,6 @@ export function PageTests() {
     (!appSettings || !isApiKeyRequired(appSettings) || Boolean(apiKey));
 
   const type: TestType = search.type === 'cards' ? 'cards' : search.type === 'theory' ? 'theory' : 'test';
-  const showFormatPicker = type === 'test' || !sectionRunning;
 
   const handleTypeChange = (next: TestType) => {
     if (next === type) return;
@@ -54,48 +52,38 @@ export function PageTests() {
 
   return (
     <div className='space-y-6'>
-      <PageHeader
-        actions={
-          <Badge className='h-8 px-3' variant={providerReady ? 'success' : 'warning'}>
-            {providerReady ? t('aiConfigured') : t('aiNotConfigured')}
-          </Badge>
-        }
-        description={t('subtitle')}
-        title={t('title')}
-      />
+      <PageHeader description={t('subtitle')} title={t('title')} />
 
       <Tabs className='gap-6' onValueChange={(value) => handleTypeChange(value as TestType)} value={type}>
-        {showFormatPicker && (
-          <section aria-labelledby='test-format' className='space-y-3'>
-            <h2 className='text-xs font-medium tracking-wide text-muted-foreground uppercase' id='test-format'>
-              {t('format')}
-            </h2>
-            <TabsList className='grid h-auto w-full grid-cols-2 gap-3 rounded-none bg-transparent p-0 sm:grid-cols-3 sm:gap-4'>
-              {TEST_TYPE_META.map(({ id, icon: Icon }) => (
-                <TabsTrigger
-                  className={cn(
-                    'group flex h-auto min-w-0 flex-col items-start justify-start gap-2 rounded-2xl border border-border bg-card p-3 text-left whitespace-normal shadow-none transition-[border-color,background-color,box-shadow] outline-none sm:flex-row sm:items-center sm:gap-3 sm:p-4',
-                    'hover:border-primary/30 hover:bg-accent/20',
-                    'data-[state=active]:border-primary/50 data-[state=active]:bg-accent/40 data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-primary/10',
-                    id === 'theory' && 'col-span-2 max-sm:flex-row max-sm:items-center sm:col-span-1',
-                  )}
-                  key={id}
-                  value={id}
-                >
-                  <span className='flex size-9 shrink-0 items-center justify-center rounded-xl border border-border bg-muted/50 text-muted-foreground sm:size-10 group-data-[state=active]:border-primary/30 group-data-[state=active]:bg-primary group-data-[state=active]:text-primary-foreground'>
-                    <Icon className='size-5' />
-                  </span>
-                  <span className='min-w-0'>
-                    <span className='block text-sm font-semibold'>{t(`types.${id}.label`)}</span>
-                    <span className='mt-0.5 block text-xs leading-5 text-muted-foreground'>
-                      {t(`types.${id}.hint`)}
-                    </span>
-                  </span>
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </section>
-        )}
+        <section aria-labelledby='test-format' className='space-y-3'>
+          <h2 className='text-xs font-medium tracking-wide text-muted-foreground uppercase' id='test-format'>
+            {t('format')}
+          </h2>
+          <TabsList className='grid h-auto w-full grid-cols-2 gap-3 rounded-none bg-transparent p-0 sm:grid-cols-3 sm:gap-4'>
+            {TEST_TYPE_META.map(({ id, icon: Icon }) => (
+              <TabsTrigger
+                className={cn(
+                  'group flex h-auto min-w-0 flex-col items-start justify-start gap-2 rounded-2xl border border-border bg-card p-3 text-left whitespace-normal shadow-none transition-[border-color,background-color,box-shadow] outline-none disabled:opacity-50 sm:flex-row sm:items-center sm:gap-3 sm:p-4',
+                  'hover:border-primary/30 hover:bg-accent/20',
+                  'data-[state=active]:border-primary/50 data-[state=active]:bg-accent/40 data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-primary/10',
+                  id === 'theory' && 'col-span-2 max-sm:flex-row max-sm:items-center sm:col-span-1',
+                )}
+                disabled={sectionRunning && id !== type}
+                key={id}
+                value={id}
+              >
+                <span className='flex size-9 shrink-0 items-center justify-center rounded-xl border border-border bg-muted/50 text-muted-foreground sm:size-10 group-data-[state=active]:border-primary/30 group-data-[state=active]:bg-primary group-data-[state=active]:text-primary-foreground'>
+                  <Icon className='size-5' />
+                </span>
+                <span className='min-w-0'>
+                  <span className='block text-sm font-semibold'>{t(`types.${id}.label`)}</span>
+                  <span className='mt-0.5 block text-xs leading-5 text-muted-foreground'>{t(`types.${id}.hint`)}</span>
+                </span>
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          {sectionRunning && <p className='text-xs leading-5 text-muted-foreground'>{t('formatLocked')}</p>}
+        </section>
 
         {!providerReady && !sectionRunning && (
           <Card className='border-warning/40 bg-warning/5'>

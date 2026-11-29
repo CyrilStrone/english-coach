@@ -1,4 +1,10 @@
-import { ScoreRing } from '@local/components/score-ring';
+import { ActivityStatusBadge } from '@local/components/activity-status-badge';
+import { AiErrorNotice } from '@local/components/ai-error-notice';
+import { HistoryCard, HistoryEmpty, HistoryRow } from '@local/components/history-row';
+import { MasteryBadge } from '@local/components/mastery-badge';
+import { SetupLayout } from '@local/components/setup-layout';
+import { SummaryCard } from '@local/components/summary-card';
+import { TopicOptionCard } from '@local/components/topic-option-card';
 import { Badge } from '@local/components/ui/badge';
 import { Button } from '@local/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@local/components/ui/card';
@@ -13,9 +19,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@local/components/ui/select';
+import { Separator } from '@local/components/ui/separator';
 import { Textarea } from '@local/components/ui/textarea';
 import { useOnlineStatus } from '@local/core/hooks/use-online-status';
+import { fromSessionStatus } from '@local/features/activity/activity.status';
 import { type AiErrorCode, AiServiceError, asAiErrorCode } from '@local/features/ai/ai.errors';
+import { buildTopicProgress } from '@local/features/progress/progress';
 import { isApiKeyRequired, toProviderConfig } from '@local/features/settings/settings.utils';
 import { readApiKey } from '@local/features/storage/api-key';
 import { useStorage } from '@local/features/storage/storage.provider';
@@ -44,44 +53,28 @@ import { TOPIC_LEVELS } from '@local/features/topics/topics.schema';
 import { cn, formatDate, localizedText } from '@local/lib/utils';
 
 import { useLiveQuery } from '@tanstack/react-db';
-import { useNavigate, useSearch } from '@tanstack/react-router';
-import {
-  ArrowRight,
-  Brain,
-  CheckCircle2,
-  ChevronDown,
-  CircleAlert,
-  LoaderCircle,
-  Play,
-  RotateCcw,
-  X,
-} from 'lucide-react';
+import { Link, useNavigate, useSearch } from '@tanstack/react-router';
+import { Brain, CheckCircle2, ChevronDown, CircleAlert, LoaderCircle, Play, RotateCcw, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
-type Phase = 'setup' | 'playing' | 'result';
+type Phase = 'setup' | 'playing';
 
 function errorCode(error: unknown) {
   return asAiErrorCode(error instanceof AiServiceError ? error.code : 'unknown');
-}
-
-function taskLabel(type: TheoryTask['type']) {
-  if (type === 'cloze') return 'cloze';
-  if (type === 'transform') return 'transform';
-  if (type === 'rule') return 'rule';
-  return 'explain';
 }
 
 export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: boolean) => void }) {
   const { t, i18n } = useTranslation('translation', { keyPrefix: 'theoryDrill' });
   const { t: tCommon } = useTranslation('translation', { keyPrefix: 'common' });
   const { t: tAiErrors } = useTranslation('translation', { keyPrefix: 'ai.errors' });
-  const { settings: settingsCollection, theoryDrills, theorySessions } = useStorage();
+  const { settings: settingsCollection, attempts, theoryDrills, theorySessions } = useStorage();
   const { data: settingsRows } = useLiveQuery((q) => q.from({ settings: settingsCollection }));
+  const { data: attemptRows } = useLiveQuery((q) => q.from({ attempt: attempts }));
   const { data: drillRows } = useLiveQuery((q) => q.from({ theoryDrill: theoryDrills }));
   const { data: sessionRows } = useLiveQuery((q) => q.from({ theorySession: theorySessions }));
-  const search = useSearch({ strict: false }) as { topic?: string };
+  const search = useSearch({ strict: false }) as { topic?: string; session?: string; replay?: string; start?: string };
   const navigate = useNavigate();
   const online = useOnlineStatus();
 
@@ -100,10 +93,12 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
     () => (topic ? splitTheorySections(getTopicTheory(topic.id, i18n.language)) : []),
     [i18n.language, topic],
   );
+  const topicProgress = useMemo(
+    () => buildTopicProgress(TOPICS, attemptRows ?? []).find((item) => item.topic.id === topic?.id),
+    [attemptRows, topic?.id],
+  );
 
   const [phase, setPhase] = useState<Phase>('setup');
-  const [queue, setQueue] = useState<TheorySection[]>([]);
-  const [queueIndex, setQueueIndex] = useState(0);
   const [activeSection, setActiveSection] = useState<TheorySection | null>(null);
   const [activeTasks, setActiveTasks] = useState<TheoryTask[]>([]);
   const [activeProvider, setActiveProvider] = useState<{ providerLabel: string; model: string } | null>(null);
@@ -117,9 +112,11 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
   const [startedAt, setStartedAt] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ code: AiErrorCode; detail?: string } | null>(null);
-  const [completed, setCompleted] = useState<TheorySession | null>(null);
   const [showTheory, setShowTheory] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
+  const loadedSessionRef = useRef<string | null>(null);
+  const replayHandledRef = useRef<string | null>(null);
+  const startedSectionRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (searchTopicId) setSelectedTopicId(searchTopicId);
@@ -127,7 +124,7 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
 
   // Keep the chosen topic in the URL so switching the test type keeps it.
   useEffect(() => {
-    if (searchTopicId || !selectedTopicId) return;
+    if (searchTopicId || search.session || search.replay || search.start || !selectedTopicId) return;
 
     void navigate({
       to: '/tests',
@@ -135,7 +132,7 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
       replace: true,
       resetScroll: false,
     });
-  }, [navigate, searchTopicId, selectedTopicId]);
+  }, [navigate, search.replay, search.session, search.start, searchTopicId, selectedTopicId]);
 
   useEffect(() => {
     onRunningChange?.(phase !== 'setup');
@@ -165,17 +162,10 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
     return map;
   }, [topicSessions]);
 
+  const completedSections = sections.filter(
+    (section) => latestBySection.get(section.id)?.status === 'completed',
+  ).length;
   const canStart = Boolean(topic) && providerReady && online && !busy;
-
-  const handleSelectTopic = (topicId: string) => {
-    setSelectedTopicId(topicId);
-    void navigate({
-      to: '/tests',
-      search: { type: 'theory', topic: topicId },
-      replace: true,
-      resetScroll: false,
-    });
-  };
 
   const sectionForSession = (session: TheorySession): TheorySection =>
     sections.find((section) => section.id === session.sectionId) ?? {
@@ -186,15 +176,118 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
       title: session.sectionTitle,
     };
 
-  const createCreatedSession = async (
-    section: TheorySection,
-    tasks: TheoryTask[],
-    providerLabel: string,
-    model: string,
-    startedAtValue: string,
-  ) => {
+  const hydrateSession = (session: TheorySession) => {
+    setActiveSection(sectionForSession(session));
+    setActiveTasks(session.tasks);
+    setActiveProvider({ model: session.model, providerLabel: session.providerLabel });
+    setResults(session.results);
+    setTaskIndex(Math.min(session.results.length, Math.max(0, session.tasks.length - 1)));
+    setActiveSessionId(session.id);
+    setStartedAt(session.startedAt);
+    setCurrentResult(null);
+    setSelectedOption(null);
+    setRuleAnswers({});
+    setAnswerText('');
+    setError(null);
+    setShowTheory(false);
+    setPhase('playing');
+  };
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: restores a run once per session id
+  useEffect(() => {
+    if (!search.session) {
+      loadedSessionRef.current = null;
+      return;
+    }
+    if (loadedSessionRef.current === search.session) return;
+
+    const session = (sessionRows ?? []).find((item) => item.id === search.session);
+    if (!session) return;
+
+    loadedSessionRef.current = search.session;
+
+    if (session.status === 'completed') {
+      void navigate({ params: { sessionId: session.id }, to: '/progress/theory/$sessionId', replace: true });
+      return;
+    }
+
+    hydrateSession(session);
+  }, [navigate, search.session, sessionRows]);
+
+  useEffect(() => {
+    if (!search.replay) {
+      replayHandledRef.current = null;
+      return;
+    }
+    if (replayHandledRef.current === search.replay) return;
+
+    const previous = (sessionRows ?? []).find((item) => item.id === search.replay);
+    if (!previous) return;
+
+    replayHandledRef.current = search.replay;
+
+    const now = new Date().toISOString();
+    const next: TheorySession = {
+      ...previous,
+      id: crypto.randomUUID(),
+      status: 'created',
+      startedAt: now,
+      completedAt: now,
+      durationSec: 0,
+      score: 0,
+      correctCount: 0,
+      results: [],
+    };
+
+    void theorySessions
+      .insert(next)
+      .when('settled')
+      .then(() =>
+        navigate({
+          to: '/tests',
+          search: { type: 'theory', topic: previous.topicId, session: next.id },
+          replace: true,
+        }),
+      );
+  }, [navigate, search.replay, sessionRows, theorySessions]);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: one-shot start intent from the URL
+  useEffect(() => {
+    if (!search.start || startedSectionRef.current === search.start || phase !== 'setup' || !topic || !canStart) return;
+
+    const section = sections.find((item) => item.id === search.start);
+    if (!section) return;
+
+    startedSectionRef.current = search.start;
+    void startSection(section);
+  }, [canStart, phase, search.start, sections, topic]);
+
+  const handleSelectTopic = (topicId: string) => {
+    setSelectedTopicId(topicId);
+    void navigate({
+      to: '/tests',
+      search: { type: 'theory', topic: topicId },
+      replace: true,
+    });
+  };
+
+  const resetRun = () => {
+    setPhase('setup');
+    setActiveSection(null);
+    setActiveTasks([]);
+    setActiveProvider(null);
+    setActiveSessionId(null);
+    setTaskIndex(0);
+    setResults([]);
+    setCurrentResult(null);
+    setError(null);
+    loadedSessionRef.current = null;
+  };
+
+  const beginRun = async (section: TheorySection, tasks: TheoryTask[], providerLabel: string, model: string) => {
     if (!topic) return null;
 
+    const startedAtValue = new Date().toISOString();
     const session: TheorySession = {
       id: crypto.randomUUID(),
       status: 'created',
@@ -216,28 +309,41 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
     };
 
     try {
-      const transaction = theorySessions.insert(session);
-      await transaction.when('settled');
-      return session.id;
+      await theorySessions.insert(session).when('settled');
     } catch (reason) {
       toast.error(tCommon('error'), {
         description: reason instanceof Error ? reason.message : String(reason),
       });
       return null;
     }
-  };
-
-  const openSection = async (
-    section: TheorySection,
-    replay?: { tasks: TheoryTask[]; providerLabel: string; model: string; session?: TheorySession },
-  ) => {
-    if (!topic || !appSettings) return;
 
     setActiveSection(section);
-    setActiveTasks(replay?.tasks ?? []);
-    setActiveProvider(replay ? { model: replay.model, providerLabel: replay.providerLabel } : null);
-    setTaskIndex(0);
+    setActiveTasks(tasks);
+    setActiveProvider({ providerLabel, model });
     setResults([]);
+    setTaskIndex(0);
+    setActiveSessionId(session.id);
+    setStartedAt(startedAtValue);
+    setCurrentResult(null);
+    setSelectedOption(null);
+    setRuleAnswers({});
+    setAnswerText('');
+    setError(null);
+    setShowTheory(false);
+
+    await navigate({ to: '/tests', search: { type: 'theory', topic: topic.id, session: session.id }, replace: true });
+    return session.id;
+  };
+
+  const startSection = async (section: TheorySection) => {
+    if (!topic || !appSettings) return;
+
+    setPhase('playing');
+    setActiveSection(section);
+    setActiveTasks([]);
+    setActiveProvider(null);
+    setResults([]);
+    setTaskIndex(0);
     setActiveSessionId(null);
     setCurrentResult(null);
     setSelectedOption(null);
@@ -245,34 +351,13 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
     setAnswerText('');
     setStartedAt(null);
     setError(null);
-    setCompleted(null);
     setShowTheory(false);
-    setPhase('playing');
-
-    if (replay) {
-      if (replay.session) {
-        setResults(replay.session.results);
-        setTaskIndex(Math.min(replay.session.results.length, Math.max(0, replay.session.tasks.length - 1)));
-        setActiveSessionId(replay.session.id);
-      }
-      setStartedAt(new Date().toISOString());
-      return;
-    }
 
     const id = theoryDrillId({ feedbackLanguage, language, sectionId: section.id, topicId: topic.id });
     const cached = drillRows?.find((drill) => drill.id === id);
 
-    const startTasks = async (tasks: TheoryTask[], providerLabel: string, model: string) => {
-      const startedAtValue = new Date().toISOString();
-      setActiveTasks(tasks);
-      setActiveProvider({ model, providerLabel });
-      setStartedAt(startedAtValue);
-      const sessionId = await createCreatedSession(section, tasks, providerLabel, model, startedAtValue);
-      setActiveSessionId(sessionId);
-    };
-
     if (cached && cached.sectionHash === section.hash && cached.promptVersion === THEORY_DRILL_PROMPT_VERSION) {
-      await startTasks(cached.tasks, cached.providerLabel, cached.model);
+      await beginRun(section, cached.tasks, cached.providerLabel, cached.model);
       return;
     }
 
@@ -301,7 +386,7 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
         await transaction.when('settled');
       }
 
-      await startTasks(generated.tasks, generated.providerLabel, generated.model);
+      await beginRun(section, generated.tasks, generated.providerLabel, generated.model);
     } catch (reason) {
       if (reason instanceof DOMException && reason.name === 'AbortError') return;
       setError({ code: errorCode(reason), detail: reason instanceof Error ? reason.message : String(reason) });
@@ -309,37 +394,6 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
       setBusy(false);
       abortRef.current = null;
     }
-  };
-
-  const continueSession = (session: TheorySession) => {
-    const section = sectionForSession(session);
-
-    setActiveSection(section);
-    setActiveTasks(session.tasks);
-    setActiveProvider({ model: session.model, providerLabel: session.providerLabel });
-    setResults(session.results);
-    setTaskIndex(Math.min(session.results.length, Math.max(0, session.tasks.length - 1)));
-    setActiveSessionId(session.id);
-    setStartedAt(new Date().toISOString());
-    setCurrentResult(null);
-    setSelectedOption(null);
-    setRuleAnswers({});
-    setAnswerText('');
-    setError(null);
-    setCompleted(null);
-    setShowTheory(false);
-    setPhase('playing');
-  };
-
-  const openOrContinue = (section: TheorySection) => {
-    const latest = topicSessions.find((session) => session.sectionId === section.id);
-
-    if (latest && latest.status !== 'completed') {
-      continueSession(latest);
-      return;
-    }
-
-    void openSection(section);
   };
 
   const persistProgress = async (finalResults: TheoryTaskResult[]): Promise<TheorySession | null> => {
@@ -371,13 +425,13 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
     try {
       const existing = theorySessions.get(session.id);
       if (existing) {
-        const transaction = theorySessions.update(session.id, (draft) => {
-          Object.assign(draft, session);
-        });
-        await transaction.when('settled');
+        await theorySessions
+          .update(session.id, (draft) => {
+            Object.assign(draft, session);
+          })
+          .when('settled');
       } else {
-        const transaction = theorySessions.insert(session);
-        await transaction.when('settled');
+        await theorySessions.insert(session).when('settled');
       }
       setActiveSessionId(session.id);
       return session;
@@ -389,17 +443,22 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
     }
   };
 
-  const startSingle = (section: TheorySection) => {
-    setQueue([section]);
-    setQueueIndex(0);
-    openOrContinue(section);
+  const continueSession = (session: TheorySession) => {
+    hydrateSession(session);
+    void navigate({
+      to: '/tests',
+      search: { type: 'theory', topic: session.topicId, session: session.id },
+      replace: true,
+    });
   };
 
-  const startAll = () => {
-    if (sections.length === 0) return;
-    setQueue(sections);
-    setQueueIndex(0);
-    openOrContinue(sections[0]);
+  const replaySession = (session: TheorySession) => {
+    void navigate({ to: '/tests', search: { type: 'theory', topic: session.topicId, replay: session.id } });
+  };
+
+  const startWholeTopic = () => {
+    const next = sections.find((section) => latestBySection.get(section.id)?.status !== 'completed') ?? sections[0];
+    if (next) void startSection(next);
   };
 
   const exitRun = async () => {
@@ -411,28 +470,8 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
       if (saved) toast.success(t('session.saved'));
     }
 
-    setPhase('setup');
-    setQueue([]);
-    setQueueIndex(0);
-    setActiveSection(null);
-    setActiveTasks([]);
-    setActiveSessionId(null);
-    setResults([]);
-    setCurrentResult(null);
-    setCompleted(null);
-    setError(null);
-  };
-
-  const backToSetup = () => {
-    setPhase('setup');
-    setQueue([]);
-    setQueueIndex(0);
-    setCompleted(null);
-    setActiveTasks([]);
-    setActiveSessionId(null);
-    setResults([]);
-    setCurrentResult(null);
-    setError(null);
+    resetRun();
+    void navigate({ to: '/tests', search: { type: 'theory', topic: topic?.id }, replace: true });
   };
 
   const submitAnswer = async () => {
@@ -503,88 +542,31 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
     }
   };
 
-  const finishSession = async (finalResults: TheoryTaskResult[]) => {
-    const session = await persistProgress(finalResults);
-    if (!session) return;
-
-    setActiveSessionId(null);
-    setCompleted(session);
-    setPhase('result');
-  };
-
-  const goNextTask = () => {
+  const goNextTask = async () => {
     if (!currentResult) return;
 
     const nextResults = [...results, currentResult];
     setResults(nextResults);
+    setBusy(true);
 
-    if (taskIndex + 1 < activeTasks.length) {
-      setTaskIndex(taskIndex + 1);
-      setCurrentResult(null);
-      setSelectedOption(null);
-      setRuleAnswers({});
-      setAnswerText('');
-      return;
+    try {
+      const saved = await persistProgress(nextResults);
+
+      if (taskIndex + 1 < activeTasks.length) {
+        setTaskIndex(taskIndex + 1);
+        setCurrentResult(null);
+        setSelectedOption(null);
+        setRuleAnswers({});
+        setAnswerText('');
+        return;
+      }
+
+      if (saved) {
+        await navigate({ params: { sessionId: saved.id }, to: '/progress/theory/$sessionId' });
+      }
+    } finally {
+      setBusy(false);
     }
-
-    void finishSession(nextResults);
-  };
-
-  const replayCompleted = () => {
-    if (!completed) return;
-
-    const section = sectionForSession(completed);
-
-    setQueue([section]);
-    setQueueIndex(0);
-    void openSection(section, {
-      model: completed.model,
-      providerLabel: completed.providerLabel,
-      tasks: completed.tasks,
-    });
-  };
-
-  const continueCompleted = () => {
-    if (!completed) return;
-
-    const section = sectionForSession(completed);
-    setQueue([section]);
-    setQueueIndex(0);
-    continueSession(completed);
-  };
-
-  const nextSection = () => {
-    const nextIndex = queueIndex + 1;
-    const next = queue[nextIndex];
-    if (!next) return;
-
-    setQueueIndex(nextIndex);
-    openOrContinue(next);
-  };
-
-  const openHistory = (session: TheorySession) => {
-    setCompleted(session);
-    setQueue([]);
-    setQueueIndex(0);
-    setPhase('result');
-  };
-
-  const replayHistory = (session: TheorySession) => {
-    const section = sectionForSession(session);
-
-    setQueue([section]);
-    setQueueIndex(0);
-
-    if (session.status !== 'completed') {
-      continueSession(session);
-      return;
-    }
-
-    void openSection(section, {
-      model: session.model,
-      providerLabel: session.providerLabel,
-      tasks: session.tasks,
-    });
   };
 
   const activeTask = activeTasks[taskIndex];
@@ -595,21 +577,16 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
         ? activeTask.blanks.every((blank) => Boolean(ruleAnswers[blank.id]))
         : answerText.trim().length > 0
     : false;
-  const hasNextSection = queue.length > 0 && queueIndex + 1 < queue.length;
 
   if (phase === 'playing') {
     return (
       <div className='space-y-4'>
         <div className='flex flex-wrap items-center justify-between gap-3'>
-          <Button onClick={exitRun} size='sm' variant='ghost' type='button'>
+          <Button onClick={() => void exitRun()} size='sm' variant='ghost' type='button'>
             <X />
             {t('session.exit')}
           </Button>
-          <Badge variant='outline'>
-            {queue.length > 1
-              ? t('session.part', { current: queueIndex + 1, total: queue.length })
-              : t('session.single')}
-          </Badge>
+          <Badge variant='outline'>{t('session.single')}</Badge>
         </div>
 
         {busy && activeTasks.length === 0 ? (
@@ -617,24 +594,24 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
             <CardContent className='flex flex-col items-center gap-3 py-12 text-center'>
               <LoaderCircle className='size-6 animate-spin text-primary' />
               <p className='text-sm text-muted-foreground'>{t('session.generating')}</p>
-              <Button onClick={exitRun} type='button' variant='ghost'>
+              <Button onClick={() => void exitRun()} type='button' variant='ghost'>
                 {tCommon('cancel')}
               </Button>
             </CardContent>
           </Card>
         ) : error ? (
-          <Card className='border-destructive/30 bg-destructive/5'>
-            <CardContent className='space-y-3'>
-              <p className='font-medium'>{t('session.error')}</p>
-              <p className='text-sm text-destructive'>{tAiErrors(error.code)}</p>
-              {error.detail && (
-                <p className='line-clamp-3 font-mono text-[11px] text-muted-foreground'>{error.detail}</p>
-              )}
-              <Button onClick={exitRun} type='button' variant='outline'>
-                {t('session.back')}
-              </Button>
-            </CardContent>
-          </Card>
+          <div className='space-y-3'>
+            <AiErrorNotice
+              actions={
+                <Button onClick={() => void exitRun()} type='button' size='sm' variant='outline'>
+                  {t('session.back')}
+                </Button>
+              }
+              code={error.code}
+              detail={error.detail}
+              title={t('session.error')}
+            />
+          </div>
         ) : activeTask ? (
           <Card>
             <CardHeader>
@@ -840,272 +817,200 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
     );
   }
 
-  if (phase === 'result' && completed) {
-    const isComplete = completed.status === 'completed';
-    const completedProgress = Math.round((completed.results.length / Math.max(1, completed.taskCount)) * 100);
-
-    return (
-      <div className='space-y-4'>
-        <Card>
-          <CardHeader>
-            <CardTitle className='flex items-center gap-2'>
-              <Brain className='size-4 text-primary' />
-              {isComplete
-                ? t('result.title')
-                : completed.status === 'created'
-                  ? t('result.createdTitle')
-                  : t('result.unfinishedTitle')}
-            </CardTitle>
-            <CardDescription>{completed.sectionTitle}</CardDescription>
-          </CardHeader>
-          <CardContent className='space-y-5'>
-            <div className='flex flex-col items-center gap-4 sm:flex-row'>
-              <ScoreRing
-                label={isComplete ? t('result.score') : t('result.progress')}
-                size={132}
-                strokeWidth={10}
-                value={isComplete ? completed.score : completedProgress}
-              />
-              <div className='space-y-1 text-center sm:text-left'>
-                <p className='text-sm font-medium'>
-                  {isComplete
-                    ? t('result.correct', { correct: completed.correctCount, total: completed.taskCount })
-                    : t('result.progressCount', {
-                        done: completed.results.length,
-                        total: completed.taskCount,
-                      })}
+  return (
+    <div className='space-y-6'>
+      <SetupLayout
+        aside={
+          <SummaryCard
+            description={topic ? localizedText(topic.description, i18n.language) : t('setup.title')}
+            icon={Brain}
+            title={topic ? localizedText(topic.title, i18n.language) : t('setup.title')}
+          >
+            <div className='grid grid-cols-2 gap-3'>
+              <div className='flex min-h-16 flex-col justify-between rounded-xl border bg-muted/30 p-3'>
+                <p className='text-xs leading-4 text-muted-foreground'>{t('setup.sections')}</p>
+                <p className='text-2xl font-semibold tabular-nums'>
+                  {completedSections}/{sections.length}
                 </p>
-                <p className='text-xs text-muted-foreground'>
-                  {formatDate(completed.completedAt, i18n.language, { dateStyle: 'medium', timeStyle: 'short' })}
-                </p>
-                <p className='text-xs text-muted-foreground'>
-                  {completed.providerLabel} · {completed.model}
-                </p>
+              </div>
+              <div className='flex min-h-16 flex-col justify-between rounded-xl border bg-muted/30 p-3'>
+                <p className='text-xs leading-4 text-muted-foreground'>{t('setup.recommended')}</p>
+                <p className='text-2xl font-semibold tabular-nums'>{THEORY_DRILL_RECOMMENDED_TASKS}</p>
               </div>
             </div>
 
-            <div className='space-y-2'>
-              {completed.tasks.map((task, index) => {
-                const result = completed.results.find((item) => item.taskId === task.id);
-                return (
-                  <div className='rounded-xl border p-3' key={task.id}>
-                    <div className='flex items-center justify-between gap-2'>
-                      <p className='text-sm font-medium'>
-                        {index + 1}. {t(`result.${taskLabel(task.type)}`)}
-                      </p>
-                      <Badge
-                        variant={
-                          result
-                            ? result.correct
-                              ? 'success'
-                              : result.score > 0
-                                ? 'warning'
-                                : 'destructive'
-                            : 'outline'
-                        }
-                      >
-                        {result ? `${result.score}%` : tCommon('noData')}
-                      </Badge>
-                    </div>
-                    <p className='mt-1 line-clamp-2 text-sm text-muted-foreground'>
-                      {task.type === 'cloze'
-                        ? task.sentence.replace('{{blank}}', '___')
-                        : task.type === 'transform'
-                          ? task.source
-                          : task.type === 'rule'
-                            ? task.instruction
-                            : task.prompt}
-                    </p>
-                    {result?.type === 'explain' && result.missingPoints.length > 0 && (
-                      <p className='mt-1 text-xs text-muted-foreground'>
-                        {t('session.missing')}: {result.missingPoints.join(' · ')}
-                      </p>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+            <Separator />
 
-            <div className='flex flex-col gap-2 sm:flex-row sm:justify-end'>
-              <Button onClick={backToSetup} type='button' variant='outline'>
-                {t('result.setup')}
+            <div className='space-y-3'>
+              <div className='flex flex-wrap items-center gap-2 text-sm'>
+                <Badge variant='outline'>{topic?.level ?? '—'}</Badge>
+                <MasteryBadge attempts={topicProgress?.count ?? 0} value={topicProgress?.mastery ?? null} />
+              </div>
+              {error && <AiErrorNotice code={error.code} detail={error.detail} />}
+              <Button
+                className='w-full'
+                disabled={!canStart || sections.length === 0}
+                onClick={startWholeTopic}
+                size='lg'
+                type='button'
+              >
+                {busy ? <LoaderCircle className='animate-spin' /> : <Play />}
+                {t('setup.all')}
               </Button>
-              {isComplete ? (
-                <>
-                  <Button onClick={replayCompleted} type='button' variant='outline'>
-                    <RotateCcw />
-                    {t('result.again')}
-                  </Button>
-                  {hasNextSection && (
-                    <Button onClick={nextSection} type='button'>
-                      {t('result.next')}
-                      <ArrowRight />
-                    </Button>
-                  )}
-                </>
-              ) : (
-                <>
-                  <Button onClick={replayCompleted} type='button' variant='outline'>
-                    <RotateCcw />
-                    {t('result.restart')}
-                  </Button>
-                  <Button onClick={continueCompleted} type='button'>
-                    {t('result.continue')}
-                    <ArrowRight />
-                  </Button>
-                </>
-              )}
+              <p className='text-center text-xs leading-5 text-muted-foreground'>{t('setup.wholeHint')}</p>
             </div>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
+          </SummaryCard>
+        }
+      >
+        <Card>
+          <CardHeader>
+            <div className='flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between'>
+              <div className='space-y-1.5'>
+                <CardTitle className='flex items-center gap-2'>
+                  <Brain className='size-4 text-primary' />
+                  {t('setup.title')}
+                </CardTitle>
+                <CardDescription>{t('setup.description', { count: THEORY_DRILL_RECOMMENDED_TASKS })}</CardDescription>
+              </div>
+              <Select onValueChange={handleSelectTopic} value={selectedTopicId}>
+                <SelectTrigger aria-label={t('setup.chooseTopic')} className='w-full sm:w-64' size='sm'>
+                  <SelectValue placeholder={t('setup.chooseTopic')} />
+                </SelectTrigger>
+                <SelectContent>
+                  {TOPIC_LEVELS.map((level) => {
+                    const levelTopics = TOPICS.filter((item) => item.level === level);
+                    if (levelTopics.length === 0) return null;
 
-  return (
-    <div className='space-y-6'>
-      <Card>
-        <CardHeader>
-          <div className='flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between'>
-            <div className='space-y-1.5'>
-              <CardTitle className='flex items-center gap-2'>
-                <Brain className='size-4 text-primary' />
-                {t('setup.title')}
-              </CardTitle>
-              <CardDescription>{t('setup.description', { count: THEORY_DRILL_RECOMMENDED_TASKS })}</CardDescription>
+                    return (
+                      <SelectGroup key={level}>
+                        <SelectLabel>{level}</SelectLabel>
+                        {levelTopics.map((item) => (
+                          <SelectItem key={item.id} value={item.id}>
+                            {localizedText(item.title, i18n.language)}
+                          </SelectItem>
+                        ))}
+                      </SelectGroup>
+                    );
+                  })}
+                </SelectContent>
+              </Select>
             </div>
-            <Select onValueChange={handleSelectTopic} value={selectedTopicId}>
-              <SelectTrigger aria-label={t('setup.chooseTopic')} className='w-full sm:w-64' size='sm'>
-                <SelectValue placeholder={t('setup.chooseTopic')} />
-              </SelectTrigger>
-              <SelectContent>
-                {TOPIC_LEVELS.map((level) => {
-                  const levelTopics = TOPICS.filter((item) => item.level === level);
-                  if (levelTopics.length === 0) return null;
+          </CardHeader>
+          {topic && (
+            <CardContent>
+              <TopicOptionCard
+                active
+                attempts={topicProgress?.count ?? 0}
+                mastery={topicProgress?.mastery ?? null}
+                onSelect={() => handleSelectTopic(topic.id)}
+                topic={topic}
+              />
+            </CardContent>
+          )}
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>{t('setup.sections')}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {sections.length === 0 ? (
+              <HistoryEmpty icon={Brain}>{t('setup.empty')}</HistoryEmpty>
+            ) : (
+              <div className='divide-y'>
+                {sections.map((section, index) => {
+                  const latest = latestBySection.get(section.id);
+                  const completed = latest?.status === 'completed';
+                  const statusText = !latest
+                    ? t('setup.notStarted')
+                    : latest.status === 'created'
+                      ? t('setup.created')
+                      : latest.status === 'incomplete'
+                        ? t('setup.incomplete', { done: latest.results.length, total: latest.taskCount })
+                        : t('setup.lastScore', { score: latest.score });
 
                   return (
-                    <SelectGroup key={level}>
-                      <SelectLabel>{level}</SelectLabel>
-                      {levelTopics.map((item) => (
-                        <SelectItem key={item.id} value={item.id}>
-                          {localizedText(item.title, i18n.language)}
-                        </SelectItem>
-                      ))}
-                    </SelectGroup>
+                    <div
+                      className='flex flex-col gap-2 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between'
+                      key={section.id}
+                    >
+                      <div className='min-w-0'>
+                        <p className='text-sm font-medium'>
+                          <span className='mr-2 text-muted-foreground tabular-nums'>{index + 1}.</span>
+                          {section.title}
+                        </p>
+                        <p className='mt-1 text-xs text-muted-foreground'>{statusText}</p>
+                      </div>
+                      <Button
+                        disabled={!latest && !canStart}
+                        onClick={() => {
+                          if (!latest) {
+                            void startSection(section);
+                            return;
+                          }
+                          if (completed) {
+                            replaySession(latest);
+                            return;
+                          }
+                          continueSession(latest);
+                        }}
+                        size='sm'
+                        type='button'
+                        variant='outline'
+                      >
+                        {completed ? <RotateCcw /> : <Play />}
+                        {completed ? t('setup.retry') : latest ? t('setup.continue') : t('setup.start')}
+                      </Button>
+                    </div>
                   );
                 })}
-              </SelectContent>
-            </Select>
-          </div>
-        </CardHeader>
-        <CardContent className='space-y-4'>
-          <div className='flex flex-wrap items-center justify-between gap-3'>
-            <p className='text-xs font-medium tracking-wide text-muted-foreground uppercase'>{t('setup.sections')}</p>
-            <Button disabled={!canStart || sections.length === 0} onClick={startAll} size='sm' type='button'>
-              <Play />
-              {t('setup.all')}
-            </Button>
-          </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
-          {sections.length === 0 ? (
-            <p className='rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground'>
-              {t('setup.empty')}
-            </p>
-          ) : (
-            <div className='divide-y'>
-              {sections.map((section, index) => {
-                const latest = latestBySection.get(section.id);
-                const notCompleted = Boolean(latest && latest.status !== 'completed');
+        <HistoryCard
+          action={
+            topicSessions.length > 0 ? (
+              <Button asChild size='sm' variant='ghost'>
+                <Link to='/progress'>{tCommon('showAll')}</Link>
+              </Button>
+            ) : undefined
+          }
+          description={t('history.description')}
+          empty={t('history.empty')}
+          icon={Brain}
+          isEmpty={topicSessions.length === 0}
+          title={t('history.title')}
+        >
+          {topicSessions.slice(0, 5).map((session) => {
+            const status = fromSessionStatus(session.status);
 
-                return (
-                  <div
-                    className='flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between'
-                    key={section.id}
-                  >
-                    <div className='min-w-0'>
-                      <p className='text-sm font-medium'>
-                        <span className='mr-2 text-muted-foreground tabular-nums'>{index + 1}.</span>
-                        {section.title}
-                      </p>
-                      <p className='mt-1 text-xs text-muted-foreground'>
-                        {!latest
-                          ? t('setup.notStarted')
-                          : latest.status === 'created'
-                            ? t('setup.created')
-                            : latest.status === 'incomplete'
-                              ? t('setup.incomplete', {
-                                  done: latest.results.length,
-                                  total: latest.taskCount,
-                                })
-                              : t('setup.lastScore', { score: latest.score })}
-                      </p>
-                    </div>
-                    <Button
-                      disabled={!canStart}
-                      onClick={() => startSingle(section)}
-                      size='sm'
-                      type='button'
-                      variant='outline'
-                    >
-                      {notCompleted || !latest ? <Play /> : <RotateCcw />}
-                      {notCompleted ? t('setup.continue') : latest ? t('setup.retry') : t('setup.start')}
-                    </Button>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>{t('history.title')}</CardTitle>
-          <CardDescription>{t('history.description')}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {topicSessions.length === 0 ? (
-            <p className='rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground'>
-              {t('history.empty')}
-            </p>
-          ) : (
-            <div className='divide-y'>
-              {topicSessions.slice(0, 8).map((session) => {
-                const notCompleted = session.status !== 'completed';
-
-                return (
-                  <div className='flex items-center justify-between gap-3 py-3' key={session.id}>
-                    <button className='min-w-0 text-left' onClick={() => openHistory(session)} type='button'>
-                      <div className='flex items-center gap-2'>
-                        <p className='truncate text-sm font-medium'>{session.sectionTitle}</p>
-                        {notCompleted && (
-                          <Badge variant='warning'>
-                            {session.status === 'created' ? t('history.created') : t('history.incomplete')}
-                          </Badge>
-                        )}
-                      </div>
-                      <p className='mt-0.5 text-xs text-muted-foreground'>
-                        {formatDate(session.completedAt, i18n.language, { dateStyle: 'medium', timeStyle: 'short' })}
-                        {' · '}
-                        {notCompleted
-                          ? t('history.progress', {
-                              done: session.results.length,
-                              total: session.taskCount,
-                            })
-                          : `${session.score}%`}
-                      </p>
-                    </button>
-                    <Button onClick={() => replayHistory(session)} size='sm' type='button' variant='ghost'>
-                      {notCompleted ? <Play /> : <RotateCcw />}
-                      {notCompleted ? t('history.continue') : t('history.replay')}
-                    </Button>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+            return (
+              <HistoryRow
+                badge={status === 'completed' ? undefined : <ActivityStatusBadge status={status} />}
+                key={session.id}
+                meta={
+                  <>
+                    {formatDate(session.completedAt, i18n.language, { dateStyle: 'medium', timeStyle: 'short' })}
+                    {' · '}
+                    {status === 'completed'
+                      ? t('history.tasks', { count: session.taskCount })
+                      : t('history.progress', { done: session.results.length, total: session.taskCount })}
+                  </>
+                }
+                onSelect={() => void navigate({ params: { sessionId: session.id }, to: '/progress/theory/$sessionId' })}
+                title={session.sectionTitle}
+                value={
+                  status === 'completed' ? (
+                    <span className='text-sm font-semibold tabular-nums'>{session.score}%</span>
+                  ) : undefined
+                }
+              />
+            );
+          })}
+        </HistoryCard>
+      </SetupLayout>
     </div>
   );
 }

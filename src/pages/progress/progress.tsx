@@ -1,3 +1,5 @@
+import { ActivityStatusBadge } from '@local/components/activity-status-badge';
+import { HistoryCard, HistoryRow } from '@local/components/history-row';
 import { MasteryBadge } from '@local/components/mastery-badge';
 import { PageHeader } from '@local/components/page-header';
 import { Badge } from '@local/components/ui/badge';
@@ -5,6 +7,7 @@ import { Button } from '@local/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@local/components/ui/card';
 import { Input } from '@local/components/ui/input';
 import { Progress } from '@local/components/ui/progress';
+import { fromSessionStatus } from '@local/features/activity/activity.status';
 import { buildCardProgress, getOverallRecall, summarizeCardSessions } from '@local/features/cards/cards.progress';
 import { buildTopicProgress } from '@local/features/progress/progress';
 import { getOverallMastery, isReviewDue } from '@local/features/scoring/scoring';
@@ -13,7 +16,7 @@ import { TOPICS } from '@local/features/topics/topics.registry';
 import { cn, formatDate, formatDuration, localizedText } from '@local/lib/utils';
 
 import { useLiveQuery } from '@tanstack/react-db';
-import { Link } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import {
   ArrowRight,
   BookOpenCheck,
@@ -25,7 +28,6 @@ import {
   Layers,
   type LucideIcon,
   Search,
-  Sparkles,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -62,15 +64,23 @@ function KpiCard({
   value,
   hint,
   tone = 'default',
+  className,
 }: {
   icon: LucideIcon;
   label: string;
   value: string;
   hint?: string;
   tone?: 'default' | 'warning';
+  className?: string;
 }) {
   return (
-    <Card className={cn('h-full justify-between gap-0 p-4', tone === 'warning' && 'border-warning/40 bg-warning/5')}>
+    <Card
+      className={cn(
+        'h-full justify-between gap-0 p-4',
+        tone === 'warning' && 'border-warning/40 bg-warning/5',
+        className,
+      )}
+    >
       <div className='flex items-start justify-between gap-2'>
         <div className='min-w-0'>
           <p className='text-[11px] font-medium tracking-wide text-muted-foreground uppercase'>{label}</p>
@@ -94,15 +104,18 @@ export function PageProgress() {
   const { t, i18n } = useTranslation('translation', { keyPrefix: 'progress' });
   const { t: tCommon } = useTranslation('translation', { keyPrefix: 'common' });
   const { t: tResult } = useTranslation('translation', { keyPrefix: 'result' });
-  const { attempts, tests, cardSessions } = useStorage();
+  const { attempts, tests, cardSessions, theorySessions } = useStorage();
   const { data: attemptRows } = useLiveQuery((q) => q.from({ attempt: attempts }));
   const { data: testRows } = useLiveQuery((q) => q.from({ test: tests }));
   const { data: cardSessionRows } = useLiveQuery((q) => q.from({ cardSession: cardSessions }));
+  const { data: theorySessionRows } = useLiveQuery((q) => q.from({ theorySession: theorySessions }));
   const [selectedTopicId, setSelectedTopicId] = useState<string | null>(null);
   const [topicLimit, setTopicLimit] = useState(6);
   const [attemptLimit, setAttemptLimit] = useState(8);
   const [cardLimit, setCardLimit] = useState(6);
+  const [theoryLimit, setTheoryLimit] = useState(6);
   const [topicQuery, setTopicQuery] = useState('');
+  const navigate = useNavigate();
 
   const allAttempts = useMemo(
     () =>
@@ -128,6 +141,22 @@ export function PageProgress() {
       ),
     [cardSessionRows],
   );
+  const theorySessionList = useMemo(
+    () =>
+      [...(theorySessionRows ?? [])].sort(
+        (a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime(),
+      ),
+    [theorySessionRows],
+  );
+  const theorySummary = useMemo(() => {
+    const completed = theorySessionList.filter((session) => session.status === 'completed');
+    const score =
+      completed.length > 0
+        ? Math.round(completed.reduce((sum, session) => sum + session.score, 0) / completed.length)
+        : null;
+
+    return { sessions: theorySessionList.length, completed: completed.length, score };
+  }, [theorySessionList]);
 
   const overall = getOverallMastery(
     allAttempts,
@@ -166,6 +195,10 @@ export function PageProgress() {
     ? cardSessionList.filter((session) => session.topicIds.includes(selectedTopicId))
     : cardSessionList;
   const shownCardSessions = filteredCardSessions.slice(0, cardLimit);
+  const filteredTheorySessions = selectedTopicId
+    ? theorySessionList.filter((session) => session.topicId === selectedTopicId)
+    : theorySessionList;
+  const shownTheorySessions = filteredTheorySessions.slice(0, theoryLimit);
   const pendingTest = unfinishedTests[0];
   const latestAttempt = allAttempts[0];
 
@@ -177,7 +210,7 @@ export function PageProgress() {
     <div className='space-y-6'>
       <PageHeader description={t('subtitle')} title={t('title')} />
 
-      <div className='grid grid-cols-2 gap-3 lg:grid-cols-4'>
+      <div className='grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5'>
         <KpiCard
           hint={t('overallShort')}
           icon={Gauge}
@@ -206,6 +239,13 @@ export function PageProgress() {
           icon={Layers}
           label={t('cards')}
           value={overallRecall === null ? '—' : `${overallRecall}%`}
+        />
+        <KpiCard
+          className='col-span-2 lg:col-span-1'
+          hint={t('theorySessions', { count: theorySummary.completed })}
+          icon={Brain}
+          label={t('theory')}
+          value={theorySummary.score === null ? '—' : `${theorySummary.score}%`}
         />
       </div>
 
@@ -402,199 +442,221 @@ export function PageProgress() {
         </Card>
 
         <div className='space-y-6'>
-          <Card>
-            <CardHeader className='flex items-start justify-between gap-3'>
-              <div className='min-w-0'>
-                <CardTitle className='flex items-center gap-2'>
-                  <ChartNoAxesColumn className='size-4 text-primary' />
-                  {t('attempts')}
-                </CardTitle>
-                <CardDescription className='mt-1'>
-                  {selectedTopic ? localizedText(selectedTopic.title, i18n.language) : t('subtitle')}
-                </CardDescription>
-              </div>
-              {selectedTopic && (
-                <Button onClick={() => setSelectedTopicId(null)} size='sm' variant='outline'>
-                  {t('allTopics')}
-                </Button>
-              )}
-            </CardHeader>
-            <CardContent>
-              {allAttempts.length === 0 ? (
-                <div className='flex flex-col items-center gap-3 rounded-xl border border-dashed p-6 text-center'>
-                  <span className='flex size-10 items-center justify-center rounded-full bg-accent'>
-                    <Sparkles className='size-4 text-primary' />
-                  </span>
-                  <p className='text-sm text-muted-foreground'>
-                    {pendingTest ? t('unfinished.pendingText') : t('noDataText')}
-                  </p>
-                  <Button asChild size='sm'>
-                    {pendingTest ? (
-                      <Link params={{ testId: pendingTest.id }} to='/tests/$testId'>
-                        {pendingTest.status === 'in_progress' ? t('unfinished.continue') : tCommon('start')}
-                        <ArrowRight />
-                      </Link>
-                    ) : (
-                      <Link to='/tests'>
-                        {tCommon('generate')}
-                        <ArrowRight />
-                      </Link>
-                    )}
-                  </Button>
-                </div>
-              ) : filteredAttempts.length === 0 ? (
-                <p className='rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground'>
-                  {t('noAttempts')}
-                </p>
-              ) : (
-                <>
-                  <div className='divide-y'>
-                    {shownAttempts.map((attempt) => {
-                      const topic = TOPICS.find((item) => item.id === attempt.topicId);
+          {selectedTopic && (
+            <div className='flex items-center justify-between gap-3 rounded-xl border bg-card px-4 py-2'>
+              <p className='min-w-0 truncate text-sm text-muted-foreground'>
+                {t('filterTopic', { topic: localizedText(selectedTopic.title, i18n.language) })}
+              </p>
+              <Button onClick={() => setSelectedTopicId(null)} size='sm' variant='outline'>
+                {t('allTopics')}
+              </Button>
+            </div>
+          )}
 
-                      return (
-                        <Link
-                          className='flex items-center justify-between gap-3 py-3 transition-colors first:pt-0 last:pb-0 hover:text-primary'
-                          key={attempt.id}
-                          params={{ attemptId: attempt.id }}
-                          to='/progress/attempts/$attemptId'
-                        >
-                          <div className='min-w-0'>
-                            <p className='truncate text-sm font-medium'>
-                              {topic ? localizedText(topic.title, i18n.language) : attempt.topicId}
-                            </p>
-                            <p className='mt-0.5 text-[11px] text-muted-foreground'>
-                              {formatDate(attempt.completedAt, i18n.language, {
-                                dateStyle: 'medium',
-                                timeStyle: 'short',
-                              })}
-                              {' · '}
-                              {formatDuration(attempt.durationSec)}
-                            </p>
-                          </div>
-                          <div className='shrink-0 text-right'>
-                            <p className='text-base font-semibold tabular-nums'>{attempt.totalScore}</p>
-                            <p className='text-[10px] text-muted-foreground'>
-                              {tResult('writing')} {attempt.writingResult.score} · {tResult('cloze')}{' '}
-                              {attempt.clozeResult.score}
-                            </p>
-                          </div>
-                        </Link>
-                      );
-                    })}
-                  </div>
-                  {filteredAttempts.length > attemptLimit && (
-                    <Button
-                      className='mt-3 w-full'
-                      onClick={() => setAttemptLimit((value) => value + 8)}
-                      size='sm'
-                      type='button'
-                      variant='ghost'
-                    >
-                      {t('showMore')}
-                    </Button>
-                  )}
-                </>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className='flex items-center gap-2'>
-                <Layers className='size-4 text-primary' />
-                {t('cardsHistory.title')}
-              </CardTitle>
-              <CardDescription>{t('cardsHistory.description')}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              {filteredCardSessions.length === 0 ? (
-                <div className='flex flex-col items-center gap-3 rounded-xl border border-dashed p-6 text-center'>
-                  <span className='flex size-10 items-center justify-center rounded-full bg-accent'>
-                    <Layers className='size-4 text-primary' />
-                  </span>
-                  <p className='text-sm text-muted-foreground'>
-                    {selectedTopic ? t('cardsHistory.emptyTopic') : t('cardsHistory.empty')}
-                  </p>
-                  <Button asChild size='sm'>
-                    <Link
-                      search={selectedTopicId ? { type: 'cards', topic: selectedTopicId } : { type: 'cards' }}
-                      to='/tests'
-                    >
-                      {t('cardsHistory.generate')}
+          <HistoryCard
+            description={selectedTopic ? localizedText(selectedTopic.title, i18n.language) : t('attemptsHint')}
+            empty={
+              allAttempts.length === 0 ? (pendingTest ? t('unfinished.pendingText') : t('noDataText')) : t('noAttempts')
+            }
+            emptyAction={
+              allAttempts.length === 0 ? (
+                <Button asChild size='sm'>
+                  {pendingTest ? (
+                    <Link params={{ testId: pendingTest.id }} to='/tests/$testId'>
+                      {pendingTest.status === 'in_progress' ? t('unfinished.continue') : tCommon('start')}
                       <ArrowRight />
                     </Link>
-                  </Button>
-                </div>
-              ) : (
-                <>
-                  <div className='divide-y'>
-                    {shownCardSessions.map((session) => {
-                      const titles = session.topicIds
-                        .map((topicId) => TOPICS.find((topic) => topic.id === topicId))
-                        .filter((topic): topic is (typeof TOPICS)[number] => Boolean(topic))
-                        .map((topic) => localizedText(topic.title, i18n.language));
-                      const notCompleted = session.status !== 'completed';
-
-                      return (
-                        <Link
-                          className='flex items-center justify-between gap-3 py-3 transition-colors first:pt-0 last:pb-0 hover:text-primary'
-                          key={session.id}
-                          params={{ sessionId: session.id }}
-                          to='/progress/cards/$sessionId'
-                        >
-                          <div className='min-w-0'>
-                            <div className='flex items-center gap-2'>
-                              <p className='truncate text-sm font-medium'>
-                                {session.mode === 'review'
-                                  ? t('cardsHistory.review')
-                                  : titles.join(', ') || session.mode}
-                              </p>
-                              {notCompleted && (
-                                <Badge variant='warning'>
-                                  {session.status === 'created'
-                                    ? t('cardsHistory.created')
-                                    : t('cardsHistory.incomplete')}
-                                </Badge>
-                              )}
-                            </div>
-                            <p className='mt-0.5 text-[11px] text-muted-foreground'>
-                              {formatDate(session.completedAt, i18n.language, {
-                                dateStyle: 'medium',
-                                timeStyle: 'short',
-                              })}
-                              {' · '}
-                              {notCompleted
-                                ? t('cardsHistory.progress', {
-                                    done: session.cardCount,
-                                    total: session.deck?.cards.length ?? session.cardCount,
-                                  })
-                                : t('cardsCount', { count: session.cardCount })}
-                            </p>
-                          </div>
-                          <div className='flex shrink-0 items-center gap-2'>
-                            <span className='text-sm font-semibold tabular-nums'>{session.score}%</span>
-                            <ArrowRight className='size-4 text-muted-foreground' />
-                          </div>
-                        </Link>
-                      );
-                    })}
-                  </div>
-                  {filteredCardSessions.length > cardLimit && (
-                    <Button
-                      className='mt-3 w-full'
-                      onClick={() => setCardLimit((value) => value + 6)}
-                      size='sm'
-                      type='button'
-                      variant='ghost'
-                    >
-                      {t('showMore')}
-                    </Button>
+                  ) : (
+                    <Link to='/tests'>
+                      {tCommon('generate')}
+                      <ArrowRight />
+                    </Link>
                   )}
-                </>
-              )}
-            </CardContent>
-          </Card>
+                </Button>
+              ) : undefined
+            }
+            footer={
+              filteredAttempts.length > attemptLimit ? (
+                <Button
+                  className='mt-3 w-full'
+                  onClick={() => setAttemptLimit((value) => value + 8)}
+                  size='sm'
+                  type='button'
+                  variant='ghost'
+                >
+                  {t('showMore')}
+                </Button>
+              ) : undefined
+            }
+            icon={ChartNoAxesColumn}
+            isEmpty={filteredAttempts.length === 0}
+            title={t('attempts')}
+          >
+            {shownAttempts.map((attempt) => {
+              const topic = TOPICS.find((item) => item.id === attempt.topicId);
+
+              return (
+                <HistoryRow
+                  key={attempt.id}
+                  meta={`${formatDate(attempt.completedAt, i18n.language, {
+                    dateStyle: 'medium',
+                    timeStyle: 'short',
+                  })} · ${formatDuration(attempt.durationSec, i18n.language)}`}
+                  onSelect={() =>
+                    void navigate({ params: { attemptId: attempt.id }, to: '/progress/attempts/$attemptId' })
+                  }
+                  title={topic ? localizedText(topic.title, i18n.language) : attempt.topicId}
+                  value={
+                    <span className='text-right'>
+                      <span className='block text-base font-semibold tabular-nums'>{attempt.totalScore}</span>
+                      <span className='block text-[10px] text-muted-foreground'>
+                        {tResult('writing')} {attempt.writingResult.score} · {tResult('cloze')}{' '}
+                        {attempt.clozeResult.score}
+                      </span>
+                    </span>
+                  }
+                />
+              );
+            })}
+          </HistoryCard>
+
+          <HistoryCard
+            description={t('cardsHistory.description')}
+            empty={selectedTopic ? t('cardsHistory.emptyTopic') : t('cardsHistory.empty')}
+            emptyAction={
+              <Button asChild size='sm'>
+                <Link
+                  search={selectedTopicId ? { type: 'cards', topic: selectedTopicId } : { type: 'cards' }}
+                  to='/tests'
+                >
+                  {t('cardsHistory.generate')}
+                  <ArrowRight />
+                </Link>
+              </Button>
+            }
+            footer={
+              filteredCardSessions.length > cardLimit ? (
+                <Button
+                  className='mt-3 w-full'
+                  onClick={() => setCardLimit((value) => value + 6)}
+                  size='sm'
+                  type='button'
+                  variant='ghost'
+                >
+                  {t('showMore')}
+                </Button>
+              ) : undefined
+            }
+            icon={Layers}
+            isEmpty={filteredCardSessions.length === 0}
+            title={t('cardsHistory.title')}
+          >
+            {shownCardSessions.map((session) => {
+              const titles = session.topicIds
+                .map((topicId) => TOPICS.find((topic) => topic.id === topicId))
+                .filter((topic): topic is (typeof TOPICS)[number] => Boolean(topic))
+                .map((topic) => localizedText(topic.title, i18n.language));
+              const status = fromSessionStatus(session.status);
+
+              return (
+                <HistoryRow
+                  badge={status === 'completed' ? undefined : <ActivityStatusBadge status={status} />}
+                  key={session.id}
+                  meta={
+                    <>
+                      {formatDate(session.completedAt, i18n.language, {
+                        dateStyle: 'medium',
+                        timeStyle: 'short',
+                      })}
+                      {' · '}
+                      {status === 'completed'
+                        ? t('cardsCount', { count: session.cardCount })
+                        : t('cardsHistory.progress', {
+                            done: session.cardCount,
+                            total: session.deck?.cards.length ?? session.cardCount,
+                          })}
+                    </>
+                  }
+                  onSelect={() =>
+                    void navigate({ params: { sessionId: session.id }, to: '/progress/cards/$sessionId' })
+                  }
+                  title={session.mode === 'review' ? t('cardsHistory.review') : titles.join(', ') || session.mode}
+                  value={
+                    status === 'completed' ? (
+                      <span className='text-sm font-semibold tabular-nums'>{session.score}%</span>
+                    ) : undefined
+                  }
+                />
+              );
+            })}
+          </HistoryCard>
+
+          <HistoryCard
+            description={t('theoryHistory.description')}
+            empty={selectedTopic ? t('theoryHistory.emptyTopic') : t('theoryHistory.empty')}
+            emptyAction={
+              <Button asChild size='sm'>
+                <Link
+                  search={selectedTopicId ? { type: 'theory', topic: selectedTopicId } : { type: 'theory' }}
+                  to='/tests'
+                >
+                  {t('theoryHistory.generate')}
+                  <ArrowRight />
+                </Link>
+              </Button>
+            }
+            footer={
+              filteredTheorySessions.length > theoryLimit ? (
+                <Button
+                  className='mt-3 w-full'
+                  onClick={() => setTheoryLimit((value) => value + 6)}
+                  size='sm'
+                  type='button'
+                  variant='ghost'
+                >
+                  {t('showMore')}
+                </Button>
+              ) : undefined
+            }
+            icon={Brain}
+            isEmpty={filteredTheorySessions.length === 0}
+            title={t('theoryHistory.title')}
+          >
+            {shownTheorySessions.map((session) => {
+              const status = fromSessionStatus(session.status);
+
+              return (
+                <HistoryRow
+                  badge={status === 'completed' ? undefined : <ActivityStatusBadge status={status} />}
+                  key={session.id}
+                  meta={
+                    <>
+                      {formatDate(session.completedAt, i18n.language, {
+                        dateStyle: 'medium',
+                        timeStyle: 'short',
+                      })}
+                      {' · '}
+                      {status === 'completed'
+                        ? t('theoryHistory.tasks', { count: session.taskCount })
+                        : t('theoryHistory.progress', {
+                            done: session.results.length,
+                            total: session.taskCount,
+                          })}
+                    </>
+                  }
+                  onSelect={() =>
+                    void navigate({ params: { sessionId: session.id }, to: '/progress/theory/$sessionId' })
+                  }
+                  title={session.sectionTitle}
+                  value={
+                    status === 'completed' ? (
+                      <span className='text-sm font-semibold tabular-nums'>{session.score}%</span>
+                    ) : undefined
+                  }
+                />
+              );
+            })}
+          </HistoryCard>
         </div>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { AiErrorNotice } from '@local/components/ai-error-notice';
 import { PageHeader } from '@local/components/page-header';
 import {
   AlertDialog,
@@ -30,11 +31,11 @@ import { getFilledBlankCount, getTestBlankCount, gradeCloze } from '@local/featu
 import { ClozeExerciseCard } from '@local/features/tests/cloze-exercise';
 import type { Attempt, TestAnswers } from '@local/features/tests/test.schema';
 import { getTopic } from '@local/features/topics/topics.registry';
-import { countWords, localizedText } from '@local/lib/utils';
+import { countWords, formatDate, formatDuration, localizedText } from '@local/lib/utils';
 
 import { useLiveQuery } from '@tanstack/react-db';
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
-import { ArrowLeft, CheckCircle2, CircleAlert, Clock3, LoaderCircle, RotateCcw, Sparkles } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, LoaderCircle, RotateCcw, Sparkles } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -51,7 +52,6 @@ export function PageTestRunner() {
   const { testId } = useParams({ strict: false }) as { testId?: string };
   const { t, i18n } = useTranslation('translation', { keyPrefix: 'test' });
   const { t: tCommon } = useTranslation('translation', { keyPrefix: 'common' });
-  const { t: tAiErrors } = useTranslation('translation', { keyPrefix: 'ai.errors' });
   const { t: tResult } = useTranslation('translation', { keyPrefix: 'result' });
   const { settings, tests, attempts } = useStorage();
   const { data: settingsRows } = useLiveQuery((q) => q.from({ settings }));
@@ -342,27 +342,61 @@ export function PageTestRunner() {
   if (test.status === 'completed' && test.attemptId) {
     return (
       <div className='mx-auto max-w-2xl space-y-6'>
-        <PageHeader description={test.title} title={tResult('title')} />
-        <Card className='text-center'>
-          <CardContent className='flex flex-col items-center gap-4'>
-            <CheckCircle2 className='size-12 text-success' />
-            <div>
-              <p className='text-lg font-semibold'>{test.title}</p>
-              <p className='mt-1 text-sm text-muted-foreground'>
-                {completedAttempt
-                  ? tResult('attemptedAt', {
-                      date: new Date(completedAttempt.completedAt).toLocaleDateString(i18n.language),
-                    })
-                  : test.title}
-              </p>
+        <PageHeader
+          actions={<Badge variant='outline'>{test.level}</Badge>}
+          description={test.title}
+          eyebrow={topic ? localizedText(topic.title, i18n.language) : undefined}
+          title={tResult('title')}
+        />
+        <Card>
+          <CardContent className='space-y-5'>
+            <div className='flex flex-wrap items-center gap-4'>
+              <span className='flex size-12 shrink-0 items-center justify-center rounded-full bg-success/10'>
+                <CheckCircle2 className='size-6 text-success' />
+              </span>
+              <div className='min-w-0'>
+                <p className='truncate text-lg font-semibold'>{test.title}</p>
+                <p className='mt-1 text-sm text-muted-foreground'>
+                  {completedAttempt
+                    ? `${tResult('attemptedAt', {
+                        date: formatDate(completedAttempt.completedAt, i18n.language, {
+                          dateStyle: 'medium',
+                          timeStyle: 'short',
+                        }),
+                      })} · ${tResult('duration', { duration: formatDuration(completedAttempt.durationSec, i18n.language) })}`
+                    : test.title}
+                </p>
+              </div>
+              {completedAttempt && (
+                <p className='ml-auto text-4xl font-semibold tabular-nums'>{completedAttempt.totalScore}</p>
+              )}
             </div>
-            {completedAttempt && <p className='text-4xl font-semibold tabular-nums'>{completedAttempt.totalScore}</p>}
-            <div className='flex flex-wrap justify-center gap-2'>
+
+            {completedAttempt && (
+              <div className='grid gap-3 sm:grid-cols-3'>
+                <div className='rounded-xl border bg-muted/30 p-3'>
+                  <p className='text-[11px] text-muted-foreground'>{tResult('writing')}</p>
+                  <p className='text-lg font-semibold tabular-nums'>{completedAttempt.writingResult.score}</p>
+                </div>
+                <div className='rounded-xl border bg-muted/30 p-3'>
+                  <p className='text-[11px] text-muted-foreground'>{tResult('cloze')}</p>
+                  <p className='text-lg font-semibold tabular-nums'>{completedAttempt.clozeResult.score}</p>
+                </div>
+                <div className='rounded-xl border bg-muted/30 p-3'>
+                  <p className='text-[11px] text-muted-foreground'>{tResult('mastery')}</p>
+                  <p className='text-lg font-semibold tabular-nums'>
+                    {completedAttempt.masteryBefore ?? '—'} → {completedAttempt.masteryAfter}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            <div className='flex flex-wrap gap-2'>
               <Button disabled={retaking} onClick={() => void handleRetake()} type='button'>
                 {retaking ? <LoaderCircle className='animate-spin' /> : <RotateCcw />}
                 {tResult('retake')}
               </Button>
-              <Button asChild variant='outline'>
+              <Button asChild>
                 <Link params={{ attemptId: test.attemptId }} to='/progress/attempts/$attemptId'>
                   {tResult('toProgress')}
                 </Link>
@@ -387,15 +421,7 @@ export function PageTestRunner() {
           </Link>
         </Button>
         <PageHeader
-          actions={
-            <div className='flex items-center gap-2'>
-              <Badge variant='outline'>{test.level}</Badge>
-              <Badge variant='secondary'>
-                <Clock3 className='size-3' />
-                {test.model}
-              </Badge>
-            </div>
-          }
+          actions={<Badge variant='outline'>{test.level}</Badge>}
           description={test.title}
           title={topic ? localizedText(topic.title, i18n.language) : test.title}
         />
@@ -547,24 +573,22 @@ export function PageTestRunner() {
 
       {error && !evaluating && (
         <div className='fixed inset-x-4 bottom-24 z-40 mx-auto max-w-xl rounded-xl border border-destructive/30 bg-card p-4 shadow-xl lg:bottom-8'>
-          <div className='flex items-start gap-3'>
-            <CircleAlert className='mt-0.5 size-5 shrink-0 text-destructive' />
-            <div className='min-w-0 flex-1'>
-              <p className='text-sm font-medium'>{t('submit.failed')}</p>
-              <p className='mt-1 text-xs text-muted-foreground'>{tAiErrors(error.code)}</p>
-              {error.detail && (
-                <p className='mt-1 line-clamp-2 font-mono text-[11px] text-muted-foreground'>{error.detail}</p>
-              )}
-            </div>
-            <div className='flex shrink-0 gap-1'>
-              <Button onClick={() => void submit()} size='sm' variant='outline'>
-                {t('submit.retry')}
-              </Button>
-              <Button onClick={() => setError(null)} size='sm' variant='ghost'>
-                {tCommon('close')}
-              </Button>
-            </div>
-          </div>
+          <AiErrorNotice
+            actions={
+              <>
+                <Button onClick={() => void submit()} size='sm' variant='outline'>
+                  {t('submit.retry')}
+                </Button>
+                <Button onClick={() => setError(null)} size='sm' variant='ghost'>
+                  {tCommon('close')}
+                </Button>
+              </>
+            }
+            className='border-0 bg-transparent p-0'
+            code={error.code}
+            detail={error.detail}
+            title={t('submit.failed')}
+          />
         </div>
       )}
     </div>

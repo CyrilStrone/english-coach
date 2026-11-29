@@ -11,7 +11,9 @@ export const validateILayoutRouteRootSearch = (search: Record<string, unknown>):
 export const testsSearchSchema = z.object({
   topic: z.string().optional(),
   type: z.enum(TEST_TYPES).optional().catch(undefined),
+  session: z.string().optional(),
   replay: z.string().optional(),
+  start: z.string().optional(),
 });
 
 export const practiceSearchSchema = z.object({

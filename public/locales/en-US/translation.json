@@ -114,7 +114,22 @@
     "decrease": "Decrease",
     "increase": "Increase",
     "yes": "Yes",
-    "no": "No"
+    "no": "No",
+    "aiError": "The request failed",
+    "showAll": "Show all"
+  },
+  "status": {
+    "not_started": "Not started",
+    "in_progress": "In progress",
+    "completed": "Completed"
+  },
+  "topicCard": {
+    "reasons": {
+      "due": "Due for review",
+      "weak": "Needs work",
+      "new": "New topic",
+      "review": "Review soon"
+    }
   },
   "language": {
     "label": "Language",
@@ -241,12 +256,13 @@
     "title": "Tests",
     "subtitle": "Pick a format: a full test, quick recall cards, or a section-by-section theory review.",
     "format": "Format",
+    "formatLocked": "A run is in progress. Finish or exit it to switch formats.",
     "aiConfigured": "AI configured",
     "aiNotConfigured": "AI not configured",
     "providerMissing": {
       "title": "Set up AI first",
-      "text": "Generating needs a verified provider and model. Check the API and model in the AI tab.",
-      "action": "Go to AI"
+      "text": "Generating needs a verified provider and model. Check the API and model in Settings → AI.",
+      "action": "Open settings"
     },
     "types": {
       "test": {
@@ -270,6 +286,8 @@
       "chooseTopic": "Choose a topic",
       "sections": "Topic sections",
       "all": "Review the whole topic",
+      "recommended": "Tasks",
+      "wholeHint": "AI builds tasks for the first unfinished section.",
       "empty": "This theory has no sections yet.",
       "lastScore": "Last result: {{score}}%",
       "notStarted": "Not reviewed yet",
@@ -287,6 +305,7 @@
       "continue": "Continue",
       "created": "Created",
       "incomplete": "Unfinished",
+      "tasks": "Tasks: {{count}}",
       "progress": "{{done}} of {{total}}"
     },
     "session": {
@@ -331,6 +350,7 @@
       "progress": "Progress",
       "progressCount": "Completed {{done}} of {{total}}",
       "correct": "Correct tasks: {{correct}} of {{total}}",
+      "tasks": "Tasks",
       "setup": "Back to sections",
       "again": "Review again",
       "continue": "Continue",
@@ -350,8 +370,8 @@
     "noTopics": "No topics yet.",
     "providerMissing": {
       "title": "Set up AI first",
-      "text": "Generating a test needs a verified provider and model. Check the API and model in the AI tab.",
-      "action": "Go to AI"
+      "text": "Generating a test needs a verified provider and model. Check the API and model in Settings → AI.",
+      "action": "Open settings"
     },
     "topic": {
       "title": "Topic",
@@ -393,6 +413,7 @@
     },
     "recent": {
       "title": "Recent tests",
+      "description": "Latest generated tests: open or continue.",
       "empty": "No tests yet. Generate your first one.",
       "completed": "Completed",
       "ready": "Ready",
@@ -457,6 +478,7 @@
     "progressSaved": "Progress saved to history.",
     "recent": {
       "title": "Recent decks",
+      "description": "Latest decks: result or continue.",
       "empty": "No decks yet. Build the first one.",
       "created": "Created",
       "incomplete": "Unfinished",
@@ -465,8 +487,8 @@
     },
     "providerMissing": {
       "title": "Set up AI first",
-      "text": "Card generation needs a verified provider and model.",
-      "action": "Go to AI"
+      "text": "Card generation needs a verified provider and model. Check the API and model in Settings → AI.",
+      "action": "Open settings"
     },
     "mode": {
       "title": "Mode",
@@ -476,6 +498,7 @@
     },
     "topic": {
       "suggested": "Recommended",
+      "selected": "Selected topic",
       "choose": "Choose a topic",
       "selectedHint": "Topic selected. Set up the deck and start."
     },
@@ -529,6 +552,7 @@
       "keyboardHintSpot": "Pick the wrong word, Enter to continue"
     },
     "result": {
+      "title": "Deck result",
       "score": "Score",
       "correct": "Correct",
       "mode": "Mode",
@@ -749,6 +773,8 @@
     "searchTopics": "Search topics",
     "noTopicsFound": "No topics found.",
     "attempts": "Attempt history",
+    "attemptsHint": "Every checked test: score and feedback.",
+    "filterTopic": "History for: {{topic}}",
     "allTopics": "All topics",
     "cardsHistory": {
       "title": "Card history",
@@ -789,6 +815,25 @@
     "cardsCount": "Cards: {{count}}",
     "cards": "Cards",
     "cardSessions": "Sessions: {{count}}",
+    "theory": "Theory",
+    "theorySessions": "Completed reviews: {{count}}",
+    "theoryHistory": {
+      "title": "Theory review history",
+      "description": "Finished sections: score, tasks and replay.",
+      "empty": "No reviews yet.",
+      "emptyTopic": "No reviews for this topic yet.",
+      "generate": "Go to reviews",
+      "progress": "{{done}} of {{total}}",
+      "tasks": "Tasks: {{count}}",
+      "notFound": "Review not found",
+      "notFoundText": "This session is no longer in local storage.",
+      "aggregate": {
+        "title": "Topic summary",
+        "text": "Sections completed: {{done}} of {{total}} · average score: {{score}}",
+        "next": "Next section",
+        "allDone": "All sections completed"
+      }
+    },
     "viewTopic": "Open topic",
     "new": "Not started",
     "needs_review": "Needs review",

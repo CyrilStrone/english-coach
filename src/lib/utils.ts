@@ -12,10 +12,15 @@ export function formatDate(value: string | Date, locale: string, options?: Intl.
   return new Intl.DateTimeFormat(locale, options ?? { dateStyle: 'medium' }).format(date);
 }
 
-export function formatDuration(seconds: number) {
+export function formatDuration(seconds: number, locale = 'en-US') {
   const safe = Math.max(0, Math.round(seconds));
   const minutes = Math.floor(safe / 60);
   const rest = safe % 60;
+
+  if (locale.toLowerCase().startsWith('ru')) {
+    if (minutes <= 0) return `${rest} с`;
+    return `${minutes} мин ${rest.toString().padStart(2, '0')} с`;
+  }
 
   if (minutes <= 0) return `${rest}s`;
   return `${minutes}m ${rest.toString().padStart(2, '0')}s`;

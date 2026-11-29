@@ -1,10 +1,10 @@
-import { ScoreRing } from '@local/components/score-ring';
+import { ResultShell } from '@local/components/result-shell';
 import { Badge } from '@local/components/ui/badge';
 import { Button } from '@local/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@local/components/ui/card';
 import type { CardSession } from '@local/features/cards/cards.schema';
 import { getTopic } from '@local/features/topics/topics.registry';
-import { localizedText } from '@local/lib/utils';
+import { formatDate, formatDuration, localizedText } from '@local/lib/utils';
 
 import { Link } from '@tanstack/react-router';
 import { ArrowRight, Play, RotateCcw, Settings2, X } from 'lucide-react';
@@ -22,9 +22,17 @@ export function CardsResult({
   onSetup: () => void;
 }) {
   const { t, i18n } = useTranslation('translation', { keyPrefix: 'cards.result' });
+  const { t: tCards } = useTranslation('translation', { keyPrefix: 'cards' });
   const mistakes = session.answers.filter((answer) => !answer.correct);
   const notCompleted = session.status !== 'completed';
   const totalCards = session.deck?.cards.length ?? session.cardCount;
+  const topics = session.topicIds
+    .map((topicId) => getTopic(topicId))
+    .filter((topic): topic is NonNullable<typeof topic> => Boolean(topic));
+  const eyebrow =
+    session.mode === 'review'
+      ? t('modeReview')
+      : topics.map((topic) => localizedText(topic.title, i18n.language)).join(', ');
 
   const byTopic = new Map<string, { correct: number; total: number }>();
   for (const answer of session.answers) {
@@ -35,63 +43,67 @@ export function CardsResult({
   }
 
   return (
-    <div className='space-y-6'>
-      <div className='grid grid-cols-1 items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)]'>
-        <Card>
-          <CardContent className='flex flex-col items-start gap-4 text-left'>
-            <ScoreRing label={t('score')} size={156} strokeWidth={12} value={session.score} />
-            <div className='grid w-full grid-cols-2 gap-2 text-left'>
-              <div className='rounded-xl border bg-muted/30 p-3'>
-                <p className='text-[11px] text-muted-foreground'>{t('correct')}</p>
-                <p className='text-xl font-semibold tabular-nums'>
-                  {session.correctCount} / {session.cardCount}
-                </p>
-              </div>
-              <div className='rounded-xl border bg-muted/30 p-3'>
-                <p className='text-[11px] text-muted-foreground'>{t('mode')}</p>
-                <p className='text-sm font-semibold'>{session.mode === 'review' ? t('modeReview') : t('modeTopic')}</p>
-              </div>
+    <ResultShell
+      actions={<Badge variant='outline'>{session.level}</Badge>}
+      description={`${formatDate(session.completedAt, i18n.language, { dateStyle: 'medium', timeStyle: 'short' })}${session.durationSec > 0 ? ` · ${formatDuration(session.durationSec, i18n.language)}` : ''}`}
+      eyebrow={eyebrow || undefined}
+      meta={[session.providerLabel, session.model].filter(Boolean).join(' · ') || undefined}
+      score={session.score}
+      scoreLabel={t('score')}
+      stats={
+        <>
+          <div className='grid w-full grid-cols-2 gap-2 text-left'>
+            <div className='rounded-xl border bg-muted/30 p-3'>
+              <p className='text-[11px] text-muted-foreground'>{t('correct')}</p>
+              <p className='text-xl font-semibold tabular-nums'>
+                {session.correctCount} / {session.cardCount}
+              </p>
             </div>
-            {notCompleted && (
-              <div className='flex w-full flex-col items-start gap-1 rounded-xl border border-warning/30 bg-warning/5 p-3 text-left'>
-                <Badge variant='warning'>{session.status === 'created' ? t('created') : t('incomplete')}</Badge>
-                <p className='text-xs text-muted-foreground'>
-                  {t('cardsDone', { done: session.cardCount, total: totalCards })}
-                </p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+            <div className='rounded-xl border bg-muted/30 p-3'>
+              <p className='text-[11px] text-muted-foreground'>{t('mode')}</p>
+              <p className='text-sm font-semibold'>{session.mode === 'review' ? t('modeReview') : t('modeTopic')}</p>
+            </div>
+          </div>
+          {notCompleted && (
+            <div className='flex w-full flex-col items-start gap-1 rounded-xl border border-warning/30 bg-warning/5 p-3 text-left'>
+              <Badge variant='warning'>{tCards('recent.incomplete')}</Badge>
+              <p className='text-xs text-muted-foreground'>
+                {t('cardsDone', { done: session.cardCount, total: totalCards })}
+              </p>
+            </div>
+          )}
+        </>
+      }
+      title={tCards('result.title')}
+    >
+      <Card>
+        <CardHeader>
+          <CardTitle>{t('byTopic')}</CardTitle>
+          <CardDescription>{t('byTopicHint')}</CardDescription>
+        </CardHeader>
+        <CardContent className='space-y-2'>
+          {[...byTopic.entries()].map(([topicId, stats]) => {
+            const topic = getTopic(topicId);
 
-        <Card>
-          <CardHeader>
-            <CardTitle>{t('byTopic')}</CardTitle>
-            <CardDescription>{t('byTopicHint')}</CardDescription>
-          </CardHeader>
-          <CardContent className='space-y-2'>
-            {[...byTopic.entries()].map(([topicId, stats]) => {
-              const topic = getTopic(topicId);
-
-              return (
-                <div
-                  className='flex items-center justify-between gap-3 rounded-xl border bg-muted/20 px-4 py-3'
-                  key={topicId}
-                >
-                  <div className='flex min-w-0 items-center gap-2'>
-                    <p className='truncate text-sm font-medium'>
-                      {topic ? localizedText(topic.title, i18n.language) : topicId}
-                    </p>
-                    {topic && <Badge variant='outline'>{topic.level}</Badge>}
-                  </div>
-                  <span className='shrink-0 text-sm font-semibold tabular-nums'>
-                    {stats.correct} / {stats.total}
-                  </span>
+            return (
+              <div
+                className='flex items-center justify-between gap-3 rounded-xl border bg-muted/20 px-4 py-3'
+                key={topicId}
+              >
+                <div className='flex min-w-0 items-center gap-2'>
+                  <p className='truncate text-sm font-medium'>
+                    {topic ? localizedText(topic.title, i18n.language) : topicId}
+                  </p>
+                  {topic && <Badge variant='outline'>{topic.level}</Badge>}
                 </div>
-              );
-            })}
-          </CardContent>
-        </Card>
-      </div>
+                <span className='shrink-0 text-sm font-semibold tabular-nums'>
+                  {stats.correct} / {stats.total}
+                </span>
+              </div>
+            );
+          })}
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>
@@ -139,6 +151,6 @@ export function CardsResult({
           </Link>
         </Button>
       </div>
-    </div>
+    </ResultShell>
   );
 }
