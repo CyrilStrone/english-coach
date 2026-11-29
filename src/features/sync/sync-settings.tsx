@@ -23,7 +23,7 @@ import { formatDate } from '@local/lib/utils';
 
 import { useLiveQuery } from '@tanstack/react-db';
 import { ChevronDown, Cloud, Eye, EyeOff, GitBranch, LoaderCircle, RefreshCw, ShieldAlert } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { z } from 'zod';
@@ -82,6 +82,34 @@ export function SyncSettings() {
   const configValid = Boolean(
     config.repo.includes('/') && config.branch.trim() && config.path.trim() && config.token.trim(),
   );
+
+  const repoOptions = useMemo(() => {
+    if (repos.length === 0 && config.repo) {
+      return [{ defaultBranch: config.branch || 'main', fullName: config.repo }];
+    }
+
+    if (config.repo && !repos.some((repo) => repo.fullName === config.repo)) {
+      return [{ defaultBranch: config.branch || 'main', fullName: config.repo }, ...repos];
+    }
+
+    return repos;
+  }, [config.branch, config.repo, repos]);
+
+  const branchOptions = useMemo(() => {
+    if (branches.length === 0 && config.branch) return [config.branch];
+    if (config.branch && !branches.includes(config.branch)) return [config.branch, ...branches];
+    return branches;
+  }, [branches, config.branch]);
+
+  useEffect(() => {
+    if (!configValid) return;
+
+    try {
+      writeSyncConfig(config);
+    } catch {
+      /* keep the last valid config while the form is being edited */
+    }
+  }, [config, configValid]);
 
   const buildData = (): SyncData | null => {
     const appSettings = settingsRows?.find((row) => row.id === 'app');
@@ -423,7 +451,7 @@ export function SyncSettings() {
               <div className='space-y-2'>
                 <Label htmlFor='sync-repo'>{t('repo')}</Label>
                 <Select
-                  disabled={repos.length === 0 || loadingRepos}
+                  disabled={repoOptions.length === 0 || loadingRepos}
                   onValueChange={handleRepoChange}
                   value={config.repo}
                 >
@@ -431,7 +459,7 @@ export function SyncSettings() {
                     <SelectValue placeholder={t('repoPlaceholder')} />
                   </SelectTrigger>
                   <SelectContent>
-                    {repos.map((repo) => (
+                    {repoOptions.map((repo) => (
                       <SelectItem key={repo.fullName} value={repo.fullName}>
                         {repo.fullName}
                       </SelectItem>
@@ -443,7 +471,7 @@ export function SyncSettings() {
               <div className='space-y-2'>
                 <Label htmlFor='sync-branch'>{t('branch')}</Label>
                 <Select
-                  disabled={!config.repo || branches.length === 0 || loadingBranches}
+                  disabled={!config.repo || branchOptions.length === 0 || loadingBranches}
                   onValueChange={(value) => patchConfig({ branch: value })}
                   value={config.branch}
                 >
@@ -451,7 +479,7 @@ export function SyncSettings() {
                     <SelectValue placeholder={loadingBranches ? t('loadingBranches') : t('branchPlaceholder')} />
                   </SelectTrigger>
                   <SelectContent>
-                    {branches.map((branch) => (
+                    {branchOptions.map((branch) => (
                       <SelectItem key={branch} value={branch}>
                         {branch}
                       </SelectItem>
