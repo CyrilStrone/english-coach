@@ -407,17 +407,18 @@ export function PageProgress() {
           )}
 
           <HistoryCard
-            description={selectedTopic ? localizedText(selectedTopic.title, i18n.language) : t('attemptsHint')}
-            empty={unfinishedTests.length === 0 && allAttempts.length === 0 ? t('noDataText') : t('noAttempts')}
+            description={t('attemptsHint')}
+            empty={selectedTopic ? t('testsHistory.emptyTopic') : t('testsHistory.empty')}
             emptyAction={
-              unfinishedTests.length === 0 && allAttempts.length === 0 ? (
-                <Button asChild size='sm'>
-                  <Link to='/tests'>
-                    {tCommon('generate')}
-                    <ArrowRight />
-                  </Link>
-                </Button>
-              ) : undefined
+              <Button asChild size='sm'>
+                <Link
+                  search={selectedTopicId ? { type: 'test', topic: selectedTopicId } : { type: 'test' }}
+                  to='/tests'
+                >
+                  {tCommon('generate')}
+                  <ArrowRight />
+                </Link>
+              </Button>
             }
             footer={
               filteredAttempts.length > attemptLimit ? (

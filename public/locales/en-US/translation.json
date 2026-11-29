@@ -780,6 +780,10 @@
     "noTopicsFound": "No topics found.",
     "attempts": "Test history",
     "attemptsHint": "Checked tests and unfinished runs.",
+    "testsHistory": {
+      "empty": "No tests yet.",
+      "emptyTopic": "No tests for this topic yet."
+    },
     "filterTopic": "History for: {{topic}}",
     "allTopics": "All topics",
     "cardsHistory": {

@@ -780,6 +780,10 @@
     "noTopicsFound": "Темы не найдены.",
     "attempts": "История тестов",
     "attemptsHint": "Проверенные тесты и незавершённые прохождения.",
+    "testsHistory": {
+      "empty": "Тестов пока нет.",
+      "emptyTopic": "По этой теме тестов пока нет."
+    },
     "filterTopic": "История по теме: {{topic}}",
     "allTopics": "Все темы",
     "cardsHistory": {
