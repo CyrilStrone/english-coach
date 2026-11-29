@@ -4,6 +4,7 @@ import { HistoryCard, HistoryRow } from '@local/components/history-row';
 import { MasteryBadge } from '@local/components/mastery-badge';
 import { NumberStepper } from '@local/components/number-stepper';
 import { RunProgress } from '@local/components/run-progress';
+import { SelectCard } from '@local/components/select-card';
 import { SetupLayout } from '@local/components/setup-layout';
 import { SummaryCard } from '@local/components/summary-card';
 import { TopicOptionCard } from '@local/components/topic-option-card';
@@ -61,6 +62,15 @@ interface DeckMeta {
   model: string;
 }
 
+const LEVEL_ORDER = new Map(TOPIC_LEVELS.map((value, index) => [value, index]));
+
+function highestTopicLevel(topics: TopicConfig[], fallback: TopicLevel): TopicLevel {
+  return topics.reduce(
+    (highest, item) => ((LEVEL_ORDER.get(item.level) ?? 0) > (LEVEL_ORDER.get(highest) ?? 0) ? item.level : highest),
+    fallback,
+  );
+}
+
 function errorCode(error: unknown) {
   return asAiErrorCode(error instanceof AiServiceError ? error.code : 'unknown');
 }
@@ -111,7 +121,6 @@ export function CardsSetup({ onRunningChange }: { onRunningChange?: (running: bo
   const progress = useMemo(() => buildTopicProgress(TOPICS, attemptRows ?? []), [attemptRows]);
   const cardProgress = useMemo(() => buildCardProgress(TOPICS, cardSessionRows ?? []), [cardSessionRows]);
   const progressByTopic = useMemo(() => new Map(progress.map((item) => [item.topic.id, item])), [progress]);
-  const cardProgressByTopic = useMemo(() => new Map(cardProgress.map((item) => [item.topicId, item])), [cardProgress]);
   const suggested = useMemo(() => getSuggestedTopics(progress, 2), [progress]);
   const reviewTopics = useMemo(
     () => pickReviewTopics({ progress, cards: cardProgress, limit: 3 }),
@@ -125,7 +134,8 @@ export function CardsSetup({ onRunningChange }: { onRunningChange?: (running: bo
     [cardSessionRows],
   );
 
-  const [mode, setMode] = useState<CardDeckMode>('topic');
+  const [reviewSelected, setReviewSelected] = useState(false);
+  const mode: CardDeckMode = reviewSelected ? 'review' : 'topic';
   const [selectedTopicId, setSelectedTopicId] = useState(
     searchTopicId ?? suggested[0]?.topic.id ?? TOPICS[0]?.id ?? '',
   );
@@ -153,7 +163,7 @@ export function CardsSetup({ onRunningChange }: { onRunningChange?: (running: bo
     const answers = session.status === 'completed' ? [] : session.answers;
     const resumeAt = Math.min(answers.length, Math.max(0, session.deck.cards.length - 1));
 
-    setMode(session.mode);
+    setReviewSelected(session.mode === 'review');
     if (nextMeta.topics[0]) setSelectedTopicId(nextMeta.topics[0].id);
     setDeck(session.deck);
     setMeta(nextMeta);
@@ -240,7 +250,7 @@ export function CardsSetup({ onRunningChange }: { onRunningChange?: (running: bo
   useEffect(() => {
     if (searchTopicId) {
       setSelectedTopicId(searchTopicId);
-      setMode('topic');
+      setReviewSelected(false);
     }
   }, [searchTopicId]);
 
@@ -273,6 +283,7 @@ export function CardsSetup({ onRunningChange }: { onRunningChange?: (running: bo
   }, []);
 
   const handleSelectTopic = (topicId: string) => {
+    setReviewSelected(false);
     setSelectedTopicId(topicId);
     void navigate({
       to: '/tests',
@@ -353,9 +364,9 @@ export function CardsSetup({ onRunningChange }: { onRunningChange?: (running: bo
   };
 
   const handleGenerate = async () => {
-    const topics = mode === 'review' ? reviewTopics.map((item) => item.topic) : topic ? [topic] : [];
+    const topics = reviewSelected ? reviewTopics.map((item) => item.topic) : topic ? [topic] : [];
     const types: CardType[] = typeMode === 'mixed' ? ['fill', 'spot'] : [typeMode];
-    const generationLevel = mode === 'review' ? (topics[0]?.level ?? level) : level;
+    const generationLevel = reviewSelected ? highestTopicLevel(topics, level) : level;
 
     await runGeneration(
       topics,
@@ -453,9 +464,15 @@ export function CardsSetup({ onRunningChange }: { onRunningChange?: (running: bo
   const selectedSuggestion = suggested.find((item) => item.topic.id === selectedTopicId);
   const suggestedIds = new Set(suggested.map((item) => item.topic.id));
   const showSelectedTopic = Boolean(topic && !suggestedIds.has(topic.id));
-  const activeTopic = mode === 'review' ? null : topic;
+  const activeTopic = reviewSelected ? null : topic;
   const currentCard = deck?.cards[index];
   const topicProgress = progressByTopic.get(topic?.id ?? '');
+  const reviewTopicTitles = reviewTopics.map((item) => localizedText(item.topic.title, i18n.language)).join(' · ');
+  const reviewLevels = [...new Set(reviewTopics.map((item) => item.topic.level))].sort(
+    (a, b) => (LEVEL_ORDER.get(a) ?? 0) - (LEVEL_ORDER.get(b) ?? 0),
+  );
+  const reviewLevelRange =
+    reviewLevels.length > 1 ? `${reviewLevels[0]}–${reviewLevels.at(-1)}` : (reviewLevels[0] ?? level);
 
   return (
     <div className='space-y-6'>
@@ -486,16 +503,16 @@ export function CardsSetup({ onRunningChange }: { onRunningChange?: (running: bo
           aside={
             <SummaryCard
               description={
-                mode === 'review'
-                  ? t('review.description')
+                reviewSelected
+                  ? reviewTopicTitles || t('review.description')
                   : activeTopic
                     ? localizedText(activeTopic.description, i18n.language)
                     : t('summary.topic')
               }
               icon={Layers}
               title={
-                mode === 'review'
-                  ? t('summary.review')
+                reviewSelected
+                  ? t('review.mixTitle')
                   : activeTopic
                     ? localizedText(activeTopic.title, i18n.language)
                     : t('summary.topic')
@@ -504,9 +521,7 @@ export function CardsSetup({ onRunningChange }: { onRunningChange?: (running: bo
               <div className='grid grid-cols-2 gap-3'>
                 <div className='flex min-h-16 flex-col justify-between rounded-xl border bg-muted/30 p-3'>
                   <p className='text-xs leading-4 text-muted-foreground'>{t('summary.count')}</p>
-                  <p className='text-2xl font-semibold tabular-nums'>
-                    {mode === 'review' ? reviewTopics.length : cardCount}
-                  </p>
+                  <p className='text-2xl font-semibold tabular-nums'>{cardCount}</p>
                 </div>
                 <div className='flex min-h-16 flex-col justify-between rounded-xl border bg-muted/30 p-3'>
                   <p className='text-xs leading-4 text-muted-foreground'>{t('summary.types')}</p>
@@ -518,8 +533,11 @@ export function CardsSetup({ onRunningChange }: { onRunningChange?: (running: bo
 
               <div className='space-y-3'>
                 <div className='flex flex-wrap items-center gap-2 text-sm'>
-                  {mode === 'review' ? (
-                    <Badge variant='outline'>{t('summary.reviewTopics', { count: reviewTopics.length })}</Badge>
+                  {reviewSelected ? (
+                    <>
+                      <Badge variant='outline'>{t('review.topics', { count: reviewTopics.length })}</Badge>
+                      <Badge variant='outline'>{reviewLevelRange}</Badge>
+                    </>
                   ) : (
                     <>
                       <Badge variant='outline'>{level}</Badge>
@@ -530,9 +548,7 @@ export function CardsSetup({ onRunningChange }: { onRunningChange?: (running: bo
                 {error && <AiErrorNotice code={error.code} detail={error.detail} />}
                 <Button
                   className='w-full'
-                  disabled={
-                    busy || !providerReady || !online || (mode === 'review' ? reviewTopics.length === 0 : !topic)
-                  }
+                  disabled={busy || !providerReady || !online || (reviewSelected ? reviewTopics.length === 0 : !topic)}
                   onClick={() => void handleGenerate()}
                   size='lg'
                 >
@@ -551,117 +567,90 @@ export function CardsSetup({ onRunningChange }: { onRunningChange?: (running: bo
         >
           <Card>
             <CardHeader>
-              <CardTitle className='flex items-center gap-2'>
-                <Play className='size-4 text-primary' />
-                {t('mode.title')}
-              </CardTitle>
-              <CardDescription>{t('mode.description')}</CardDescription>
-              <div className='flex flex-wrap gap-2 pt-2'>
-                <Button onClick={() => setMode('topic')} size='sm' variant={mode === 'topic' ? 'default' : 'outline'}>
-                  {t('mode.topic')}
-                </Button>
-                <Button onClick={() => setMode('review')} size='sm' variant={mode === 'review' ? 'default' : 'outline'}>
-                  {t('mode.review')}
-                </Button>
+              <div className='flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between'>
+                <div className='space-y-1.5'>
+                  <CardTitle className='flex items-center gap-2'>
+                    <Layers className='size-4 text-primary' />
+                    {t('topic.title')}
+                  </CardTitle>
+                  <CardDescription>{t('topic.description')}</CardDescription>
+                </div>
+                <Select onValueChange={handleSelectTopic} value={selectedTopicId}>
+                  <SelectTrigger aria-label={t('topic.choose')} className='w-full sm:w-64' size='sm'>
+                    <SelectValue placeholder={t('topic.choose')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {TOPIC_LEVELS.map((item) => {
+                      const topics = TOPICS.filter((entry) => entry.level === item);
+                      if (topics.length === 0) return null;
+
+                      return (
+                        <SelectGroup key={item}>
+                          <SelectLabel>{item}</SelectLabel>
+                          {topics.map((entry) => (
+                            <SelectItem key={entry.id} value={entry.id}>
+                              {localizedText(entry.title, i18n.language)}
+                            </SelectItem>
+                          ))}
+                        </SelectGroup>
+                      );
+                    })}
+                  </SelectContent>
+                </Select>
               </div>
             </CardHeader>
             <CardContent className='space-y-3'>
-              {mode === 'topic' ? (
-                <>
-                  <div className='flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between'>
-                    <p className='text-xs font-medium tracking-wide text-muted-foreground uppercase'>
-                      {t('topic.suggested')}
-                    </p>
-                    <Select onValueChange={handleSelectTopic} value={selectedTopicId}>
-                      <SelectTrigger aria-label={t('topic.choose')} className='w-full sm:w-64' size='sm'>
-                        <SelectValue placeholder={t('topic.choose')} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {TOPIC_LEVELS.map((item) => {
-                          const topics = TOPICS.filter((entry) => entry.level === item);
-                          if (topics.length === 0) return null;
+              <p className='text-xs font-medium tracking-wide text-muted-foreground uppercase'>
+                {t('topic.suggested')}
+              </p>
 
-                          return (
-                            <SelectGroup key={item}>
-                              <SelectLabel>{item}</SelectLabel>
-                              {topics.map((entry) => (
-                                <SelectItem key={entry.id} value={entry.id}>
-                                  {localizedText(entry.title, i18n.language)}
-                                </SelectItem>
-                              ))}
-                            </SelectGroup>
-                          );
-                        })}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  {suggested.map((item) => (
-                    <TopicOptionCard
-                      active={item.topic.id === selectedTopicId}
-                      attempts={item.count}
-                      key={item.topic.id}
-                      mastery={item.mastery}
-                      onSelect={() => handleSelectTopic(item.topic.id)}
-                      reason={item.reason}
-                      topic={item.topic}
-                    />
-                  ))}
-                  {showSelectedTopic && (
-                    <div className='space-y-3 pt-1'>
-                      <p className='text-xs font-medium tracking-wide text-muted-foreground uppercase'>
-                        {t('topic.selected')}
-                      </p>
-                      <TopicOptionCard
-                        active
-                        attempts={topicProgress?.count ?? 0}
-                        mastery={topicProgress?.mastery ?? null}
-                        onSelect={() => handleSelectTopic(topic.id)}
-                        topic={topic}
-                      />
+              {reviewTopics.length > 0 && (
+                <SelectCard active={reviewSelected} onSelect={() => setReviewSelected(true)}>
+                  <div className='flex items-start justify-between gap-3'>
+                    <div className='min-w-0'>
+                      <p className='font-medium'>{t('review.mixTitle')}</p>
+                      <p className='mt-1 text-sm leading-6 text-muted-foreground'>{reviewTopicTitles}</p>
                     </div>
-                  )}
-                  {selectedSuggestion && <p className='text-xs text-muted-foreground'>{t('topic.selectedHint')}</p>}
-                </>
-              ) : reviewTopics.length === 0 ? (
-                <div className='rounded-2xl border border-dashed p-6 text-center'>
-                  <p className='font-medium'>{t('review.empty')}</p>
-                  <p className='mt-1 text-sm text-muted-foreground'>{t('review.emptyText')}</p>
-                  <Button asChild className='mt-4' variant='outline'>
-                    <Link search={{ type: 'test' }} to='/tests'>
-                      {t('review.emptyAction')}
-                    </Link>
-                  </Button>
-                </div>
-              ) : (
-                <>
-                  <p className='text-sm text-muted-foreground'>{t('review.description')}</p>
-                  {reviewTopics.map((item) => {
-                    const cards = cardProgressByTopic.get(item.topic.id);
-
-                    return (
-                      <div
-                        className='flex items-center justify-between gap-3 rounded-2xl border p-4'
-                        key={item.topic.id}
-                      >
-                        <div className='min-w-0'>
-                          <p className='truncate font-medium'>{localizedText(item.topic.title, i18n.language)}</p>
-                          <p className='mt-1 text-xs text-muted-foreground'>
-                            {cards?.recall === null || cards?.recall === undefined
-                              ? t('review.noCards')
-                              : t('review.recall', { value: cards.recall })}
-                          </p>
-                        </div>
-                        <div className='flex shrink-0 items-center gap-2'>
-                          <Badge variant='outline'>{item.topic.level}</Badge>
-                          <MasteryBadge
-                            attempts={progressByTopic.get(item.topic.id)?.count ?? 0}
-                            value={item.mastery}
-                          />
-                        </div>
+                    <div className='flex shrink-0 flex-col items-end gap-2'>
+                      <div className='flex flex-wrap items-center justify-end gap-1.5'>
+                        <Badge variant='outline'>{t('review.topics', { count: reviewTopics.length })}</Badge>
+                        <Badge variant='outline'>{reviewLevelRange}</Badge>
                       </div>
-                    );
-                  })}
-                </>
+                    </div>
+                  </div>
+                  <p className='mt-2 text-xs leading-5 text-muted-foreground'>{t('review.description')}</p>
+                </SelectCard>
+              )}
+
+              {suggested.map((item) => (
+                <TopicOptionCard
+                  active={!reviewSelected && item.topic.id === selectedTopicId}
+                  attempts={item.count}
+                  key={item.topic.id}
+                  mastery={item.mastery}
+                  onSelect={() => handleSelectTopic(item.topic.id)}
+                  reason={item.reason}
+                  topic={item.topic}
+                />
+              ))}
+
+              {showSelectedTopic && !reviewSelected && (
+                <div className='space-y-3 pt-1'>
+                  <p className='text-xs font-medium tracking-wide text-muted-foreground uppercase'>
+                    {t('topic.selected')}
+                  </p>
+                  <TopicOptionCard
+                    active
+                    attempts={topicProgress?.count ?? 0}
+                    mastery={topicProgress?.mastery ?? null}
+                    onSelect={() => handleSelectTopic(topic.id)}
+                    topic={topic}
+                  />
+                </div>
+              )}
+
+              {selectedSuggestion && !reviewSelected && (
+                <p className='text-xs text-muted-foreground'>{t('topic.selectedHint')}</p>
               )}
             </CardContent>
           </Card>
@@ -675,7 +664,7 @@ export function CardsSetup({ onRunningChange }: { onRunningChange?: (running: bo
               <CardDescription>{t('settings.description')}</CardDescription>
             </CardHeader>
             <CardContent className='grid gap-4 sm:grid-cols-2'>
-              {mode === 'topic' && (
+              {!reviewSelected && (
                 <div className='space-y-2'>
                   <Label className='flex min-h-10 items-start leading-5' htmlFor='cards-level'>
                     {t('settings.level')}

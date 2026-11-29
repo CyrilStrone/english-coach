@@ -1,8 +1,9 @@
 import { MasteryBadge } from '@local/components/mastery-badge';
+import { SelectCard } from '@local/components/select-card';
 import { Badge } from '@local/components/ui/badge';
 import type { TopicSuggestionReason } from '@local/features/progress/progress';
 import type { TopicConfig } from '@local/features/topics/topics.schema';
-import { cn, localizedText } from '@local/lib/utils';
+import { localizedText } from '@local/lib/utils';
 
 import { useTranslation } from 'react-i18next';
 
@@ -25,17 +26,7 @@ export function TopicOptionCard({
   const { i18n, t } = useTranslation('translation', { keyPrefix: 'topicCard' });
 
   return (
-    <button
-      aria-pressed={active}
-      className={cn(
-        'w-full rounded-2xl border p-4 text-left transition-[border-color,background-color,box-shadow]',
-        active
-          ? 'border-primary/50 bg-accent/40 shadow-sm ring-1 ring-primary/10'
-          : 'bg-background hover:border-primary/30 hover:bg-accent/20',
-      )}
-      onClick={onSelect}
-      type='button'
-    >
+    <SelectCard active={active} onSelect={onSelect}>
       <div className='flex items-start justify-between gap-3'>
         <div className='min-w-0'>
           <p className='font-medium'>{localizedText(topic.title, i18n.language)}</p>
@@ -58,6 +49,6 @@ export function TopicOptionCard({
           </Badge>
         ))}
       </div>
-    </button>
+    </SelectCard>
   );
 }

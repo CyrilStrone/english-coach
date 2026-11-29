@@ -491,24 +491,21 @@
       "action": "Open settings"
     },
     "mode": {
-      "title": "Mode",
-      "description": "One topic or a mix of studied topics.",
       "topic": "Topic",
-      "review": "Review"
+      "review": "Review mix"
     },
     "topic": {
+      "title": "Topic",
+      "description": "One topic or a ready-made review mix.",
       "suggested": "Recommended",
       "selected": "Selected topic",
       "choose": "Choose a topic",
       "selectedHint": "Topic selected. Set up the deck and start."
     },
     "review": {
-      "description": "We mix studied topics, starting with weak and overdue ones.",
-      "empty": "Nothing to review yet",
-      "emptyText": "Take a test or a card deck on at least one topic first.",
-      "emptyAction": "Go to practice",
-      "noCards": "No cards yet",
-      "recall": "Recall: {{value}}%"
+      "mixTitle": "Review mix",
+      "topics": "Topics in the mix: {{count}}",
+      "description": "We mix studied topics, starting with weak and overdue ones."
     },
     "settings": {
       "title": "Deck",
@@ -524,9 +521,7 @@
     },
     "summary": {
       "topic": "Deck",
-      "review": "Review",
       "cards": "{{count}} cards",
-      "reviewTopics": "Topics in the deck: {{count}}",
       "count": "Cards",
       "types": "Type"
     },
@@ -562,7 +557,7 @@
       "correct": "Correct",
       "mode": "Mode",
       "modeTopic": "Topic",
-      "modeReview": "Review",
+      "modeReview": "Review mix",
       "byTopic": "By topic",
       "byTopicHint": "Correct cards for each topic.",
       "mistakes": "Mistakes",
@@ -795,7 +790,7 @@
       "created": "Created",
       "incomplete": "Unfinished",
       "progress": "{{done}} of {{total}}",
-      "review": "Review",
+      "review": "Review mix",
       "notFound": "Deck not found",
       "notFoundText": "This session is no longer in local storage."
     },

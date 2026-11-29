@@ -376,7 +376,7 @@ export function PageSettings() {
   }
 
   return (
-    <div className='mx-auto w-full max-w-5xl space-y-8'>
+    <div className='space-y-8'>
       <PageHeader description={tSettings('subtitle')} title={tSettings('title')} />
 
       <Tabs className='gap-6' defaultValue='ai'>
