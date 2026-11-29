@@ -17,7 +17,8 @@ export function Toaster(props: ToasterProps) {
       toastOptions={{
         classNames: {
           toast: 'group toast border-border bg-card text-card-foreground shadow-lg',
-          description: 'text-muted-foreground',
+          title: 'break-words',
+          description: 'break-words text-muted-foreground',
           actionButton: 'bg-primary text-primary-foreground',
           cancelButton: 'bg-muted text-muted-foreground',
         },

@@ -537,7 +537,7 @@ export function SyncSettings() {
           )}
 
           {error && (
-            <div className='rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive'>
+            <div className='rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm break-words text-destructive'>
               {error}
             </div>
           )}
@@ -564,14 +564,17 @@ export function SyncSettings() {
           if (!open && !busy) setConflict(null);
         }}
       >
-        <AlertDialogContent>
+        <AlertDialogContent className='max-w-lg'>
           <AlertDialogHeader>
             <AlertDialogTitle>{t('conflict.title')}</AlertDialogTitle>
             <AlertDialogDescription>{t('conflict.text')}</AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className='flex-col gap-2 sm:flex-row'>
-            <AlertDialogCancel disabled={busy}>{tCommon('cancel')}</AlertDialogCancel>
+          <AlertDialogFooter className='flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end'>
+            <AlertDialogCancel className='w-full sm:w-auto' disabled={busy}>
+              {tCommon('cancel')}
+            </AlertDialogCancel>
             <AlertDialogAction
+              className='w-full sm:w-auto'
               disabled={busy}
               onClick={(event) => {
                 event.preventDefault();
@@ -581,7 +584,7 @@ export function SyncSettings() {
               {t('conflict.useRemote')}
             </AlertDialogAction>
             <AlertDialogAction
-              className='bg-destructive text-destructive-foreground hover:bg-destructive/90'
+              className='w-full bg-destructive text-destructive-foreground hover:bg-destructive/90 sm:w-auto'
               disabled={busy}
               onClick={(event) => {
                 event.preventDefault();
