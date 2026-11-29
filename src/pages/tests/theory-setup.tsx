@@ -2,6 +2,7 @@ import { ActivityStatusBadge } from '@local/components/activity-status-badge';
 import { AiErrorNotice } from '@local/components/ai-error-notice';
 import { HistoryCard, HistoryEmpty, HistoryRow } from '@local/components/history-row';
 import { MasteryBadge } from '@local/components/mastery-badge';
+import { RunProgress } from '@local/components/run-progress';
 import { SetupLayout } from '@local/components/setup-layout';
 import { SummaryCard } from '@local/components/summary-card';
 import { TopicOptionCard } from '@local/components/topic-option-card';
@@ -9,7 +10,6 @@ import { Badge } from '@local/components/ui/badge';
 import { Button } from '@local/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@local/components/ui/card';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@local/components/ui/collapsible';
-import { Progress } from '@local/components/ui/progress';
 import {
   Select,
   SelectContent,
@@ -589,6 +589,13 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
           <Badge variant='outline'>{t('session.single')}</Badge>
         </div>
 
+        {activeTasks.length > 0 && (
+          <RunProgress
+            label={t('session.task', { current: taskIndex + 1, total: activeTasks.length })}
+            value={Math.round(((taskIndex + 1) / activeTasks.length) * 100)}
+          />
+        )}
+
         {busy && activeTasks.length === 0 ? (
           <Card>
             <CardContent className='flex flex-col items-center gap-3 py-12 text-center'>
@@ -624,8 +631,6 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
               </CardDescription>
             </CardHeader>
             <CardContent className='space-y-4'>
-              <Progress value={((taskIndex + 1) / activeTasks.length) * 100} />
-
               <Collapsible onOpenChange={setShowTheory} open={showTheory}>
                 <CollapsibleTrigger asChild>
                   <Button className='w-full justify-between' type='button' variant='outline'>

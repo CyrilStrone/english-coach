@@ -73,10 +73,7 @@ export function CardsPlay({
 
   return (
     <div className='space-y-4'>
-      <div className='flex items-center justify-between gap-3'>
-        <p className='text-sm font-medium'>{t('progress', { current: number, total })}</p>
-        <p className='text-xs text-muted-foreground'>{card.type === 'fill' ? t('fillPrompt') : t('spotPrompt')}</p>
-      </div>
+      <p className='text-xs text-muted-foreground'>{card.type === 'fill' ? t('fillPrompt') : t('spotPrompt')}</p>
 
       <div className='relative overflow-hidden rounded-3xl border bg-card p-6 shadow-sm sm:p-8'>
         <div aria-hidden='true' className='surface-grid pointer-events-none absolute inset-0 opacity-40' />

@@ -174,7 +174,8 @@ Rules:
 ## UI Rules
 
 - Use the existing shadcn-style primitives in `src/components/ui`.
-- Reuse the shared layout pieces: `SetupLayout`, `SummaryCard`, `TopicOptionCard`, `HistoryCard`, `ResultShell`, `AiErrorNotice`, `ActivityStatusBadge`.
+- Reuse the shared layout pieces: `SetupLayout`, `SummaryCard`, `TopicOptionCard`, `HistoryCard`, `ResultShell`, `AiErrorNotice`, `ActivityStatusBadge`, `RunProgress`, `StatGrid`, `ProgressHistoryCard`, `TestFormatPicker`.
+- "Make it like X" means share a component: extract or improve the abstraction and use it everywhere; never copy markup or classes (see `.agents/skills/ui-consistency`).
 - Setup pages keep content on the left and a sticky summary with the primary action on the right. Every finished run has one result URL.
 - History lists use `HistoryCard` and show a status badge only for unfinished work.
 - Model and provider are technical details: show them only in result meta and Settings.

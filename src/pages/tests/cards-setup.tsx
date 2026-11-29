@@ -3,6 +3,7 @@ import { AiErrorNotice } from '@local/components/ai-error-notice';
 import { HistoryCard, HistoryRow } from '@local/components/history-row';
 import { MasteryBadge } from '@local/components/mastery-badge';
 import { NumberStepper } from '@local/components/number-stepper';
+import { RunProgress } from '@local/components/run-progress';
 import { SetupLayout } from '@local/components/setup-layout';
 import { SummaryCard } from '@local/components/summary-card';
 import { TopicOptionCard } from '@local/components/topic-option-card';
@@ -10,7 +11,6 @@ import { Badge } from '@local/components/ui/badge';
 import { Button } from '@local/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@local/components/ui/card';
 import { Label } from '@local/components/ui/label';
-import { Progress } from '@local/components/ui/progress';
 import {
   Select,
   SelectContent,
@@ -468,7 +468,10 @@ export function CardsSetup({ onRunningChange }: { onRunningChange?: (running: bo
             </Button>
             <Badge variant='outline'>{meta?.mode === 'review' ? t('mode.review') : t('mode.topic')}</Badge>
           </div>
-          <Progress value={((index + 1) / (deck?.cards.length ?? 1)) * 100} />
+          <RunProgress
+            label={t('game.progress', { current: index + 1, total: deck.cards.length })}
+            value={Math.round(((index + 1) / deck.cards.length) * 100)}
+          />
           <CardsPlay
             card={currentCard}
             key={currentCard.id}

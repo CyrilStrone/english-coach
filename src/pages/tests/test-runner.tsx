@@ -1,5 +1,6 @@
 import { AiErrorNotice } from '@local/components/ai-error-notice';
 import { PageHeader } from '@local/components/page-header';
+import { RunProgress } from '@local/components/run-progress';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -13,7 +14,6 @@ import {
 import { Badge } from '@local/components/ui/badge';
 import { Button } from '@local/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@local/components/ui/card';
-import { Progress } from '@local/components/ui/progress';
 import { Textarea } from '@local/components/ui/textarea';
 import { type AiErrorCode, AiServiceError, asAiErrorCode } from '@local/features/ai/ai.errors';
 import { evaluateWriting } from '@local/features/ai/ai.service';
@@ -427,15 +427,7 @@ export function PageTestRunner() {
         />
       </div>
 
-      <div className='full-bleed-content sticky top-16 z-10 border-y bg-background/90 py-3 backdrop-blur lg:top-0'>
-        <div className='mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8'>
-          <div className='flex items-center justify-between gap-4 text-xs'>
-            <span className='font-medium'>{t('progress', { filled, total })}</span>
-            <span className='text-muted-foreground'>{progress}%</span>
-          </div>
-          <Progress className='mt-2 h-1.5' value={progress} />
-        </div>
-      </div>
+      <RunProgress label={t('progress', { filled, total })} value={progress} />
 
       {hasWriting && (
         <section className='space-y-4'>
