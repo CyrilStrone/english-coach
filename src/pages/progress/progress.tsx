@@ -7,7 +7,7 @@ import { Button } from '@local/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@local/components/ui/card';
 import { Input } from '@local/components/ui/input';
 import { Progress } from '@local/components/ui/progress';
-import { fromSessionStatus } from '@local/features/activity/activity.status';
+import { fromSessionStatus, fromTestStatus } from '@local/features/activity/activity.status';
 import { buildCardProgress, getOverallRecall, summarizeCardSessions } from '@local/features/cards/cards.progress';
 import { buildTopicProgress } from '@local/features/progress/progress';
 import { getOverallMastery, isReviewDue } from '@local/features/scoring/scoring';
@@ -23,7 +23,6 @@ import {
   Brain,
   CalendarClock,
   ChartNoAxesColumn,
-  Clock3,
   Gauge,
   Layers,
   type LucideIcon,
@@ -130,8 +129,7 @@ export function PageProgress() {
     () =>
       [...(testRows ?? [])]
         .filter((test) => test.status !== 'completed')
-        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-        .slice(0, 5),
+        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()),
     [testRows],
   );
   const cardSessionList = useMemo(
@@ -191,6 +189,10 @@ export function PageProgress() {
     ? allAttempts.filter((attempt) => attempt.topicId === selectedTopicId)
     : allAttempts;
   const shownAttempts = filteredAttempts.slice(0, attemptLimit);
+  const filteredUnfinishedTests = selectedTopicId
+    ? unfinishedTests.filter((test) => test.topicId === selectedTopicId)
+    : unfinishedTests;
+  const shownUnfinishedTests = filteredUnfinishedTests.slice(0, 5);
   const filteredCardSessions = selectedTopicId
     ? cardSessionList.filter((session) => session.topicIds.includes(selectedTopicId))
     : cardSessionList;
@@ -199,7 +201,6 @@ export function PageProgress() {
     ? theorySessionList.filter((session) => session.topicId === selectedTopicId)
     : theorySessionList;
   const shownTheorySessions = filteredTheorySessions.slice(0, theoryLimit);
-  const pendingTest = unfinishedTests[0];
   const latestAttempt = allAttempts[0];
 
   const toggleTopic = (topicId: string) => {
@@ -248,54 +249,6 @@ export function PageProgress() {
           value={theorySummary.score === null ? '—' : `${theorySummary.score}%`}
         />
       </div>
-
-      {unfinishedTests.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle className='flex items-center gap-2'>
-              <Clock3 className='size-4 text-primary' />
-              {t('unfinished.title')}
-            </CardTitle>
-            <CardDescription>{t('unfinished.description')}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className='divide-y'>
-              {unfinishedTests.map((test) => {
-                const topic = TOPICS.find((item) => item.id === test.topicId);
-                const inProgress = test.status === 'in_progress';
-
-                return (
-                  <Link
-                    className='flex items-center justify-between gap-3 py-3 transition-colors first:pt-0 last:pb-0 hover:text-primary'
-                    key={test.id}
-                    params={{ testId: test.id }}
-                    to='/tests/$testId'
-                  >
-                    <div className='min-w-0'>
-                      <div className='flex flex-wrap items-center gap-2'>
-                        <p className='truncate font-medium'>
-                          {topic ? localizedText(topic.title, i18n.language) : test.title}
-                        </p>
-                        <Badge variant='outline'>{test.level}</Badge>
-                        <Badge variant={inProgress ? 'warning' : 'secondary'}>
-                          {inProgress ? t('unfinished.inProgress') : t('unfinished.ready')}
-                        </Badge>
-                      </div>
-                      <p className='mt-1 text-xs text-muted-foreground'>
-                        {formatDate(test.createdAt, i18n.language, { dateStyle: 'medium', timeStyle: 'short' })}
-                      </p>
-                    </div>
-                    <span className='flex shrink-0 items-center gap-1.5 text-sm text-muted-foreground'>
-                      {inProgress ? t('unfinished.continue') : tCommon('start')}
-                      <ArrowRight className='size-4' />
-                    </span>
-                  </Link>
-                );
-              })}
-            </div>
-          </CardContent>
-        </Card>
-      )}
 
       <div className='grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px]'>
         <Card>
@@ -455,23 +408,14 @@ export function PageProgress() {
 
           <HistoryCard
             description={selectedTopic ? localizedText(selectedTopic.title, i18n.language) : t('attemptsHint')}
-            empty={
-              allAttempts.length === 0 ? (pendingTest ? t('unfinished.pendingText') : t('noDataText')) : t('noAttempts')
-            }
+            empty={unfinishedTests.length === 0 && allAttempts.length === 0 ? t('noDataText') : t('noAttempts')}
             emptyAction={
-              allAttempts.length === 0 ? (
+              unfinishedTests.length === 0 && allAttempts.length === 0 ? (
                 <Button asChild size='sm'>
-                  {pendingTest ? (
-                    <Link params={{ testId: pendingTest.id }} to='/tests/$testId'>
-                      {pendingTest.status === 'in_progress' ? t('unfinished.continue') : tCommon('start')}
-                      <ArrowRight />
-                    </Link>
-                  ) : (
-                    <Link to='/tests'>
-                      {tCommon('generate')}
-                      <ArrowRight />
-                    </Link>
-                  )}
+                  <Link to='/tests'>
+                    {tCommon('generate')}
+                    <ArrowRight />
+                  </Link>
                 </Button>
               ) : undefined
             }
@@ -489,9 +433,27 @@ export function PageProgress() {
               ) : undefined
             }
             icon={ChartNoAxesColumn}
-            isEmpty={filteredAttempts.length === 0}
+            isEmpty={filteredUnfinishedTests.length === 0 && filteredAttempts.length === 0}
             title={t('attempts')}
           >
+            {shownUnfinishedTests.map((test) => {
+              const topic = TOPICS.find((item) => item.id === test.topicId);
+
+              return (
+                <HistoryRow
+                  badge={<ActivityStatusBadge status={fromTestStatus(test.status)} />}
+                  key={test.id}
+                  meta={formatDate(test.createdAt, i18n.language, { dateStyle: 'medium', timeStyle: 'short' })}
+                  onSelect={() => void navigate({ params: { testId: test.id }, to: '/tests/$testId' })}
+                  title={topic ? localizedText(topic.title, i18n.language) : test.title}
+                  value={
+                    <span className='text-sm text-muted-foreground'>
+                      {test.status === 'in_progress' ? t('unfinished.continue') : tCommon('start')}
+                    </span>
+                  }
+                />
+              );
+            })}
             {shownAttempts.map((attempt) => {
               const topic = TOPICS.find((item) => item.id === attempt.topicId);
 

@@ -773,8 +773,8 @@
     "topicsHint": "Pick a topic to see details and start a practice format.",
     "searchTopics": "Search topics",
     "noTopicsFound": "No topics found.",
-    "attempts": "Attempt history",
-    "attemptsHint": "Every checked test: score and feedback.",
+    "attempts": "Test history",
+    "attemptsHint": "Checked tests and unfinished runs.",
     "filterTopic": "History for: {{topic}}",
     "allTopics": "All topics",
     "cardsHistory": {
