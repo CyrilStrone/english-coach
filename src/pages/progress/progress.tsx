@@ -539,9 +539,17 @@ export function PageProgress() {
                           })}
                     </>
                   }
-                  onSelect={() =>
-                    void navigate({ params: { sessionId: session.id }, to: '/progress/cards/$sessionId' })
-                  }
+                  onSelect={() => {
+                    if (status === 'completed') {
+                      void navigate({ params: { sessionId: session.id }, to: '/progress/cards/$sessionId' });
+                      return;
+                    }
+
+                    void navigate({
+                      to: '/tests',
+                      search: { type: 'cards', topic: session.topicIds[0], session: session.id },
+                    });
+                  }}
                   title={session.mode === 'review' ? t('cardsHistory.review') : titles.join(', ') || session.mode}
                   value={
                     status === 'completed' ? (
@@ -606,9 +614,17 @@ export function PageProgress() {
                           })}
                     </>
                   }
-                  onSelect={() =>
-                    void navigate({ params: { sessionId: session.id }, to: '/progress/theory/$sessionId' })
-                  }
+                  onSelect={() => {
+                    if (status === 'completed') {
+                      void navigate({ params: { sessionId: session.id }, to: '/progress/theory/$sessionId' });
+                      return;
+                    }
+
+                    void navigate({
+                      to: '/tests',
+                      search: { type: 'theory', topic: session.topicId, session: session.id },
+                    });
+                  }}
                   title={session.sectionTitle}
                   value={
                     status === 'completed' ? (

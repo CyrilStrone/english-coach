@@ -999,7 +999,14 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
                       : t('history.progress', { done: session.results.length, total: session.taskCount })}
                   </>
                 }
-                onSelect={() => void navigate({ params: { sessionId: session.id }, to: '/progress/theory/$sessionId' })}
+                onSelect={() => {
+                  if (status === 'completed') {
+                    void navigate({ params: { sessionId: session.id }, to: '/progress/theory/$sessionId' });
+                    return;
+                  }
+
+                  continueSession(session);
+                }}
                 title={session.sectionTitle}
                 value={
                   status === 'completed' ? (

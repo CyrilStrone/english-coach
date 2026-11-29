@@ -29,7 +29,17 @@ export function PageCardSession() {
 
       {session ? (
         <CardsResult
-          onAgain={() => void navigate({ search: { replay: session.id, type: 'cards' }, to: '/tests' })}
+          onAgain={() => {
+            if (session.status === 'completed') {
+              void navigate({ search: { replay: session.id, type: 'cards' }, to: '/tests' });
+              return;
+            }
+
+            void navigate({
+              search: { type: 'cards', topic: session.topicIds[0], session: session.id },
+              to: '/tests',
+            });
+          }}
           onSetup={() => void navigate({ search: { type: 'cards' }, to: '/tests' })}
           session={session}
         />

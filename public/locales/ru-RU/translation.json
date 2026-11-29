@@ -554,6 +554,11 @@
     },
     "result": {
       "title": "Результат колоды",
+      "progressLabel": "Пройдено",
+      "notStartedTitle": "Колода не начата",
+      "unfinishedTitle": "Колода не закончена",
+      "answers": "Ответов",
+      "noAnswersYet": "Пока нет ответов.",
       "score": "Результат",
       "correct": "Правильных",
       "mode": "Режим",

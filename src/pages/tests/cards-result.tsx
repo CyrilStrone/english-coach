@@ -25,7 +25,10 @@ export function CardsResult({
   const { t: tCards } = useTranslation('translation', { keyPrefix: 'cards' });
   const mistakes = session.answers.filter((answer) => !answer.correct);
   const notCompleted = session.status !== 'completed';
+  const answered = session.answers.length;
+  const notStarted = answered === 0;
   const totalCards = session.deck?.cards.length ?? session.cardCount;
+  const progress = Math.round((answered / Math.max(1, totalCards)) * 100);
   const topics = session.topicIds
     .map((topicId) => getTopic(topicId))
     .filter((topic): topic is NonNullable<typeof topic> => Boolean(topic));
@@ -44,72 +47,83 @@ export function CardsResult({
 
   return (
     <ResultShell
-      actions={<Badge variant='outline'>{session.level}</Badge>}
+      actions={
+        <>
+          <Badge variant='outline'>{session.level}</Badge>
+          <Badge variant='secondary'>{session.mode === 'review' ? t('modeReview') : t('modeTopic')}</Badge>
+        </>
+      }
       description={`${formatDate(session.completedAt, i18n.language, { dateStyle: 'medium', timeStyle: 'short' })}${session.durationSec > 0 ? ` · ${formatDuration(session.durationSec, i18n.language)}` : ''}`}
       eyebrow={eyebrow || undefined}
       meta={[session.providerLabel, session.model].filter(Boolean).join(' · ') || undefined}
-      score={session.score}
-      scoreLabel={t('score')}
+      score={notCompleted ? progress : session.score}
+      scoreLabel={notCompleted ? t('progressLabel') : t('score')}
       stats={
         <>
           <div className='grid w-full grid-cols-2 gap-2 text-left'>
             <div className='rounded-xl border bg-muted/30 p-3'>
-              <p className='text-[11px] text-muted-foreground'>{t('correct')}</p>
+              <p className='text-[11px] text-muted-foreground'>{t('answers')}</p>
               <p className='text-xl font-semibold tabular-nums'>
-                {session.correctCount} / {session.cardCount}
+                {answered} / {totalCards}
               </p>
             </div>
             <div className='rounded-xl border bg-muted/30 p-3'>
-              <p className='text-[11px] text-muted-foreground'>{t('mode')}</p>
-              <p className='text-sm font-semibold'>{session.mode === 'review' ? t('modeReview') : t('modeTopic')}</p>
+              <p className='text-[11px] text-muted-foreground'>{t('correct')}</p>
+              <p className='text-xl font-semibold tabular-nums'>
+                {answered === 0 ? '—' : `${session.correctCount} / ${answered}`}
+              </p>
             </div>
           </div>
           {notCompleted && (
             <div className='flex w-full flex-col items-start gap-1 rounded-xl border border-warning/30 bg-warning/5 p-3 text-left'>
-              <Badge variant='warning'>{tCards('recent.incomplete')}</Badge>
-              <p className='text-xs text-muted-foreground'>
-                {t('cardsDone', { done: session.cardCount, total: totalCards })}
-              </p>
+              <Badge variant='warning'>{notStarted ? tCards('recent.created') : tCards('recent.incomplete')}</Badge>
+              <p className='text-xs text-muted-foreground'>{t('cardsDone', { done: answered, total: totalCards })}</p>
             </div>
           )}
         </>
       }
-      title={tCards('result.title')}
+      title={notCompleted ? (notStarted ? t('notStartedTitle') : t('unfinishedTitle')) : tCards('result.title')}
     >
-      <Card>
-        <CardHeader>
-          <CardTitle>{t('byTopic')}</CardTitle>
-          <CardDescription>{t('byTopicHint')}</CardDescription>
-        </CardHeader>
-        <CardContent className='space-y-2'>
-          {[...byTopic.entries()].map(([topicId, stats]) => {
-            const topic = getTopic(topicId);
+      {byTopic.size > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>{t('byTopic')}</CardTitle>
+            <CardDescription>{t('byTopicHint')}</CardDescription>
+          </CardHeader>
+          <CardContent className='space-y-2'>
+            {[...byTopic.entries()].map(([topicId, stats]) => {
+              const topic = getTopic(topicId);
 
-            return (
-              <div
-                className='flex items-center justify-between gap-3 rounded-xl border bg-muted/20 px-4 py-3'
-                key={topicId}
-              >
-                <div className='flex min-w-0 items-center gap-2'>
-                  <p className='truncate text-sm font-medium'>
-                    {topic ? localizedText(topic.title, i18n.language) : topicId}
-                  </p>
-                  {topic && <Badge variant='outline'>{topic.level}</Badge>}
+              return (
+                <div
+                  className='flex items-center justify-between gap-3 rounded-xl border bg-muted/20 px-4 py-3'
+                  key={topicId}
+                >
+                  <div className='flex min-w-0 items-center gap-2'>
+                    <p className='truncate text-sm font-medium'>
+                      {topic ? localizedText(topic.title, i18n.language) : topicId}
+                    </p>
+                    {topic && <Badge variant='outline'>{topic.level}</Badge>}
+                  </div>
+                  <span className='shrink-0 text-sm font-semibold tabular-nums'>
+                    {stats.correct} / {stats.total}
+                  </span>
                 </div>
-                <span className='shrink-0 text-sm font-semibold tabular-nums'>
-                  {stats.correct} / {stats.total}
-                </span>
-              </div>
-            );
-          })}
-        </CardContent>
-      </Card>
+              );
+            })}
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader>
           <CardTitle>{t('mistakes')}</CardTitle>
           <CardDescription>
-            {mistakes.length === 0 ? t('noMistakes') : t('mistakesHint', { count: mistakes.length })}
+            {notStarted
+              ? t('noAnswersYet')
+              : mistakes.length === 0
+                ? t('noMistakes')
+                : t('mistakesHint', { count: mistakes.length })}
           </CardDescription>
         </CardHeader>
         {mistakes.length > 0 && (

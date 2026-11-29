@@ -554,6 +554,11 @@
     },
     "result": {
       "title": "Deck result",
+      "progressLabel": "Progress",
+      "notStartedTitle": "Deck not started",
+      "unfinishedTitle": "Deck unfinished",
+      "answers": "Answers",
+      "noAnswersYet": "No answers yet.",
       "score": "Score",
       "correct": "Correct",
       "mode": "Mode",

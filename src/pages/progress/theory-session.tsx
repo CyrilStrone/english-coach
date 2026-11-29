@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@loca
 import { useStorage } from '@local/features/storage/storage.provider';
 import { getTopicTheory } from '@local/features/theory/theory.registry';
 import { splitTheorySections } from '@local/features/theory/theory.sections';
+import { buildTheoryTopicSummary } from '@local/features/theory-drills/theory.progress';
 import { TheoryResult } from '@local/features/theory-drills/theory-result';
 
 import { useLiveQuery } from '@tanstack/react-db';
@@ -44,38 +45,31 @@ export function PageTheorySession() {
 
   const topicSessions = (sessionRows ?? []).filter((row) => row.topicId === session.topicId);
   const sections = splitTheorySections(getTopicTheory(session.topicId, i18n.language));
-  const completedSectionIds = new Set(
-    topicSessions.filter((row) => row.status === 'completed').map((row) => row.sectionId),
-  );
-  const inProgressSectionIds = new Set(
-    topicSessions.filter((row) => row.status !== 'completed').map((row) => row.sectionId),
-  );
-  const completedSections = sections.filter((section) => completedSectionIds.has(section.id)).length;
-  const scores = topicSessions.filter((row) => row.status === 'completed').map((row) => row.score);
-  const average = scores.length > 0 ? Math.round(scores.reduce((sum, score) => sum + score, 0) / scores.length) : null;
-  const nextSection = sections.find(
-    (section) => !completedSectionIds.has(section.id) && !inProgressSectionIds.has(section.id),
-  );
+  const summary = buildTheoryTopicSummary({
+    sections,
+    sessions: topicSessions,
+    currentStatus: session.status,
+  });
 
   const aggregate =
-    sections.length > 0 ? (
+    summary.showAggregate && sections.length > 0 ? (
       <Card className='border-primary/25 bg-accent/20'>
         <CardContent className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
           <div>
             <p className='font-medium'>{t('aggregate.title')}</p>
             <p className='mt-1 text-sm text-muted-foreground'>
               {t('aggregate.text', {
-                done: completedSections,
+                done: summary.completedSections,
                 total: sections.length,
-                score: average === null ? '—' : `${average}%`,
+                score: summary.averageScore === null ? '—' : `${summary.averageScore}%`,
               })}
             </p>
           </div>
-          {completedSections === sections.length ? (
+          {summary.allDone ? (
             <Badge variant='success'>{t('aggregate.allDone')}</Badge>
-          ) : nextSection ? (
+          ) : summary.nextSection ? (
             <Button asChild size='sm'>
-              <Link search={{ type: 'theory', topic: session.topicId, start: nextSection.id }} to='/tests'>
+              <Link search={{ type: 'theory', topic: session.topicId, start: summary.nextSection.id }} to='/tests'>
                 {t('aggregate.next')}
                 <ArrowRight />
               </Link>

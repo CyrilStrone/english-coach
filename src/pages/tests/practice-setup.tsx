@@ -35,7 +35,7 @@ import { formatDate, localizedText } from '@local/lib/utils';
 
 import { useLiveQuery } from '@tanstack/react-db';
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
-import { ArrowRight, BookOpen, BookOpenCheck, Clock3, LoaderCircle, Plus, Settings2, Sparkles } from 'lucide-react';
+import { BookOpen, BookOpenCheck, LoaderCircle, Plus, Settings2, Sparkles } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -106,7 +106,6 @@ export function PracticeSetup() {
   const suggestedIds = new Set(suggested.map((item) => item.topic.id));
   const showSelectedTopic = Boolean(topic && !suggestedIds.has(topic.id));
   const topicProgress = progressByTopic.get(topic?.id ?? '');
-  const activeTest = sortedTests.find((test) => test.status === 'in_progress' && !test.attemptId);
   const recentTests = sortedTests.slice(0, 5);
   const apiKey = readApiKey();
   const providerReady =
@@ -174,26 +173,6 @@ export function PracticeSetup() {
 
   return (
     <div className='space-y-6'>
-      {activeTest && (
-        <Card className='border-primary/30 bg-accent/30'>
-          <CardContent className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
-            <div>
-              <p className='flex items-center gap-2 font-medium'>
-                <Clock3 className='size-4 text-primary' />
-                {t('resume.title')}
-              </p>
-              <p className='mt-1 text-sm text-muted-foreground'>{activeTest.title}</p>
-            </div>
-            <Button asChild>
-              <Link params={{ testId: activeTest.id }} to='/tests/$testId'>
-                {t('resume.action')}
-                <ArrowRight />
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
-      )}
-
       <SetupLayout
         aside={
           <SummaryCard
