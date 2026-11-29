@@ -1,0 +1,66 @@
+{
+  "id": "object-pronouns",
+  "version": 1,
+  "level": "A1",
+  "title": {
+    "ru-RU": "Объектные местоимения (me, him…)",
+    "en-US": "Object Pronouns"
+  },
+  "description": {
+    "ru-RU": "me, you, him, her, it, us, them — после глагола и предлога.",
+    "en-US": "me, you, him, her, it, us, them: after a verb and after a preposition."
+  },
+  "rules": [
+    {
+      "id": "object-pronouns-set",
+      "name": "me, you, him, her, it, us, them",
+      "summary": "An object pronoun replaces the person or thing that receives the action.",
+      "keyPoints": [
+        "I → me, you → you",
+        "he → him, she → her, it → it",
+        "we → us, they → them",
+        "the object pronoun comes after the verb or preposition"
+      ],
+      "examples": ["Call me, please.", "I know him.", "She likes them.", "This gift is for us."]
+    },
+    {
+      "id": "object-pronouns-after-verb",
+      "name": "after a verb",
+      "summary": "Use an object pronoun after verbs such as help, see, like, love, meet, call, tell, give, show.",
+      "keyPoints": [
+        "verb + object pronoun",
+        "not a subject pronoun after the verb",
+        "him / her for people",
+        "it / them for things"
+      ],
+      "examples": ["I see her every day.", "We help them.", "He called me yesterday.", "Please show us the photo."]
+    },
+    {
+      "id": "object-pronouns-after-preposition",
+      "name": "after a preposition",
+      "summary": "Use an object pronoun after prepositions such as for, with, to, at, about.",
+      "keyPoints": ["for + me / you / him / her", "with + us / them", "about + it", "to + him / her"],
+      "examples": ["This is for you.", "Come with us.", "I am talking about it.", "She is waiting for him."]
+    }
+  ],
+  "generation": {
+    "writing": {
+      "tasks": 3,
+      "minWordsPerTask": 20
+    },
+    "cloze": {
+      "exercises": 5,
+      "blanksPerExercise": 2,
+      "distractorsPerExercise": 2
+    }
+  },
+  "answerBank": ["me", "you", "him", "her", "it", "us", "them"],
+  "promptNotes": [
+    "Cloze blanks must ask for an object pronoun only.",
+    "Do not create blanks where a subject pronoun also fits.",
+    "Test pronouns after both a verb and a preposition.",
+    "Use everyday A1 verbs and situations: call, see, help, like, wait, talk.",
+    "Distractors must be clearly wrong, for example I/me or he/him.",
+    "Keep sentences short and concrete."
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "id": "possessive-adjectives",
+  "version": 1,
+  "level": "A1",
+  "title": {
+    "ru-RU": "Притяжательные прилагательные (my, your, his…)",
+    "en-US": "Possessive Adjectives"
+  },
+  "description": {
+    "ru-RU": "my, your, his, her, its, our, their — чей это предмет или человек.",
+    "en-US": "my, your, his, her, its, our, their: whose thing or person it is."
+  },
+  "rules": [
+    {
+      "id": "possessive-adjectives-forms",
+      "name": "my, your, his, her, its, our, their",
+      "summary": "A possessive adjective goes before a noun and shows who owns it.",
+      "keyPoints": [
+        "I → my, you → your",
+        "he → his, she → her, it → its",
+        "we → our, they → their",
+        "the possessive adjective always stands before the noun"
+      ],
+      "examples": ["This is my bag.", "Your phone is new.", "His car is red.", "Their house is big."]
+    },
+    {
+      "id": "possessive-adjectives-owner",
+      "name": "his, her, its",
+      "summary": "His, her, and its depend on the owner, not on the noun after them.",
+      "keyPoints": [
+        "his for a male owner",
+        "her for a female owner",
+        "its for a thing or an animal",
+        "the noun after the possessive adjective can be any gender"
+      ],
+      "examples": ["Tom loves his dog.", "Anna loves her dog.", "The cat drinks its milk.", "Her brother is ten."]
+    },
+    {
+      "id": "possessive-adjectives-article",
+      "name": "no article, no apostrophe",
+      "summary": "Do not use a, an, or the before a possessive adjective, and do not add an apostrophe.",
+      "keyPoints": [
+        "my book, not the my book",
+        "my, your, his, her, its, our, their have no apostrophe",
+        "its = possessive; it's = it is",
+        "the noun can be singular or plural"
+      ],
+      "examples": ["My sister is a nurse.", "It's my book.", "The dog wags its tail.", "Their children are at school."]
+    }
+  ],
+  "generation": {
+    "writing": {
+      "tasks": 3,
+      "minWordsPerTask": 20
+    },
+    "cloze": {
+      "exercises": 5,
+      "blanksPerExercise": 2,
+      "distractorsPerExercise": 2
+    }
+  },
+  "answerBank": ["my", "your", "his", "her", "its", "our", "their"],
+  "promptNotes": [
+    "Cloze blanks must ask for a possessive adjective only.",
+    "Do not create blanks where his and her are both possible; make the owner clear.",
+    "Test its as a possessive form and contrast it with it's in explanations, not as a blank.",
+    "Use everyday A1 nouns: bag, phone, car, house, dog, book, sister, brother.",
+    "Distractors must be wrong for the specific owner, for example his/her or our/their.",
+    "Keep sentences short and concrete."
+  ]
+}

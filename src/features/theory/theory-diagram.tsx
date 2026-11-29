@@ -8,6 +8,8 @@ import {
   Clock3,
   Coffee,
   Lightbulb,
+  type LucideIcon,
+  MapPin,
   Repeat,
   ShieldCheck,
   Target,
@@ -16,22 +18,84 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-export type TheoryDiagramVariant =
-  | 'timeline'
-  | 'branches'
-  | 'present-simple'
-  | 'articles'
-  | 'have-got'
-  | 'present-continuous'
-  | 'past-simple'
-  | 'past-continuous'
-  | 'present-perfect'
-  | 'present-perfect-continuous'
-  | 'past-perfect'
-  | 'past-perfect-continuous';
+export const THEORY_DIAGRAM_VARIANTS = [
+  'timeline',
+  'branches',
+  'present-simple',
+  'articles',
+  'have-got',
+  'present-continuous',
+  'past-simple',
+  'past-continuous',
+  'present-perfect',
+  'present-perfect-continuous',
+  'past-perfect',
+  'past-perfect-continuous',
+  'subject-pronouns',
+  'possessive-adjectives',
+  'prepositions-of-place',
+  'this-that-these-those',
+  'object-pronouns',
+  'plural-nouns',
+  'adverbs-of-frequency',
+] as const;
+
+export type TheoryDiagramVariant = (typeof THEORY_DIAGRAM_VARIANTS)[number];
+
+export function isTheoryDiagramVariant(value: string): value is TheoryDiagramVariant {
+  return (THEORY_DIAGRAM_VARIANTS as readonly string[]).includes(value);
+}
+
+interface CardDiagramSpec {
+  prefix: string;
+  icons: [LucideIcon, LucideIcon, LucideIcon];
+}
+
+const CARD_DIAGRAMS: Partial<Record<TheoryDiagramVariant, CardDiagramSpec>> = {
+  'subject-pronouns': { prefix: 'subjectPronouns', icons: [User, Users, CircleDot] },
+  'possessive-adjectives': { prefix: 'possessiveAdjectives', icons: [User, Users, CircleDot] },
+  'prepositions-of-place': { prefix: 'prepositionsOfPlace', icons: [MapPin, Target, ArrowRight] },
+  'this-that-these-those': { prefix: 'demonstratives', icons: [CircleDot, Target, Users] },
+  'object-pronouns': { prefix: 'objectPronouns', icons: [User, Users, CircleHelp] },
+  'plural-nouns': { prefix: 'pluralNouns', icons: [CircleDot, Repeat, Users] },
+  'adverbs-of-frequency': { prefix: 'frequencyAdverbs', icons: [Activity, Clock3, Repeat] },
+};
+
+const CARD_KEYS = ['first', 'second', 'third'] as const;
+
+const CARD_TONES = ['border-primary/30 bg-accent/60', 'border-warning/30 bg-warning/5', 'border bg-card'];
+
+const CARD_ICON_TONES = ['text-primary', 'text-warning', 'text-muted-foreground'];
+
+function CardDiagram({ spec }: { spec: CardDiagramSpec }) {
+  const { t: translate } = useTranslation('translation', { keyPrefix: 'theory.diagram' });
+  const t = translate as unknown as (key: string) => string;
+
+  return (
+    <section aria-label={t('label')} className='my-8 grid gap-3 sm:grid-cols-3'>
+      {CARD_KEYS.map((key, index) => {
+        const Icon = spec.icons[index];
+
+        return (
+          <div className={`rounded-2xl border p-4 ${CARD_TONES[index]}`} key={key}>
+            <Icon className={`size-5 ${CARD_ICON_TONES[index]}`} />
+            <p className='mt-3 text-xs text-muted-foreground'>{t(`${spec.prefix}.${key}`)}</p>
+            <p className='font-mono text-lg font-semibold'>{t(`${spec.prefix}.${key}Value`)}</p>
+            <p className='mt-2 text-xs leading-5 text-muted-foreground'>{t(`${spec.prefix}.${key}Example`)}</p>
+          </div>
+        );
+      })}
+    </section>
+  );
+}
 
 export function TheoryDiagram({ variant }: { variant: TheoryDiagramVariant }) {
   const { t } = useTranslation('translation', { keyPrefix: 'theory.diagram' });
+  const cardDiagram = CARD_DIAGRAMS[variant];
+
+  if (cardDiagram) {
+    return <CardDiagram spec={cardDiagram} />;
+  }
 
   if (variant === 'present-simple') {
     return (

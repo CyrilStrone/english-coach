@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import { extractTheoryHeadings } from './theory.registry';
+import { THEORY_DIAGRAM_VARIANTS } from './theory-diagram';
+
+const theoryModules = import.meta.glob('../topics/catalog/*.theory.*.md', {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+}) as Record<string, string>;
 
 describe('theory headings', () => {
   it('extracts h2/h3 headings and ignores fenced code', () => {
@@ -40,5 +47,15 @@ describe('theory headings', () => {
       { id: 'first', text: 'First', level: 2 },
       { id: 'second', text: 'Second', level: 3 },
     ]);
+  });
+
+  it('only uses known diagram fences in theory files', () => {
+    const known = new Set<string>(THEORY_DIAGRAM_VARIANTS);
+
+    for (const [path, markdown] of Object.entries(theoryModules)) {
+      for (const match of markdown.matchAll(/```theory-([a-z-]+)/g)) {
+        expect(known.has(match[1]), `${path} uses an unknown diagram: ${match[1]}`).toBe(true);
+      }
+    }
   });
 });

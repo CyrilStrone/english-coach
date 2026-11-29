@@ -738,6 +738,83 @@
         "indefiniteExample": "I saw a dog.",
         "definiteExample": "The dog was friendly.",
         "zeroExample": "Dogs are friendly."
+      },
+      "subjectPronouns": {
+        "first": "Один человек",
+        "firstValue": "I / you / he / she / it",
+        "firstExample": "I am a student.",
+        "second": "Несколько человек",
+        "secondValue": "we / you / they",
+        "secondExample": "We are students.",
+        "third": "Предмет, животное, погода",
+        "thirdValue": "it",
+        "thirdExample": "It is cold today."
+      },
+      "possessiveAdjectives": {
+        "first": "Я и ты",
+        "firstValue": "my / your",
+        "firstExample": "This is my book.",
+        "second": "Он, она, оно",
+        "secondValue": "his / her / its",
+        "secondExample": "Her name is Anna.",
+        "third": "Мы и они",
+        "thirdValue": "our / their",
+        "thirdExample": "Their house is big."
+      },
+      "prepositionsOfPlace": {
+        "first": "Внутри и на поверхности",
+        "firstValue": "in / on",
+        "firstExample": "The keys are in the bag.",
+        "second": "У точки или места",
+        "secondValue": "at / near",
+        "secondExample": "She is at the door.",
+        "third": "Рядом и между",
+        "thirdValue": "next to / between",
+        "thirdExample": "The shop is next to the bank."
+      },
+      "demonstratives": {
+        "first": "Один, рядом",
+        "firstValue": "this",
+        "firstExample": "This book is mine.",
+        "second": "Один, далеко",
+        "secondValue": "that",
+        "secondExample": "That house is old.",
+        "third": "Несколько",
+        "thirdValue": "these / those",
+        "thirdExample": "These shoes are new."
+      },
+      "objectPronouns": {
+        "first": "После глагола",
+        "firstValue": "me / him / her",
+        "firstExample": "Call me, please.",
+        "second": "Предметы",
+        "secondValue": "it / them",
+        "secondExample": "I like them.",
+        "third": "После предлога",
+        "thirdValue": "us / them",
+        "thirdExample": "This gift is for us."
+      },
+      "pluralNouns": {
+        "first": "Обычное -s",
+        "firstValue": "cat → cats",
+        "firstExample": "Two cats are here.",
+        "second": "-es и -ies",
+        "secondValue": "box → boxes",
+        "secondExample": "The babies are sleeping.",
+        "third": "Особые формы",
+        "thirdValue": "child → children",
+        "thirdExample": "Two children are at school."
+      },
+      "frequencyAdverbs": {
+        "first": "Перед глаголом",
+        "firstValue": "always / usually",
+        "firstExample": "I always drink coffee.",
+        "second": "После be",
+        "secondValue": "is always / are never",
+        "secondExample": "She is always late.",
+        "third": "От 100% до 0%",
+        "thirdValue": "always → never",
+        "thirdExample": "He never drinks coffee."
       }
     },
     "empty": "Для этой темы пока нет теории.",

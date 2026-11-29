@@ -3,7 +3,7 @@ import ReactMarkdown, { type Components } from 'react-markdown';
 import rehypeSlug from 'rehype-slug';
 import remarkGfm from 'remark-gfm';
 
-import { TheoryDiagram, type TheoryDiagramVariant } from './theory-diagram';
+import { isTheoryDiagramVariant, TheoryDiagram } from './theory-diagram';
 
 const components: Components = {
   h2: ({ node, children, ...props }) => {
@@ -109,12 +109,10 @@ const components: Components = {
 
     if (isValidElement<{ className?: string }>(child)) {
       const className = child.props.className ?? '';
-      const diagram = className.match(
-        /language-theory-(timeline|branches|present-simple|articles|have-got|present-continuous|past-simple|past-continuous|present-perfect|present-perfect-continuous|past-perfect|past-perfect-continuous)/,
-      );
+      const diagram = className.match(/language-theory-([a-z-]+)/)?.[1];
 
-      if (diagram) {
-        return <TheoryDiagram variant={diagram[1] as TheoryDiagramVariant} />;
+      if (diagram && isTheoryDiagramVariant(diagram)) {
+        return <TheoryDiagram variant={diagram} />;
       }
     }
 

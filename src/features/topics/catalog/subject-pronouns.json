@@ -1,0 +1,71 @@
+{
+  "id": "subject-pronouns",
+  "version": 1,
+  "level": "A1",
+  "title": {
+    "ru-RU": "Личные местоимения (I, you, he…)",
+    "en-US": "Subject Pronouns"
+  },
+  "description": {
+    "ru-RU": "I, you, he, she, it, we, they — кто выполняет действие и где стоит местоимение.",
+    "en-US": "I, you, he, she, it, we, they: who does the action and where the pronoun goes."
+  },
+  "rules": [
+    {
+      "id": "subject-pronouns-set",
+      "name": "I, you, he, she, it, we, they",
+      "summary": "A subject pronoun replaces the person or thing that does the action. It goes before the verb.",
+      "keyPoints": [
+        "I / you / he / she / it for one person or thing",
+        "we / you / they for more than one",
+        "the subject pronoun comes before the verb",
+        "you is the same for one person and for many"
+      ],
+      "examples": ["I am a student.", "You are my friend.", "He works here.", "They live in London."]
+    },
+    {
+      "id": "subject-pronouns-gender",
+      "name": "he, she, it",
+      "summary": "Use he for a man or a boy, she for a woman or a girl, and it for a thing or an animal.",
+      "keyPoints": [
+        "he = male person",
+        "she = female person",
+        "it = thing, animal, weather, time, date",
+        "the verb after he / she / it takes -s in Present Simple"
+      ],
+      "examples": ["He is my brother.", "She is a doctor.", "It is a small cat.", "It is cold today."]
+    },
+    {
+      "id": "subject-pronouns-group",
+      "name": "we, you, they",
+      "summary": "We includes the speaker and other people. They replaces other people or things.",
+      "keyPoints": [
+        "we = I + other people",
+        "they = other people or things",
+        "you can mean one person or a group",
+        "use they for people and for things"
+      ],
+      "examples": ["We are a family.", "You are welcome.", "They are my friends.", "They are new shoes."]
+    }
+  ],
+  "generation": {
+    "writing": {
+      "tasks": 3,
+      "minWordsPerTask": 20
+    },
+    "cloze": {
+      "exercises": 5,
+      "blanksPerExercise": 2,
+      "distractorsPerExercise": 2
+    }
+  },
+  "answerBank": ["I", "you", "he", "she", "it", "we", "they"],
+  "promptNotes": [
+    "Cloze blanks must ask for a subject pronoun only, not for a possessive or object pronoun.",
+    "Do not create blanks where more than one pronoun is grammatically possible.",
+    "Use everyday A1 situations: family, school, work, friends, weather.",
+    "Include at least one sentence with it for weather or time.",
+    "Distractors must be clearly wrong in the specific sentence, for example he/she or we/they.",
+    "Keep the verbs simple: be, have, like, work, live, play, go."
+  ]
+}

@@ -5,9 +5,9 @@ import { describe, expect, it } from 'vitest';
 import type { SyncData } from './sync.schema';
 import { decideSyncAction, decodeBase64, encodeBase64, hashSyncData, isSyncDataEmpty } from './sync.utils';
 
-function emptyData(): SyncData {
+function emptyData(now = '2026-01-01T00:00:00.000Z'): SyncData {
   return {
-    settings: createDefaultSettings(),
+    settings: createDefaultSettings(now),
     tests: [],
     attempts: [],
     cardSessions: [],
