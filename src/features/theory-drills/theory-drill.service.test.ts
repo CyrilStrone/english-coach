@@ -114,6 +114,24 @@ describe('mapTheoryDrill', () => {
     expect(() => mapTheoryDrill(invalid, input)).toThrow(AiServiceError);
   });
 
+  it('rejects a cloze whose options are all frequency adverbs', () => {
+    const ambiguous = {
+      tasks: [
+        {
+          type: 'cloze' as const,
+          sentence: 'She {{blank}} walks to work.',
+          answer: 'usually',
+          distractors: ['sometimes', 'never', 'always'],
+          explanation: 'test',
+        },
+        transformTask,
+        ruleTask,
+      ],
+    };
+
+    expect(() => mapTheoryDrill(ambiguous, input)).toThrow(AiServiceError);
+  });
+
   it('rejects a cloze without exactly one placeholder', () => {
     const invalid = {
       tasks: [{ ...clozeTask, sentence: 'She has lost her key.' }, transformTask, ruleTask],

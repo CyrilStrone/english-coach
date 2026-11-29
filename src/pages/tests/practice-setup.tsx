@@ -10,15 +10,7 @@ import { Badge } from '@local/components/ui/badge';
 import { Button } from '@local/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@local/components/ui/card';
 import { Label } from '@local/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-} from '@local/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@local/components/ui/select';
 import { Separator } from '@local/components/ui/separator';
 import { useOnlineStatus } from '@local/core/hooks/use-online-status';
 import { fromTestStatus } from '@local/features/activity/activity.status';
@@ -29,6 +21,7 @@ import { buildTopicProgress, getSuggestedTopics } from '@local/features/progress
 import { isApiKeyRequired, toProviderConfig } from '@local/features/settings/settings.utils';
 import { readApiKey } from '@local/features/storage/api-key';
 import { useStorage } from '@local/features/storage/storage.provider';
+import { TopicSelect } from '@local/features/topics/topic-select';
 import { getTopic, TOPICS } from '@local/features/topics/topics.registry';
 import { TOPIC_LEVELS, type TopicLevel } from '@local/features/topics/topics.schema';
 import { formatDate, localizedText } from '@local/lib/utils';
@@ -234,28 +227,12 @@ export function PracticeSetup() {
                 </CardTitle>
                 <CardDescription>{t('topic.description')}</CardDescription>
               </div>
-              <Select onValueChange={handleSelectTopic} value={selectedTopicId}>
-                <SelectTrigger aria-label={t('topic.choose')} className='w-full sm:w-64' size='sm'>
-                  <SelectValue placeholder={t('topic.choose')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {TOPIC_LEVELS.map((item) => {
-                    const topics = TOPICS.filter((entry) => entry.level === item);
-                    if (topics.length === 0) return null;
-
-                    return (
-                      <SelectGroup key={item}>
-                        <SelectLabel>{item}</SelectLabel>
-                        {topics.map((entry) => (
-                          <SelectItem key={entry.id} value={entry.id}>
-                            {localizedText(entry.title, i18n.language)}
-                          </SelectItem>
-                        ))}
-                      </SelectGroup>
-                    );
-                  })}
-                </SelectContent>
-              </Select>
+              <TopicSelect
+                ariaLabel={t('topic.choose')}
+                onValueChange={handleSelectTopic}
+                placeholder={t('topic.choose')}
+                value={selectedTopicId}
+              />
             </div>
           </CardHeader>
           <CardContent className='space-y-4'>

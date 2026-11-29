@@ -22,6 +22,18 @@ function normalize(value: string) {
   return value.trim().toLowerCase().replace(/\s+/g, ' ');
 }
 
+const FREQUENCY_ADVERBS = new Set([
+  'always',
+  'usually',
+  'often',
+  'sometimes',
+  'occasionally',
+  'seldom',
+  'rarely',
+  'hardly ever',
+  'never',
+]);
+
 function placeholders(text: string) {
   return [...text.matchAll(/\{\{blank\}\}/g)].length;
 }
@@ -75,6 +87,11 @@ export function mapTheoryDrill(raw: AiTheoryDrill, input: TheoryDrillInput): The
       assert(
         !task.distractors.some((item) => normalize(item) === normalize(task.answer)),
         'Cloze distractors must not repeat the answer.',
+      );
+      const frequencyOptions = normalizedOptions.filter((option) => FREQUENCY_ADVERBS.has(option));
+      assert(
+        frequencyOptions.length <= 1,
+        'A cloze with several frequency adverbs is ambiguous: the sentence would accept more than one answer. Use a transform or rule task instead.',
       );
 
       return {
@@ -210,7 +227,7 @@ export async function generateTheoryDrill(
 The previous attempt was rejected by validation:
 ${lastError.detail ?? lastError.message}
 
-Return a corrected drill with exactly one cloze, one transform, and one explain task.`;
+Return a corrected drill that follows all task rules above, includes at least one rule task, and removes any ambiguous cloze.`;
     }
   }
 

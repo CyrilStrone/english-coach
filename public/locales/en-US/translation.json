@@ -2,6 +2,7 @@
   "app": {
     "name": "English Coach",
     "tagline": "Practice English with AI",
+    "loading": "Loading…",
     "localOnly": "Tests, cards, and results are stored only in this browser."
   },
   "nav": {
@@ -24,7 +25,7 @@
   },
   "sync": {
     "title": "Git sync",
-    "description": "Manual sync of all data with a private GitHub repository.",
+    "description": "Sync all data with a private GitHub repository, manually or automatically.",
     "repo": "Repository",
     "repoHint": "Private repositories available to the token.",
     "branch": "Branch",
@@ -49,10 +50,27 @@
     "alreadySynced": "Already in sync.",
     "pushed": "Local data pushed to GitHub.",
     "pulled": "Data pulled from GitHub.",
+    "auto": {
+      "title": "Auto-sync",
+      "description": "Let sync run on its own, without the button.",
+      "onLaunch": "On launch",
+      "onLaunchHint": "Once when the app opens.",
+      "onEvent": "On events",
+      "onEventHint": "After creating, finishing, or leaving a test, deck, or theory review.",
+      "disabled": "Connect a repository and token first."
+    },
+    "error": {
+      "title": "Sync error",
+      "text": "The data could not be synced. Check your connection and GitHub settings.",
+      "dismiss": "Got it"
+    },
     "errors": {
       "noSettings": "No local settings to sync.",
       "privateRepo": "The repository must be private.",
-      "noRepos": "The token has no available private repositories."
+      "noRepos": "The token has no available private repositories.",
+      "offline": "No internet connection.",
+      "notConfigured": "Sync is not configured yet.",
+      "fileChanged": "The GitHub file changed during sync. Try again."
     },
     "setup": {
       "title": "How to connect",
@@ -72,7 +90,7 @@
     },
     "how": {
       "title": "How it works",
-      "noAuto": "Sync runs only when you press the button. There is no auto-sync.",
+      "auto": "Auto-sync, when enabled, runs on launch and after creating, finishing, or leaving a test, deck, or theory review.",
       "conflict": "If both sides changed, you choose whether to replace local with remote or the other way around.",
       "apiKey": "The AI API key is not synced. Re-enter it on a new device."
     }
@@ -138,8 +156,10 @@
   },
   "theme": {
     "toggle": "Toggle theme",
+    "title": "Theme",
     "light": "Light",
-    "dark": "Dark"
+    "dark": "Dark",
+    "system": "System"
   },
   "offline": {
     "title": "You are offline",

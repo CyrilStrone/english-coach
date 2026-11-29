@@ -4,6 +4,19 @@
     <title><%= title %></title>
     <meta charset="UTF-8" />
     <meta name="theme-color" content="<%= themeColor %>" />
+    <script>
+      (() => {
+        try {
+          const saved = localStorage.getItem('english-coach:theme');
+          const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const dark = saved === 'dark' || (saved !== 'light' && systemDark);
+          document.documentElement.classList.toggle('dark', dark);
+          document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+        } catch {
+          /* ignore blocked storage */
+        }
+      })();
+    </script>
     <meta name="robots" content="<%= robotsMeta %>" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no" />
     <link rel="shortcut icon" href="<%= icon64Fav %>" />

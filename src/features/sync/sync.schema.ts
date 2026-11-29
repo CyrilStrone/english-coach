@@ -30,6 +30,11 @@ export const SyncConfigSchema = z.object({
   token: z.string().min(1),
 });
 
+export const SyncPreferencesSchema = z.object({
+  autoOnLaunch: z.boolean().default(false),
+  autoOnEvent: z.boolean().default(false),
+});
+
 export const SyncStateSchema = z.object({
   lastLocalHash: z.string(),
   lastRemoteHash: z.string(),
@@ -40,4 +45,5 @@ export const SyncStateSchema = z.object({
 export type SyncData = z.infer<typeof SyncDataSchema>;
 export type SyncFile = z.infer<typeof SyncFileSchema>;
 export type SyncConfig = z.infer<typeof SyncConfigSchema>;
+export type SyncPreferences = z.infer<typeof SyncPreferencesSchema>;
 export type SyncState = z.infer<typeof SyncStateSchema>;

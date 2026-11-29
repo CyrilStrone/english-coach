@@ -15,6 +15,7 @@ import { Badge } from '@local/components/ui/badge';
 import { Button } from '@local/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@local/components/ui/card';
 import { Textarea } from '@local/components/ui/textarea';
+import { useRunActivity } from '@local/contexts/context-run-activity';
 import { type AiErrorCode, AiServiceError, asAiErrorCode } from '@local/features/ai/ai.errors';
 import { evaluateWriting } from '@local/features/ai/ai.service';
 import {
@@ -27,6 +28,7 @@ import {
 import { toProviderConfig } from '@local/features/settings/settings.utils';
 import { readApiKey } from '@local/features/storage/api-key';
 import { useStorage } from '@local/features/storage/storage.provider';
+import { notifySyncEvent } from '@local/features/sync/sync.events';
 import { getFilledBlankCount, getTestBlankCount, gradeCloze } from '@local/features/tests/cloze';
 import { ClozeExerciseCard } from '@local/features/tests/cloze-exercise';
 import type { Attempt, TestAnswers } from '@local/features/tests/test.schema';
@@ -63,6 +65,9 @@ export function PageTestRunner() {
   const test = useMemo(() => (testRows ?? []).find((row) => row.id === testId) ?? null, [testId, testRows]);
   const testEntityId = test?.id;
   const testStatus = test?.status;
+  const testStatusRef = useRef(testStatus);
+  testStatusRef.current = testStatus;
+  useRunActivity(testStatus === 'in_progress');
   const topic = test ? getTopic(test.topicId) : undefined;
   const [answers, setAnswers] = useState<TestAnswers>(emptyAnswers);
   const [hydrated, setHydrated] = useState(false);
@@ -114,6 +119,12 @@ export function PageTestRunner() {
 
   useEffect(() => {
     return () => abortRef.current?.abort();
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (testStatusRef.current === 'in_progress') notifySyncEvent();
+    };
   }, []);
 
   if (!test) {

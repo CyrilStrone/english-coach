@@ -51,8 +51,8 @@ export function ProviderTheme(props: ThemeProviderProps) {
   }, []);
 
   const value = useMemo(
-    () => ({ theme, resolvedTheme, setTheme, toggleTheme }),
-    [resolvedTheme, setTheme, theme, toggleTheme],
+    () => ({ theme, resolvedTheme, systemTheme, setTheme, toggleTheme }),
+    [resolvedTheme, setTheme, systemTheme, theme, toggleTheme],
   );
 
   return <ThemeContext.Provider value={value}>{props.children}</ThemeContext.Provider>;

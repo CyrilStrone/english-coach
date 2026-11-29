@@ -1,6 +1,14 @@
-import { type SyncConfig, SyncConfigSchema, type SyncState, SyncStateSchema } from './sync.schema';
+import {
+  type SyncConfig,
+  SyncConfigSchema,
+  type SyncPreferences,
+  SyncPreferencesSchema,
+  type SyncState,
+  SyncStateSchema,
+} from './sync.schema';
 
 const CONFIG_KEY = 'english-coach:git-sync:v1';
+const PREFERENCES_KEY = 'english-coach:git-sync-preferences:v1';
 const STATE_KEY = 'english-coach:git-sync-state:v1';
 const DEVICE_KEY = 'english-coach:device-id';
 
@@ -9,6 +17,11 @@ const DEFAULT_CONFIG: SyncConfig = {
   branch: 'main',
   path: 'english-coach-data.json',
   token: '',
+};
+
+const DEFAULT_PREFERENCES: SyncPreferences = {
+  autoOnLaunch: false,
+  autoOnEvent: false,
 };
 
 export function readSyncConfig(): SyncConfig {
@@ -25,6 +38,26 @@ export function readSyncConfig(): SyncConfig {
 
 export function writeSyncConfig(config: SyncConfig) {
   window.localStorage.setItem(CONFIG_KEY, JSON.stringify(SyncConfigSchema.parse(config)));
+}
+
+export function isSyncConfigValid(config: SyncConfig) {
+  return Boolean(config.repo.includes('/') && config.branch.trim() && config.path.trim() && config.token.trim());
+}
+
+export function readSyncPreferences(): SyncPreferences {
+  try {
+    const raw = window.localStorage.getItem(PREFERENCES_KEY);
+    if (!raw) return DEFAULT_PREFERENCES;
+    const parsed = SyncPreferencesSchema.safeParse(JSON.parse(raw));
+    if (!parsed.success) return DEFAULT_PREFERENCES;
+    return { ...DEFAULT_PREFERENCES, ...parsed.data };
+  } catch {
+    return DEFAULT_PREFERENCES;
+  }
+}
+
+export function writeSyncPreferences(preferences: SyncPreferences) {
+  window.localStorage.setItem(PREFERENCES_KEY, JSON.stringify(SyncPreferencesSchema.parse(preferences)));
 }
 
 export function readSyncState(): SyncState | null {

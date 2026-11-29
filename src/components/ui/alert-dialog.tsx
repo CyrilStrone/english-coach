@@ -52,7 +52,7 @@ function AlertDialogHeader({ className, ...props }: React.ComponentProps<'div'>)
 function AlertDialogFooter({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
-      className={cn('flex min-w-0 flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:justify-end', className)}
+      className={cn('flex min-w-0 flex-col-reverse gap-2 sm:flex-row sm:flex-nowrap sm:justify-end', className)}
       data-slot='alert-dialog-footer'
       {...props}
     />

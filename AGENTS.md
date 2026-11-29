@@ -71,7 +71,7 @@ npm run build
 - `src/features/topics/catalog/` — JSON topic definitions and `.theory.*.md` content
 - `src/features/ai/` — provider client, prompts, schemas and AI service
 - `src/features/storage/` — TanStack DB collections and API-key storage
-- `src/features/sync/` — manual Git snapshot, GitHub contents API and conflict handling
+- `src/features/sync/` — manual and optional automatic Git snapshot, GitHub contents API and conflict handling
 - `src/features/tests/` — test schemas, cloze helpers and components
 - `src/features/cards/` — card deck schemas, generation, local grading and recall stats
 - `src/features/theory/` — Markdown rendering, native theory diagrams and theory registry
@@ -120,7 +120,10 @@ Rules:
 - `tests` and `attempts` use IndexedDB collections.
 - `cardSessions` uses an IndexedDB collection and never changes attempt mastery. It keeps a deck snapshot so the same cards can be replayed.
 - `theoryDrills` caches generated section drills; `theorySessions` stores review runs with a task snapshot for replay.
-- Git sync is manual only. A snapshot contains every collection except the AI API key; the GitHub token is stored separately and never synced. Reject public repositories.
+- Git sync is manual by default, with optional auto-sync on launch and on meaningful local events. Auto-sync is centralized in `sync.provider.tsx`; pages must not call GitHub sync directly. Toggles are per-device and stored outside the snapshot. A snapshot contains every collection except the AI API key; the GitHub token is stored separately and never synced. Reject public repositories.
+- Auto-sync reacts only to generated tests, decks, drills, saved attempts, and finished or left runs. Deletes are ignored so clearing local data cannot wipe the remote snapshot.
+- Sync errors and conflicts never interrupt a run. Keep the dialog closed while `useIsRunActive()` is true, then show it afterwards; auto-sync and its retries pause until the dialog is resolved.
+- Event-triggered auto-sync stays quiet: the brand shows the loading state, but it does not add success toasts.
 - Do not put the API key in TanStack DB, exports, logs, or generated tests.
 - Keep the topic result derived from the latest attempt rather than duplicating it in a second collection.
 - Validate all AI-generated rows with Zod before inserting them.
@@ -185,7 +188,7 @@ Rules:
 - Keep text entry controls at 16px (`text-base`) so mobile browsers never zoom on focus.
 - Drag-and-drop tasks must have a click fallback.
 - Keep mobile navigation and desktop sidebar behavior intact.
-- Respect light and dark themes.
+- Respect light, dark, and system themes. System is the default; light/dark switches use the Polygon Gradient transition and fall back to an instant change with reduced motion.
 - Do not animate route content changes; pages switch instantly.
 - Do not animate the sidebar or header during route transitions.
 - Do not add shared-element morphing for titles or cards.

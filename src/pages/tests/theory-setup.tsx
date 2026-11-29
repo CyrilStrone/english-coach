@@ -10,17 +10,9 @@ import { Badge } from '@local/components/ui/badge';
 import { Button } from '@local/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@local/components/ui/card';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@local/components/ui/collapsible';
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-} from '@local/components/ui/select';
 import { Separator } from '@local/components/ui/separator';
 import { Textarea } from '@local/components/ui/textarea';
+import { useRunActivity } from '@local/contexts/context-run-activity';
 import { useOnlineStatus } from '@local/core/hooks/use-online-status';
 import { fromSessionStatus } from '@local/features/activity/activity.status';
 import { type AiErrorCode, AiServiceError, asAiErrorCode } from '@local/features/ai/ai.errors';
@@ -48,8 +40,8 @@ import {
   generateTheoryDrill,
   theoryDrillId,
 } from '@local/features/theory-drills/theory-drill.service';
+import { TopicSelect } from '@local/features/topics/topic-select';
 import { getTopic, TOPICS } from '@local/features/topics/topics.registry';
-import { TOPIC_LEVELS } from '@local/features/topics/topics.schema';
 import { cn, formatDate, localizedText } from '@local/lib/utils';
 
 import { useLiveQuery } from '@tanstack/react-db';
@@ -99,6 +91,7 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
   );
 
   const [phase, setPhase] = useState<Phase>('setup');
+  useRunActivity(phase !== 'setup');
   const [activeSection, setActiveSection] = useState<TheorySection | null>(null);
   const [activeTasks, setActiveTasks] = useState<TheoryTask[]>([]);
   const [activeProvider, setActiveProvider] = useState<{ providerLabel: string; model: string } | null>(null);
@@ -877,28 +870,12 @@ export function TheorySetup({ onRunningChange }: { onRunningChange?: (running: b
                 </CardTitle>
                 <CardDescription>{t('setup.description', { count: THEORY_DRILL_RECOMMENDED_TASKS })}</CardDescription>
               </div>
-              <Select onValueChange={handleSelectTopic} value={selectedTopicId}>
-                <SelectTrigger aria-label={t('setup.chooseTopic')} className='w-full sm:w-64' size='sm'>
-                  <SelectValue placeholder={t('setup.chooseTopic')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {TOPIC_LEVELS.map((level) => {
-                    const levelTopics = TOPICS.filter((item) => item.level === level);
-                    if (levelTopics.length === 0) return null;
-
-                    return (
-                      <SelectGroup key={level}>
-                        <SelectLabel>{level}</SelectLabel>
-                        {levelTopics.map((item) => (
-                          <SelectItem key={item.id} value={item.id}>
-                            {localizedText(item.title, i18n.language)}
-                          </SelectItem>
-                        ))}
-                      </SelectGroup>
-                    );
-                  })}
-                </SelectContent>
-              </Select>
+              <TopicSelect
+                ariaLabel={t('setup.chooseTopic')}
+                onValueChange={handleSelectTopic}
+                placeholder={t('setup.chooseTopic')}
+                value={selectedTopicId}
+              />
             </div>
           </CardHeader>
           {topic && (
