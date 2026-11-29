@@ -1,5 +1,3 @@
-import { ActivityStatusBadge } from '@local/components/activity-status-badge';
-import { HistoryCard, HistoryRow } from '@local/components/history-row';
 import { MasteryBadge } from '@local/components/mastery-badge';
 import { PageHeader } from '@local/components/page-header';
 import { Badge } from '@local/components/ui/badge';
@@ -10,8 +8,11 @@ import { Progress } from '@local/components/ui/progress';
 import { fromSessionStatus, fromTestStatus } from '@local/features/activity/activity.status';
 import { buildCardProgress, getOverallRecall, summarizeCardSessions } from '@local/features/cards/cards.progress';
 import { buildTopicProgress } from '@local/features/progress/progress';
+import { ProgressHistoryCard, type ProgressHistoryItem } from '@local/features/progress/progress-history';
 import { getOverallMastery, isReviewDue } from '@local/features/scoring/scoring';
 import { useStorage } from '@local/features/storage/storage.provider';
+import { getFilledBlankCount, getTestBlankCount } from '@local/features/tests/cloze';
+import type { GeneratedTest } from '@local/features/tests/test.schema';
 import { TOPICS } from '@local/features/topics/topics.registry';
 import { cn, formatDate, formatDuration, localizedText } from '@local/lib/utils';
 
@@ -40,6 +41,15 @@ const STATUS_VARIANT = {
   mastered: 'success',
   due: 'warning',
 } as const;
+
+function testDraftProgress(test: GeneratedTest) {
+  const writingFilled = test.writingTasks.filter(
+    (task) => (test.draft?.writing[task.id] ?? '').trim().length > 0,
+  ).length;
+  const clozeFilled = getFilledBlankCount(test, test.draft?.cloze ?? {});
+
+  return { filled: writingFilled + clozeFilled, total: test.writingTasks.length + getTestBlankCount(test) };
+}
 
 function MiniTrend({ scores }: { scores: number[] }) {
   if (scores.length === 0) return null;
@@ -202,6 +212,111 @@ export function PageProgress() {
     : theorySessionList;
   const shownTheorySessions = filteredTheorySessions.slice(0, theoryLimit);
   const latestAttempt = allAttempts[0];
+
+  const testHistoryItems: ProgressHistoryItem[] = [
+    ...shownUnfinishedTests.map((test) => {
+      const topic = TOPICS.find((item) => item.id === test.topicId);
+      const draft = testDraftProgress(test);
+
+      return {
+        id: test.id,
+        meta: (
+          <>
+            {formatDate(test.createdAt, i18n.language, { dateStyle: 'medium', timeStyle: 'short' })}
+            {draft.total > 0 && <> · {t('testsHistory.progress', { done: draft.filled, total: draft.total })}</>}
+          </>
+        ),
+        onSelect: () => void navigate({ params: { testId: test.id }, to: '/tests/$testId' }),
+        status: fromTestStatus(test.status),
+        title: topic ? localizedText(topic.title, i18n.language) : test.title,
+      };
+    }),
+    ...shownAttempts.map((attempt) => {
+      const topic = TOPICS.find((item) => item.id === attempt.topicId);
+
+      return {
+        id: attempt.id,
+        meta: `${formatDate(attempt.completedAt, i18n.language, {
+          dateStyle: 'medium',
+          timeStyle: 'short',
+        })} · ${formatDuration(attempt.durationSec, i18n.language)}`,
+        onSelect: () => void navigate({ params: { attemptId: attempt.id }, to: '/progress/attempts/$attemptId' }),
+        status: 'completed' as const,
+        title: topic ? localizedText(topic.title, i18n.language) : attempt.topicId,
+        value: (
+          <span className='text-right'>
+            <span className='block text-base font-semibold tabular-nums'>{attempt.totalScore}</span>
+            <span className='block text-[10px] text-muted-foreground'>
+              {tResult('writing')} {attempt.writingResult.score} · {tResult('cloze')} {attempt.clozeResult.score}
+            </span>
+          </span>
+        ),
+      };
+    }),
+  ];
+
+  const cardHistoryItems: ProgressHistoryItem[] = shownCardSessions.map((session) => {
+    const titles = session.topicIds
+      .map((topicId) => TOPICS.find((topic) => topic.id === topicId))
+      .filter((topic): topic is (typeof TOPICS)[number] => Boolean(topic))
+      .map((topic) => localizedText(topic.title, i18n.language));
+    const status = fromSessionStatus(session.status);
+
+    return {
+      id: session.id,
+      meta: (
+        <>
+          {formatDate(session.completedAt, i18n.language, { dateStyle: 'medium', timeStyle: 'short' })}
+          {' · '}
+          {status === 'completed'
+            ? t('cardsCount', { count: session.cardCount })
+            : t('cardsHistory.progress', {
+                done: session.cardCount,
+                total: session.deck?.cards.length ?? session.cardCount,
+              })}
+        </>
+      ),
+      onSelect: () => {
+        if (status === 'completed') {
+          void navigate({ params: { sessionId: session.id }, to: '/progress/cards/$sessionId' });
+          return;
+        }
+
+        void navigate({ to: '/tests', search: { type: 'cards', topic: session.topicIds[0], session: session.id } });
+      },
+      status,
+      title: session.mode === 'review' ? t('cardsHistory.review') : titles.join(', ') || session.mode,
+      value: <span className='text-sm font-semibold tabular-nums'>{session.score}%</span>,
+    };
+  });
+
+  const theoryHistoryItems: ProgressHistoryItem[] = shownTheorySessions.map((session) => {
+    const status = fromSessionStatus(session.status);
+
+    return {
+      id: session.id,
+      meta: (
+        <>
+          {formatDate(session.completedAt, i18n.language, { dateStyle: 'medium', timeStyle: 'short' })}
+          {' · '}
+          {status === 'completed'
+            ? t('theoryHistory.tasks', { count: session.taskCount })
+            : t('theoryHistory.progress', { done: session.results.length, total: session.taskCount })}
+        </>
+      ),
+      onSelect: () => {
+        if (status === 'completed') {
+          void navigate({ params: { sessionId: session.id }, to: '/progress/theory/$sessionId' });
+          return;
+        }
+
+        void navigate({ to: '/tests', search: { type: 'theory', topic: session.topicId, session: session.id } });
+      },
+      status,
+      title: session.sectionTitle,
+      value: <span className='text-sm font-semibold tabular-nums'>{session.score}%</span>,
+    };
+  });
 
   const toggleTopic = (topicId: string) => {
     setSelectedTopicId((current) => (current === topicId ? null : topicId));
@@ -406,7 +521,7 @@ export function PageProgress() {
             </div>
           )}
 
-          <HistoryCard
+          <ProgressHistoryCard
             description={t('attemptsHint')}
             empty={selectedTopic ? t('testsHistory.emptyTopic') : t('testsHistory.empty')}
             emptyAction={
@@ -434,56 +549,11 @@ export function PageProgress() {
               ) : undefined
             }
             icon={ChartNoAxesColumn}
-            isEmpty={filteredUnfinishedTests.length === 0 && filteredAttempts.length === 0}
+            items={testHistoryItems}
             title={t('attempts')}
-          >
-            {shownUnfinishedTests.map((test) => {
-              const topic = TOPICS.find((item) => item.id === test.topicId);
+          />
 
-              return (
-                <HistoryRow
-                  badge={<ActivityStatusBadge status={fromTestStatus(test.status)} />}
-                  key={test.id}
-                  meta={formatDate(test.createdAt, i18n.language, { dateStyle: 'medium', timeStyle: 'short' })}
-                  onSelect={() => void navigate({ params: { testId: test.id }, to: '/tests/$testId' })}
-                  title={topic ? localizedText(topic.title, i18n.language) : test.title}
-                  value={
-                    <span className='text-sm text-muted-foreground'>
-                      {test.status === 'in_progress' ? t('unfinished.continue') : tCommon('start')}
-                    </span>
-                  }
-                />
-              );
-            })}
-            {shownAttempts.map((attempt) => {
-              const topic = TOPICS.find((item) => item.id === attempt.topicId);
-
-              return (
-                <HistoryRow
-                  key={attempt.id}
-                  meta={`${formatDate(attempt.completedAt, i18n.language, {
-                    dateStyle: 'medium',
-                    timeStyle: 'short',
-                  })} · ${formatDuration(attempt.durationSec, i18n.language)}`}
-                  onSelect={() =>
-                    void navigate({ params: { attemptId: attempt.id }, to: '/progress/attempts/$attemptId' })
-                  }
-                  title={topic ? localizedText(topic.title, i18n.language) : attempt.topicId}
-                  value={
-                    <span className='text-right'>
-                      <span className='block text-base font-semibold tabular-nums'>{attempt.totalScore}</span>
-                      <span className='block text-[10px] text-muted-foreground'>
-                        {tResult('writing')} {attempt.writingResult.score} · {tResult('cloze')}{' '}
-                        {attempt.clozeResult.score}
-                      </span>
-                    </span>
-                  }
-                />
-              );
-            })}
-          </HistoryCard>
-
-          <HistoryCard
+          <ProgressHistoryCard
             description={t('cardsHistory.description')}
             empty={selectedTopic ? t('cardsHistory.emptyTopic') : t('cardsHistory.empty')}
             emptyAction={
@@ -511,58 +581,11 @@ export function PageProgress() {
               ) : undefined
             }
             icon={Layers}
-            isEmpty={filteredCardSessions.length === 0}
+            items={cardHistoryItems}
             title={t('cardsHistory.title')}
-          >
-            {shownCardSessions.map((session) => {
-              const titles = session.topicIds
-                .map((topicId) => TOPICS.find((topic) => topic.id === topicId))
-                .filter((topic): topic is (typeof TOPICS)[number] => Boolean(topic))
-                .map((topic) => localizedText(topic.title, i18n.language));
-              const status = fromSessionStatus(session.status);
+          />
 
-              return (
-                <HistoryRow
-                  badge={status === 'completed' ? undefined : <ActivityStatusBadge status={status} />}
-                  key={session.id}
-                  meta={
-                    <>
-                      {formatDate(session.completedAt, i18n.language, {
-                        dateStyle: 'medium',
-                        timeStyle: 'short',
-                      })}
-                      {' · '}
-                      {status === 'completed'
-                        ? t('cardsCount', { count: session.cardCount })
-                        : t('cardsHistory.progress', {
-                            done: session.cardCount,
-                            total: session.deck?.cards.length ?? session.cardCount,
-                          })}
-                    </>
-                  }
-                  onSelect={() => {
-                    if (status === 'completed') {
-                      void navigate({ params: { sessionId: session.id }, to: '/progress/cards/$sessionId' });
-                      return;
-                    }
-
-                    void navigate({
-                      to: '/tests',
-                      search: { type: 'cards', topic: session.topicIds[0], session: session.id },
-                    });
-                  }}
-                  title={session.mode === 'review' ? t('cardsHistory.review') : titles.join(', ') || session.mode}
-                  value={
-                    status === 'completed' ? (
-                      <span className='text-sm font-semibold tabular-nums'>{session.score}%</span>
-                    ) : undefined
-                  }
-                />
-              );
-            })}
-          </HistoryCard>
-
-          <HistoryCard
+          <ProgressHistoryCard
             description={t('theoryHistory.description')}
             empty={selectedTopic ? t('theoryHistory.emptyTopic') : t('theoryHistory.empty')}
             emptyAction={
@@ -590,52 +613,9 @@ export function PageProgress() {
               ) : undefined
             }
             icon={Brain}
-            isEmpty={filteredTheorySessions.length === 0}
+            items={theoryHistoryItems}
             title={t('theoryHistory.title')}
-          >
-            {shownTheorySessions.map((session) => {
-              const status = fromSessionStatus(session.status);
-
-              return (
-                <HistoryRow
-                  badge={status === 'completed' ? undefined : <ActivityStatusBadge status={status} />}
-                  key={session.id}
-                  meta={
-                    <>
-                      {formatDate(session.completedAt, i18n.language, {
-                        dateStyle: 'medium',
-                        timeStyle: 'short',
-                      })}
-                      {' · '}
-                      {status === 'completed'
-                        ? t('theoryHistory.tasks', { count: session.taskCount })
-                        : t('theoryHistory.progress', {
-                            done: session.results.length,
-                            total: session.taskCount,
-                          })}
-                    </>
-                  }
-                  onSelect={() => {
-                    if (status === 'completed') {
-                      void navigate({ params: { sessionId: session.id }, to: '/progress/theory/$sessionId' });
-                      return;
-                    }
-
-                    void navigate({
-                      to: '/tests',
-                      search: { type: 'theory', topic: session.topicId, session: session.id },
-                    });
-                  }}
-                  title={session.sectionTitle}
-                  value={
-                    status === 'completed' ? (
-                      <span className='text-sm font-semibold tabular-nums'>{session.score}%</span>
-                    ) : undefined
-                  }
-                />
-              );
-            })}
-          </HistoryCard>
+          />
         </div>
       </div>
     </div>

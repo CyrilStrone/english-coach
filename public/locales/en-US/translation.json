@@ -782,7 +782,8 @@
     "attemptsHint": "Checked tests and unfinished runs.",
     "testsHistory": {
       "empty": "No tests yet.",
-      "emptyTopic": "No tests for this topic yet."
+      "emptyTopic": "No tests for this topic yet.",
+      "progress": "{{done}} of {{total}}"
     },
     "filterTopic": "History for: {{topic}}",
     "allTopics": "All topics",

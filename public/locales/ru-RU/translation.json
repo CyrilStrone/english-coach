@@ -782,7 +782,8 @@
     "attemptsHint": "Проверенные тесты и незавершённые прохождения.",
     "testsHistory": {
       "empty": "Тестов пока нет.",
-      "emptyTopic": "По этой теме тестов пока нет."
+      "emptyTopic": "По этой теме тестов пока нет.",
+      "progress": "{{done}} из {{total}}"
     },
     "filterTopic": "История по теме: {{topic}}",
     "allTopics": "Все темы",
