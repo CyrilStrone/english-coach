@@ -12,7 +12,7 @@ const FORMATS: { id: TestType; icon: LucideIcon }[] = [
 ];
 
 /** One picker for the three practice formats. Every card shares the same height and anatomy. */
-export function TestFormatPicker({ value, locked }: { value: TestType; locked: boolean }) {
+export function TestFormatPicker() {
   const { t } = useTranslation('translation', { keyPrefix: 'tests' });
 
   return (
@@ -24,12 +24,11 @@ export function TestFormatPicker({ value, locked }: { value: TestType; locked: b
         {FORMATS.map(({ id, icon: Icon }) => (
           <TabsTrigger
             className={cn(
-              'group flex h-full min-w-0 flex-col items-start justify-start gap-2 rounded-2xl border border-border bg-card p-3 text-left whitespace-normal shadow-none transition-[border-color,background-color,box-shadow] outline-none disabled:opacity-50 sm:flex-row sm:items-center sm:gap-3 sm:p-4',
+              'group flex h-full min-w-0 flex-col items-start justify-start gap-2 rounded-2xl border border-border bg-card p-3 text-left whitespace-normal shadow-none transition-[border-color,background-color,box-shadow] outline-none sm:flex-row sm:items-center sm:gap-3 sm:p-4',
               'hover:border-primary/30 hover:bg-accent/20',
               'data-[state=active]:border-primary/50 data-[state=active]:bg-accent/40 data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-primary/10',
               id === 'theory' && 'col-span-2 max-sm:flex-row max-sm:items-center sm:col-span-1',
             )}
-            disabled={locked && id !== value}
             key={id}
             value={id}
           >
@@ -43,7 +42,6 @@ export function TestFormatPicker({ value, locked }: { value: TestType; locked: b
           </TabsTrigger>
         ))}
       </TabsList>
-      {locked && <p className='text-xs leading-5 text-muted-foreground'>{t('formatLocked')}</p>}
     </section>
   );
 }

@@ -46,10 +46,10 @@ export function PageTests() {
 
   return (
     <div className='space-y-6'>
-      <PageHeader description={t('subtitle')} title={t('title')} />
+      <PageHeader description={sectionRunning ? undefined : t('subtitle')} title={t('title')} />
 
       <Tabs className='gap-6' onValueChange={(value) => handleTypeChange(value as TestType)} value={type}>
-        <TestFormatPicker locked={sectionRunning} value={type} />
+        {!sectionRunning && <TestFormatPicker />}
 
         {!providerReady && !sectionRunning && (
           <Card className='border-warning/40 bg-warning/5'>

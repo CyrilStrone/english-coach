@@ -257,7 +257,6 @@
     "title": "Tests",
     "subtitle": "Pick a format: a full test, quick recall cards, or a section-by-section theory review.",
     "format": "Format",
-    "formatLocked": "A run is in progress. Finish or exit it to switch formats.",
     "aiConfigured": "AI configured",
     "aiNotConfigured": "AI not configured",
     "providerMissing": {
