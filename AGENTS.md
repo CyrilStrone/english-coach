@@ -161,10 +161,10 @@ Rules:
 
 - A topic config describes what to generate, not a ready-made test.
 - New topics should be added as JSON, not hardcoded page conditionals.
-- Keep localized titles and descriptions for `ru-RU` and `en-US`.
+- Topic titles are always English in both `ru-RU` and `en-US`; only descriptions and theory content are localized.
 - Keep `answerBank` aligned with the rules.
 - Detailed theory is a pair of Markdown files named `<topicId>.theory.ru-RU.md` and `<topicId>.theory.en-US.md` in the same catalog folder.
-- Theory Markdown may use GFM tables and `theory-timeline` / `theory-branches` fenced blocks.
+- Theory Markdown may use GFM tables and registered `theory-*` diagram fences.
 - Keep theory headings as `##` / `###`; the table of contents is generated from them.
 - Theory groups topics by non-empty CEFR levels `A1`, `A2`, `B1`, `B2`.
 - Practice reads `?topic=<id>` as the initial selected topic.
