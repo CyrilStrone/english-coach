@@ -32,6 +32,7 @@ import {
   ProviderPresetList,
 } from '@local/features/settings/settings.schema';
 import { isApiKeyRequired, presetValues, toProviderConfig } from '@local/features/settings/settings.utils';
+import { resolveSettingsSaveState } from '@local/features/settings/settings.verification';
 import { clearApiKey, readApiKey, saveApiKey } from '@local/features/storage/api-key';
 import { useStorage } from '@local/features/storage/storage.provider';
 import { SyncSettings } from '@local/features/sync/sync-settings';
@@ -78,24 +79,6 @@ function errorCode(error: unknown) {
   return asAiErrorCode(error instanceof AiServiceError ? error.code : 'unknown');
 }
 
-function providerSignature(settings: AppSettings) {
-  return JSON.stringify({
-    providerPreset: settings.providerPreset,
-    baseUrl: settings.baseUrl,
-    model: settings.model,
-    temperature: settings.temperature,
-    maxOutputTokens: settings.maxOutputTokens,
-    supportsStructuredOutputs: settings.supportsStructuredOutputs,
-  });
-}
-
-function preferencesSignature(settings: AppSettings) {
-  return JSON.stringify({
-    rememberApiKey: settings.rememberApiKey,
-    feedbackLanguage: settings.feedbackLanguage,
-  });
-}
-
 export function PageSettings() {
   const { t, i18n } = useTranslation('translation', { keyPrefix: 'ai' });
   const { t: tSettings } = useTranslation('translation', { keyPrefix: 'settings' });
@@ -132,21 +115,16 @@ export function PageSettings() {
     void refreshStorageInfo();
   }, [refreshStorageInfo]);
 
-  const keyDirty = apiKey !== initialKeyRef.current;
-  const providerDirty = form
-    ? !liveSettings || providerSignature(form) !== providerSignature(liveSettings) || keyDirty
-    : false;
-  const preferencesDirty = form
-    ? liveSettings
-      ? preferencesSignature(form) !== preferencesSignature(liveSettings)
-      : false
-    : false;
-  const isDirty = providerDirty || preferencesDirty;
   const apiUsable = apiState.status === 'verified' || apiState.status === 'unsupported';
-  const isSavedVerified = Boolean(!isDirty && liveSettings?.model && liveSettings.lastVerifiedAt);
-  const canSaveProvider = Boolean(providerDirty && form?.model.trim() && apiUsable && modelState.status === 'verified');
-  const canSavePreferences = Boolean(!providerDirty && preferencesDirty && liveSettings?.lastVerifiedAt);
-  const canSave = canSaveProvider || canSavePreferences;
+  const saveState = resolveSettingsSaveState({
+    apiKey,
+    apiUsable,
+    form,
+    initialApiKey: initialKeyRef.current,
+    live: liveSettings,
+    modelVerified: modelState.status === 'verified',
+  });
+  const { canSave, connectionDirty, connectionVerified, isDirty, isSavedVerified } = saveState;
 
   const resetVerification = (options?: { clearModel?: boolean }) => {
     setApiState({ status: 'idle' });
@@ -171,8 +149,8 @@ export function PageSettings() {
   };
 
   const patchOptions = (values: Partial<AppSettings>) => {
+    // Temperature, token budget and structured output flags do not change the provider or model.
     setForm((current) => (current ? { ...current, ...values } : current));
-    setModelState({ status: 'idle' });
   };
 
   const patchPreferences = (values: Partial<AppSettings>) => {
@@ -290,7 +268,7 @@ export function PageSettings() {
         ...form,
         baseUrl: form.baseUrl.trim().replace(/\/+$/, ''),
         model: form.model.trim(),
-        lastVerifiedAt: canSaveProvider ? now : (liveSettings?.lastVerifiedAt ?? now),
+        lastVerifiedAt: connectionDirty ? now : (liveSettings?.lastVerifiedAt ?? now),
         updatedAt: now,
       };
 
@@ -381,17 +359,21 @@ export function PageSettings() {
 
   const preset = getProviderPreset(form.providerPreset);
   const isBusy = busy !== 'idle' || apiState.status === 'checking' || modelState.status === 'testing';
-  const saveHint = !isDirty
-    ? isSavedVerified
-      ? t('connection.savedVerified')
-      : t('connection.noChanges')
-    : !apiUsable
-      ? t('connection.apiFirst')
-      : !form.model.trim()
-        ? t('connection.modelFirst')
-        : modelState.status !== 'verified'
-          ? t('connection.modelTestFirst')
-          : t('connection.changed');
+  let saveHint: string;
+
+  if (!isDirty) {
+    saveHint = isSavedVerified ? t('connection.savedVerified') : t('connection.noChanges');
+  } else if (!connectionDirty) {
+    saveHint = connectionVerified ? t('connection.changed') : t('connection.apiFirst');
+  } else if (!apiUsable) {
+    saveHint = t('connection.apiFirst');
+  } else if (!form.model.trim()) {
+    saveHint = t('connection.modelFirst');
+  } else if (modelState.status !== 'verified') {
+    saveHint = t('connection.modelTestFirst');
+  } else {
+    saveHint = t('connection.changed');
+  }
 
   return (
     <div className='mx-auto w-full max-w-5xl space-y-8'>
@@ -588,6 +570,7 @@ export function PageSettings() {
                           onCheckedChange={(value) => patchOptions({ supportsStructuredOutputs: value })}
                         />
                       </div>
+                      <p className='text-xs leading-5 text-muted-foreground'>{t('advanced.noReverify')}</p>
                     </CollapsibleContent>
                   </Collapsible>
 

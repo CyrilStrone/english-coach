@@ -139,6 +139,7 @@ When adding a collection:
 - Provider settings must follow the verification flow: check API, choose model, test model, then save.
 - Do not allow saving provider changes before both checks succeed.
 - Any base URL, API key, or model change must invalidate the relevant verification state.
+- Temperature, max output tokens and the structured-outputs flag do not change the verified endpoint: save them without re-running the checks.
 - Use structured output with Zod.
 - Validate semantic constraints after schema parsing: counts, placeholders, unique options, answers from the topic answer bank.
 - Allow only one repair attempt; then surface a clear error.

@@ -191,7 +191,8 @@
       "maxTokens": "Max output tokens",
       "maxTokensHint": "Reasoning models such as DeepSeek or Qwen thinking spend this limit on thinking. Use 12000 or more for them.",
       "structuredOutputs": "Structured outputs",
-      "structuredOutputsHint": "Turn off if your provider does not support JSON schema."
+      "structuredOutputsHint": "Turn off if your provider does not support JSON schema.",
+      "noReverify": "These options do not change the provider or model, so no extra check is needed."
     },
     "security": {
       "title": "Security",
