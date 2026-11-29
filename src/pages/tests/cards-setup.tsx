@@ -460,7 +460,7 @@ export function CardsSetup({ onRunningChange }: { onRunningChange?: (running: bo
   return (
     <div className='space-y-6'>
       {phase === 'playing' && currentCard ? (
-        <div className='mx-auto max-w-3xl space-y-4'>
+        <div className='space-y-4'>
           <div className='flex items-center justify-between gap-3'>
             <Button onClick={handleSetup} size='sm' variant='ghost'>
               <X />
