@@ -17,6 +17,10 @@
     "subjects": "Subjects",
     "changeSubject": "Switch subject"
   },
+  "codeBlock": {
+    "copy": "Copy code",
+    "copied": "Copied"
+  },
   "settings": {
     "title": "Settings",
     "subtitle": "AI provider, sync, and data.",
@@ -1112,7 +1116,9 @@
       "short-answer": "Short answer",
       "cloze": "Cloze",
       "spot-error": "Spot the error",
-      "open-response": "Open response"
+      "open-response": "Open response",
+      "code-line": "Code line",
+      "code-block": "Code block"
     }
   },
   "library": {
@@ -1178,7 +1184,9 @@
       "short-answer": "Short answer",
       "cloze": "Cloze",
       "spot-error": "Spot the error",
-      "open-response": "Open response"
+      "open-response": "Open response",
+      "code-line": "Code line",
+      "code-block": "Code block"
     }
   },
   "packTest": {
@@ -1194,6 +1202,9 @@
     "taskProgress": "Task {{current}} of {{total}}",
     "words": "words",
     "answerPlaceholder": "Type your answer",
+    "codePlaceholder": "Type code",
+    "codeHint": "Line order and indentation matter. Trailing whitespace is ignored.",
+    "acceptedCode": "Expected code:",
     "correct": "Correct",
     "incorrect": "Incorrect",
     "accepted": "Accepted answers: {{answers}}",

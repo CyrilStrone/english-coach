@@ -1,0 +1,540 @@
+{
+  "schemaVersion": 2,
+  "id": "javascript-basics",
+  "version": "1.0.0",
+  "title": "Основы JavaScript",
+  "description": "Первые шаги в JavaScript: синтаксис, типы, операторы, условия, циклы и функции.",
+  "language": "ru",
+  "theoryLanguage": "ru",
+  "tags": [
+    "javascript",
+    "programming"
+  ],
+  "generation": {
+    "enabled": true,
+    "instructions": "Use modern JavaScript supported by current browsers. Prefer short self-contained snippets and avoid browser APIs outside alert, prompt, and confirm. Never test obsolete var quirks or engine-specific behaviour.",
+    "taskTypes": [
+      "single-choice",
+      "multiple-choice",
+      "short-answer",
+      "cloze",
+      "spot-error",
+      "open-response",
+      "code-line",
+      "code-block"
+    ]
+  },
+  "groups": [
+    {
+      "id": "first-code",
+      "title": "Первый код",
+      "order": 10
+    },
+    {
+      "id": "values",
+      "title": "Значения и операторы",
+      "order": 20
+    },
+    {
+      "id": "logic",
+      "title": "Логика и циклы",
+      "order": 30
+    },
+    {
+      "id": "functions",
+      "title": "Функции",
+      "order": 40
+    }
+  ],
+  "levels": [
+    "Начальный"
+  ],
+  "catalog": [
+    {
+      "id": "hello-world",
+      "order": 10,
+      "group": "first-code",
+      "level": "Начальный",
+      "title": "Привет, мир!",
+      "description": "Первый скрипт, тег script и подключение файла.",
+      "theory": "theory/hello-world.md",
+      "testSets": [],
+      "rules": [
+        {
+          "id": "script-tag",
+          "name": "Script tag",
+          "summary": "Inline JavaScript lives inside a script tag; external code is loaded with src.",
+          "keyPoints": [
+            "A script tag contains either inline code or a src attribute, not both",
+            "Code with src is ignored when written inside the tag",
+            "alert shows a modal message"
+          ],
+          "examples": [
+            "<script>alert('Hi')</script>",
+            "<script src=\"main.js\"></script>"
+          ]
+        }
+      ],
+      "prompts": {}
+    },
+    {
+      "id": "code-structure",
+      "order": 20,
+      "group": "first-code",
+      "level": "Начальный",
+      "title": "Структура кода",
+      "description": "Инструкции, точки с запятой и пробелы.",
+      "theory": "theory/code-structure.md",
+      "testSets": [],
+      "rules": [
+        {
+          "id": "statements",
+          "name": "Statements and semicolons",
+          "summary": "Statements end with a semicolon; blocks do not need one.",
+          "keyPoints": [
+            "A newline can act as a separator, but explicit semicolons are safer",
+            "Whitespace and line breaks do not change the result",
+            "Blocks such as function bodies and loops do not take a trailing semicolon"
+          ],
+          "examples": [
+            "const name = 'Ann';",
+            "function run() { return 1; }"
+          ]
+        }
+      ],
+      "prompts": {}
+    },
+    {
+      "id": "strict-mode",
+      "order": 30,
+      "group": "first-code",
+      "level": "Начальный",
+      "title": "Строгий режим",
+      "description": "Директива 'use strict' и современный режим выполнения.",
+      "theory": "theory/strict-mode.md",
+      "testSets": [],
+      "rules": [
+        {
+          "id": "use-strict",
+          "name": "use strict",
+          "summary": "The directive switches a script or function to modern strict semantics.",
+          "keyPoints": [
+            "It must be the first statement of a script or function body",
+            "Assigning to an undeclared variable throws instead of creating a global",
+            "Classes and modules are strict by default"
+          ],
+          "examples": [
+            "'use strict';",
+            "'use strict'; total = 1; // ReferenceError"
+          ]
+        }
+      ],
+      "prompts": {}
+    },
+    {
+      "id": "variables",
+      "order": 10,
+      "group": "values",
+      "level": "Начальный",
+      "title": "Переменные",
+      "description": "let, const, var и правила именования.",
+      "theory": "theory/variables.md",
+      "testSets": [],
+      "rules": [
+        {
+          "id": "declarations",
+          "name": "let and const",
+          "summary": "Use let for values that change and const for values that do not.",
+          "keyPoints": [
+            "const prevents reassigning the binding, not mutating an object",
+            "var is legacy and should not appear in new code",
+            "Names are case-sensitive and cannot start with a digit"
+          ],
+          "examples": [
+            "let count = 0; count += 1;",
+            "const pi = 3.14;"
+          ]
+        }
+      ],
+      "prompts": {}
+    },
+    {
+      "id": "data-types",
+      "order": 20,
+      "group": "values",
+      "level": "Начальный",
+      "title": "Типы данных",
+      "description": "Восемь типов, typeof и особые значения.",
+      "theory": "theory/data-types.md",
+      "testSets": [],
+      "rules": [
+        {
+          "id": "eight-types",
+          "name": "Eight types",
+          "summary": "JavaScript has eight value types and typeof reports them with two quirks.",
+          "keyPoints": [
+            "number, bigint, string, boolean, null, undefined, object, symbol",
+            "There is no separate integer type; 42 and 3.14 are both number",
+            "typeof null is 'object' and typeof a function is 'function'"
+          ],
+          "examples": [
+            "typeof 42; // 'number'",
+            "typeof null; // 'object'"
+          ]
+        }
+      ],
+      "prompts": {}
+    },
+    {
+      "id": "type-conversions",
+      "order": 30,
+      "group": "values",
+      "level": "Начальный",
+      "title": "Преобразование типов",
+      "description": "Явное и неявное приведение значений.",
+      "theory": "theory/type-conversions.md",
+      "testSets": [],
+      "rules": [
+        {
+          "id": "conversions",
+          "name": "String, Number, Boolean",
+          "summary": "Explicit conversion uses String, Number and Boolean; operators also convert operands implicitly.",
+          "keyPoints": [
+            "Number('') is 0 and Number('text') is NaN",
+            "The plus operator concatenates when either side is a string",
+            "Falsy values are false, 0, '', null, undefined and NaN"
+          ],
+          "examples": [
+            "Number('25'); // 25",
+            "'1' + 2; // '12'"
+          ]
+        }
+      ],
+      "prompts": {}
+    },
+    {
+      "id": "alert-prompt-confirm",
+      "order": 40,
+      "group": "values",
+      "level": "Начальный",
+      "title": "Взаимодействие: alert, prompt, confirm",
+      "description": "Модальные окна браузера и их результаты.",
+      "theory": "theory/alert-prompt-confirm.md",
+      "testSets": [],
+      "rules": [
+        {
+          "id": "browser-dialogs",
+          "name": "Browser dialogs",
+          "summary": "alert, prompt and confirm block the page and return different value types.",
+          "keyPoints": [
+            "alert returns undefined",
+            "prompt returns a string or null when cancelled",
+            "confirm returns true or false"
+          ],
+          "examples": [
+            "const name = prompt('Name?', 'Ann');",
+            "const ok = confirm('Continue?');"
+          ]
+        }
+      ],
+      "prompts": {}
+    },
+    {
+      "id": "operators",
+      "order": 50,
+      "group": "values",
+      "level": "Начальный",
+      "title": "Базовые операторы, математика",
+      "description": "Арифметика, плюс со строками и присваивание.",
+      "theory": "theory/operators.md",
+      "testSets": [],
+      "rules": [
+        {
+          "id": "arithmetic-and-plus",
+          "name": "Arithmetic and the plus operator",
+          "summary": "The plus operator concatenates strings and precedence decides evaluation order.",
+          "keyPoints": [
+            "% returns the remainder and ** raises to a power",
+            "Unary plus converts a value to a number",
+            "If either operand of + is a string, the result is a string"
+          ],
+          "examples": [
+            "5 % 2; // 1",
+            "2 + 2 + '1'; // '41'"
+          ]
+        }
+      ],
+      "prompts": {}
+    },
+    {
+      "id": "comparison",
+      "order": 60,
+      "group": "values",
+      "level": "Начальный",
+      "title": "Операторы сравнения",
+      "description": "==, === и сравнение разных типов.",
+      "theory": "theory/comparison.md",
+      "testSets": [],
+      "rules": [
+        {
+          "id": "equality",
+          "name": "Loose and strict equality",
+          "summary": "=== compares without conversion and should be the default choice.",
+          "keyPoints": [
+            "== converts operands to a common type, === does not",
+            "null and undefined are loosely equal only to each other",
+            "Strings compare character by character"
+          ],
+          "examples": [
+            "5 == '5'; // true",
+            "5 === '5'; // false"
+          ]
+        }
+      ],
+      "prompts": {}
+    },
+    {
+      "id": "if-else",
+      "order": 10,
+      "group": "logic",
+      "level": "Начальный",
+      "title": "Условное ветвление: if и ?",
+      "description": "if, else if, else и тернарный оператор.",
+      "theory": "theory/if-else.md",
+      "testSets": [],
+      "rules": [
+        {
+          "id": "branching",
+          "name": "if and the conditional operator",
+          "summary": "Conditions are converted to booleans, and ? returns one of two expressions.",
+          "keyPoints": [
+            "Falsy values are false, 0, '', null, undefined and NaN",
+            "Use else if for multiple exclusive branches",
+            "Nested ternaries are hard to read; prefer if"
+          ],
+          "examples": [
+            "if (age >= 18) { allow(); } else { deny(); }",
+            "const label = age >= 18 ? 'adult' : 'minor';"
+          ]
+        }
+      ],
+      "prompts": {}
+    },
+    {
+      "id": "logical-operators",
+      "order": 20,
+      "group": "logic",
+      "level": "Начальный",
+      "title": "Логические операторы",
+      "description": "&&, ||, ! и ленивое вычисление.",
+      "theory": "theory/logical-operators.md",
+      "testSets": [],
+      "rules": [
+        {
+          "id": "logical",
+          "name": "Logical operators",
+          "summary": "&& and || return an operand, not necessarily a boolean, and evaluate lazily.",
+          "keyPoints": [
+            "&& returns the first falsy operand or the last operand",
+            "|| returns the first truthy operand or the last operand",
+            "Precedence is ! then && then ||"
+          ],
+          "examples": [
+            "0 || 'text'; // 'text'",
+            "user && user.name;"
+          ]
+        }
+      ],
+      "prompts": {}
+    },
+    {
+      "id": "nullish-operators",
+      "order": 30,
+      "group": "logic",
+      "level": "Начальный",
+      "title": "Операторы ??: ??=",
+      "description": "Выбор значения для null и undefined.",
+      "theory": "theory/nullish-operators.md",
+      "testSets": [],
+      "rules": [
+        {
+          "id": "nullish",
+          "name": "Nullish coalescing",
+          "summary": "?? falls back only for null and undefined, unlike ||.",
+          "keyPoints": [
+            "0 and '' are kept by ?? but replaced by ||",
+            "??= assigns only when the variable is null or undefined",
+            "Mixing ?? with && or || requires parentheses"
+          ],
+          "examples": [
+            "0 ?? 10; // 0",
+            "0 || 10; // 10"
+          ]
+        }
+      ],
+      "prompts": {}
+    },
+    {
+      "id": "while-for",
+      "order": 40,
+      "group": "logic",
+      "level": "Начальный",
+      "title": "Циклы while и for",
+      "description": "while, do while, for, break и continue.",
+      "theory": "theory/while-for.md",
+      "testSets": [],
+      "rules": [
+        {
+          "id": "loops",
+          "name": "Loops",
+          "summary": "while checks before the body, do while checks after, and for collects start, condition and step.",
+          "keyPoints": [
+            "A let variable declared in for is scoped to the loop",
+            "break exits the loop and continue skips to the next iteration",
+            "Labels allow breaking out of nested loops"
+          ],
+          "examples": [
+            "for (let i = 0; i < 3; i++) { log(i); }",
+            "while (i < 3) { i++; }"
+          ]
+        }
+      ],
+      "prompts": {}
+    },
+    {
+      "id": "switch",
+      "order": 50,
+      "group": "logic",
+      "level": "Начальный",
+      "title": "Конструкция switch",
+      "description": "Строгое сравнение вариантов и default.",
+      "theory": "theory/switch.md",
+      "testSets": [],
+      "rules": [
+        {
+          "id": "switch",
+          "name": "switch",
+          "summary": "switch compares the value with each case using strict equality.",
+          "keyPoints": [
+            "case 1 does not match the string '1'",
+            "Without break execution falls through to the next case",
+            "Grouped cases share one branch"
+          ],
+          "examples": [
+            "switch (day) { case 'sat': case 'sun': rest(); break; default: work(); }"
+          ]
+        }
+      ],
+      "prompts": {}
+    },
+    {
+      "id": "functions",
+      "order": 10,
+      "group": "functions",
+      "level": "Начальный",
+      "title": "Функции",
+      "description": "Объявление, параметры, return и область видимости.",
+      "theory": "theory/functions.md",
+      "testSets": [],
+      "rules": [
+        {
+          "id": "function-declaration",
+          "name": "Function declaration",
+          "summary": "A declared function has parameters, a local scope and returns undefined without return.",
+          "keyPoints": [
+            "A missing argument makes the parameter undefined",
+            "Default parameters are written in the declaration",
+            "Local variables are not visible outside the function"
+          ],
+          "examples": [
+            "function sum(a, b = 0) { return a + b; }",
+            "function log() {} log(); // undefined"
+          ]
+        }
+      ],
+      "prompts": {}
+    },
+    {
+      "id": "function-expressions",
+      "order": 20,
+      "group": "functions",
+      "level": "Начальный",
+      "title": "Function Expression",
+      "description": "Функция как значение и колбэки.",
+      "theory": "theory/function-expressions.md",
+      "testSets": [],
+      "rules": [
+        {
+          "id": "function-expression",
+          "name": "Function expression",
+          "summary": "A function expression is created when execution reaches it, unlike a declaration.",
+          "keyPoints": [
+            "The assignment ends with a semicolon",
+            "It cannot be called before its definition line",
+            "Functions can be passed as callbacks"
+          ],
+          "examples": [
+            "const sum = function (a, b) { return a + b; };",
+            "[1, 2].forEach(function (n) { log(n); });"
+          ]
+        }
+      ],
+      "prompts": {}
+    },
+    {
+      "id": "arrow-functions",
+      "order": 30,
+      "group": "functions",
+      "level": "Начальный",
+      "title": "Стрелочные функции",
+      "description": "Короткий синтаксис и отсутствие своего this.",
+      "theory": "theory/arrow-functions.md",
+      "testSets": [],
+      "rules": [
+        {
+          "id": "arrow-functions",
+          "name": "Arrow functions",
+          "summary": "Arrow functions have a concise syntax and no own this or arguments.",
+          "keyPoints": [
+            "An expression body returns without return",
+            "A block body needs an explicit return",
+            "Prefer a regular function for methods that need their own this"
+          ],
+          "examples": [
+            "const double = (n) => n * 2;",
+            "const sum = (a, b) => { return a + b; };"
+          ]
+        }
+      ],
+      "prompts": {}
+    },
+    {
+      "id": "javascript-specials",
+      "order": 40,
+      "group": "functions",
+      "level": "Начальный",
+      "title": "Особенности JavaScript",
+      "description": "Повторение основ и частые ловушки.",
+      "theory": "theory/javascript-specials.md",
+      "testSets": [],
+      "rules": [
+        {
+          "id": "recap",
+          "name": "Language quirks",
+          "summary": "A recap of the basics with the traps that surprise beginners most.",
+          "keyPoints": [
+            "typeof null is 'object'",
+            "0 == false is true while 0 === false is false",
+            "String comparison is lexicographic, so '2' > '10'"
+          ],
+          "examples": [
+            "[] + 1; // '1'",
+            "'2' > '10'; // true"
+          ]
+        }
+      ],
+      "prompts": {}
+    }
+  ],
+  "prompts": {}
+}

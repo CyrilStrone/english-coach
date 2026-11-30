@@ -50,6 +50,23 @@ const completion: TestTask = {
   type: 'short-answer',
 };
 
+const codeLine: TestTask = {
+  accepted: ['print(len(items))'],
+  id: 't9',
+  language: 'python',
+  prompt: 'Выведи количество элементов в списке items.',
+  snippet: 'items = [1, 2, 3]',
+  type: 'code-line',
+};
+
+const codeBlock: TestTask = {
+  accepted: ['def double(x):\n    return x * 2', 'def double(value):\n    return value * 2'],
+  id: 't10',
+  language: 'python',
+  prompt: 'Напиши функцию double, которая удваивает число.',
+  type: 'code-block',
+};
+
 const spot: TestTask = {
   id: 't4',
   prompt: 'Find the error.',
@@ -113,5 +130,17 @@ describe('taskScore', () => {
 
     expect(taskScore(open, 'answer', { score: 80 })).toBe(80);
     expect(taskScore(open, 'answer')).toBe(0);
+  });
+
+  it('grades code answers exactly but ignores line endings and trailing spaces', () => {
+    expect(taskScore(codeLine, 'print(len(items))')).toBe(100);
+    expect(taskScore(codeLine, '  print(len(items))')).toBe(0);
+    expect(taskScore(codeLine, 'print(len(item))')).toBe(0);
+
+    expect(taskScore(codeBlock, 'def double(x):\n    return x * 2')).toBe(100);
+    expect(taskScore(codeBlock, '\ndef double(value):\r\n    return value * 2  \n\n')).toBe(100);
+    expect(taskScore(codeBlock, 'def double(x):\n  return x * 2')).toBe(0);
+    expect(taskScore(codeBlock, 'def double(x):\nreturn x * 2')).toBe(0);
+    expect(taskScore(codeBlock, '')).toBe(0);
   });
 });

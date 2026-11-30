@@ -125,7 +125,7 @@ Add the pack to `public/content/manifest.json` with its `id`, `version`, title/d
 
 `pack.json` declares groups, catalog entries, order, prompts, one theory path per entry, and test set references with a mode (`test`, `cards`, `theory-review`). `language` is the task/test language; `theoryLanguage` covers theory, metadata, and AI explanations. Every entry and test set is validated with Zod before it reaches storage. To update a pack, bump the version in both the manifest and `pack.json`; installed subjects then show **Update** in the library.
 
-Theory Markdown supports GFM tables, nested lists, blockquotes, and code blocks. Test sets support `single-choice`, `multiple-choice`, `short-answer`, `cloze`, `spot-error`, and `open-response` tasks. Open responses are graded by AI against the task rubric.
+Theory Markdown supports GFM tables, nested lists, blockquotes, and highlighted code blocks. Test sets support `single-choice`, `multiple-choice`, `short-answer`, `cloze`, `spot-error`, `open-response`, `code-line`, and `code-block` tasks. Open responses are graded by AI against the task rubric; code tasks are graded locally and must be listed in a pack's `generation.taskTypes`.
 
 ## Data Storage
 

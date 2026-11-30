@@ -244,6 +244,34 @@ html body[data-scroll-locked] {
     font-size: 1.0625rem;
     line-height: 1.95;
   }
+
+  /* Shiki renders dual themes with CSS variables and no baked-in text color. */
+  .code-block .shiki,
+  .code-block .shiki span {
+    color: var(--shiki-light);
+    font-style: var(--shiki-light-font-style);
+    font-weight: var(--shiki-light-font-weight);
+    text-decoration: var(--shiki-light-text-decoration);
+  }
+
+  .dark .code-block .shiki,
+  .dark .code-block .shiki span {
+    color: var(--shiki-dark);
+    font-style: var(--shiki-dark-font-style);
+    font-weight: var(--shiki-dark-font-weight);
+    text-decoration: var(--shiki-dark-text-decoration);
+  }
+
+  .code-block pre {
+    margin: 0;
+    padding: 0.875rem 1rem;
+    overflow-x: auto;
+    background: transparent;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    tab-size: 2;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

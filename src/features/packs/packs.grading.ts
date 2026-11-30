@@ -46,10 +46,33 @@ function completionTemplate(prompt: string) {
   return prefix || suffix ? { prefix, suffix } : null;
 }
 
+/**
+ * Code keeps its indentation, so only line endings and trailing whitespace are
+ * normalized. Leading and trailing blank lines are ignored.
+ */
+export function normalizeCode(value: string) {
+  const lines = value
+    .normalize('NFC')
+    .replace(/\r\n?/g, '\n')
+    .split('\n')
+    .map((line) => line.replace(/[ \t]+$/, ''));
+
+  while (lines.length > 0 && lines[0] === '') lines.shift();
+  while (lines.length > 0 && lines[lines.length - 1] === '') lines.pop();
+
+  return lines.join('\n');
+}
+
 export function taskScore(task: TestTask, answer: AnswerValue, evaluation?: Pick<TaskEvaluation, 'score'>) {
   if (task.type === 'open-response') return evaluation?.score ?? 0;
 
   if (task.type === 'single-choice') return answer === task.answer ? 100 : 0;
+
+  if (task.type === 'code-line' || task.type === 'code-block') {
+    const given = typeof answer === 'string' ? normalizeCode(answer) : '';
+    if (!given) return 0;
+    return task.accepted.some((item) => normalizeCode(item) === given) ? 100 : 0;
+  }
 
   if (task.type === 'multiple-choice') {
     const given = Array.isArray(answer) ? [...answer].sort() : [];

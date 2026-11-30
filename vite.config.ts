@@ -54,6 +54,16 @@ export default defineConfig(({ command }) => {
     },
     build: {
       outDir: VITE_OUTPUT_DIR,
+      rollupOptions: {
+        output: {
+          // Shiki languages and the wasm engine load on demand; keep them out of
+          // the app-shell precache and cache them after first use instead.
+          chunkFileNames: (chunk) =>
+            chunk.moduleIds.some((id) => id.includes('node_modules/shiki/') || id.includes('node_modules/@shikijs/'))
+              ? 'assets/shiki/[name]-[hash].js'
+              : 'assets/[name]-[hash].js',
+        },
+      },
     },
     resolve: {
       alias: {
@@ -102,8 +112,21 @@ export default defineConfig(({ command }) => {
         injectRegister: null,
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,json,md}'],
+          // Shiki chunks are cached at runtime after the first highlighted block.
+          globIgnores: ['**/assets/shiki/**'],
           cleanupOutdatedCaches: true,
           runtimeCaching: [
+            {
+              urlPattern: /\/assets\/shiki\/.*\.js$/,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'shiki-cache',
+                expiration: {
+                  maxEntries: 60,
+                  maxAgeSeconds: 60 * 60 * 24 * 180,
+                },
+              },
+            },
             {
               urlPattern: new RegExp(`^${VITE_API_URL}/.*$`),
               handler: 'NetworkOnly',

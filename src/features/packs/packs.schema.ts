@@ -59,7 +59,19 @@ export const TestTaskTypeSchema = z.enum([
   'cloze',
   'spot-error',
   'open-response',
+  'code-line',
+  'code-block',
 ]);
+
+/** Types every pack gets unless it opts into the code tasks explicitly. */
+const BASE_TASK_TYPES = [
+  'single-choice',
+  'multiple-choice',
+  'short-answer',
+  'cloze',
+  'spot-error',
+  'open-response',
+] as const;
 
 export const PackGenerationSchema = z.object({
   enabled: z.boolean().default(true),
@@ -67,7 +79,7 @@ export const PackGenerationSchema = z.object({
   taskTypes: z
     .array(TestTaskTypeSchema)
     .min(1)
-    .default([...TestTaskTypeSchema.options]),
+    .default([...BASE_TASK_TYPES]),
 });
 
 export const ModeSettingsSchema = z.object({
@@ -146,7 +158,7 @@ export const PackConfigSchemaV2 = z
     generation: PackGenerationSchema.default({
       enabled: true,
       instructions: '',
-      taskTypes: [...TestTaskTypeSchema.options],
+      taskTypes: [...BASE_TASK_TYPES],
     }),
     modeSettings: PackModeSettingsSchema.optional(),
   })
@@ -183,7 +195,7 @@ const PackConfigSchemaV1 = z
     generation: PackGenerationSchema.default({
       enabled: true,
       instructions: '',
-      taskTypes: [...TestTaskTypeSchema.options],
+      taskTypes: [...BASE_TASK_TYPES],
     }),
     modeSettings: PackModeSettingsSchema.optional(),
   })
@@ -309,6 +321,27 @@ export const ShortAnswerTaskSchema = z.object({
   explanation: z.string().optional(),
 });
 
+const codeTaskCommon = {
+  id: z.string().min(1),
+  prompt: z.string().min(1),
+  /** Language for highlighting the snippet and the expected answer. */
+  language: z.string().min(1).default('text'),
+  /** Optional snippet shown above the answer field. */
+  snippet: z.string().min(1).optional(),
+  accepted: z.array(z.string().min(1)).min(1),
+  explanation: z.string().optional(),
+};
+
+export const CodeLineTaskSchema = z.object({
+  ...codeTaskCommon,
+  type: z.literal('code-line'),
+});
+
+export const CodeBlockTaskSchema = z.object({
+  ...codeTaskCommon,
+  type: z.literal('code-block'),
+});
+
 export const ClozeBlankSchema = z.object({
   id: z.string().min(1),
   answer: z.string().min(1),
@@ -355,6 +388,8 @@ export const TestTaskSchema = z.discriminatedUnion('type', [
   ClozeTaskSchema,
   SpotErrorTaskSchema,
   OpenResponseTaskSchema,
+  CodeLineTaskSchema,
+  CodeBlockTaskSchema,
 ]);
 
 export const TestSetSchema = z.object({

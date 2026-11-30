@@ -15,16 +15,16 @@
       "theoryLanguage": "ru"
     },
     {
-      "id": "python-basics",
-      "version": "1.2.0",
-      "title": "Python Basics",
-      "description": "Переменные, типы данных и условия в Python.",
+      "id": "javascript-basics",
+      "version": "1.0.0",
+      "title": "Основы JavaScript",
+      "description": "Первые шаги в JavaScript: синтаксис, типы, операторы, условия, циклы и функции.",
       "language": "ru",
       "tags": [
-        "python",
+        "javascript",
         "programming"
       ],
-      "packUrl": "packs/python-basics/pack.json",
+      "packUrl": "packs/javascript-basics/pack.json",
       "theoryLanguage": "ru"
     },
     {

@@ -17,6 +17,10 @@
     "subjects": "Предметы",
     "changeSubject": "Другой предмет"
   },
+  "codeBlock": {
+    "copy": "Копировать код",
+    "copied": "Скопировано"
+  },
   "settings": {
     "title": "Настройки",
     "subtitle": "AI-провайдер, синхронизация и данные.",
@@ -1112,7 +1116,9 @@
       "short-answer": "Короткий ответ",
       "cloze": "Пропуски",
       "spot-error": "Найти ошибку",
-      "open-response": "Развёрнутый ответ"
+      "open-response": "Развёрнутый ответ",
+      "code-line": "Строка кода",
+      "code-block": "Блок кода"
     }
   },
   "library": {
@@ -1178,7 +1184,9 @@
       "short-answer": "Короткий ответ",
       "cloze": "Пропуски",
       "spot-error": "Найти ошибку",
-      "open-response": "Развёрнутый ответ"
+      "open-response": "Развёрнутый ответ",
+      "code-line": "Строка кода",
+      "code-block": "Блок кода"
     }
   },
   "packTest": {
@@ -1194,6 +1202,9 @@
     "taskProgress": "Задание {{current}} из {{total}}",
     "words": "слов",
     "answerPlaceholder": "Введи ответ",
+    "codePlaceholder": "Введи код",
+    "codeHint": "Порядок строк и отступы важны. Хвостовые пробелы не учитываются.",
+    "acceptedCode": "Ожидаемый код:",
     "correct": "Верно",
     "incorrect": "Неверно",
     "accepted": "Принимаемые ответы: {{answers}}",

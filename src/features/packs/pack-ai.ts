@@ -2,6 +2,7 @@ import { type AiProviderConfig, callStructured } from '@local/features/ai/ai.cli
 
 import { z } from 'zod';
 
+import { normalizeCode } from './packs.grading';
 import type { InstalledPack, PackSection, TestMode, TestSet, TestTask } from './packs.schema';
 import { TestTaskSchema } from './packs.schema';
 import { sectionClozeOptionError } from './packs.validation';
@@ -26,6 +27,21 @@ const AiGradeSchema = z.object({
 function normalize(value: string) {
   return value.trim().toLowerCase().replace(/\s+/g, ' ');
 }
+
+const TASK_RULES: Record<TestTask['type'], string> = {
+  'single-choice': 'one prompt, 2-5 options, exactly one correct option id in "answer".',
+  'multiple-choice': 'one prompt, 2-6 options, one or more correct option ids in "answers".',
+  'short-answer': 'one prompt, 1-4 accepted written answers.',
+  'code-line':
+    'one prompt, an optional single-line "snippet" shown as code, a "language" id (python, javascript, bash, sql, ...), and 1-3 accepted answers on one line.',
+  'code-block':
+    'like code-line, but accepted answers may span several lines; keep the original indentation in every accepted answer.',
+  cloze:
+    'a sentence/text with {{blankId}} placeholders and matching blanks; every blank has its own options and exactly one correct answer.',
+  'spot-error':
+    'split a short sentence into 3-6 consecutive segments of 1-6 words each, in reading order, keeping punctuation inside segments; mark at least one segment as an error and at least one as correct.',
+  'open-response': 'one prompt and a clear rubric for grading; no expected answer.',
+};
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
@@ -56,6 +72,13 @@ function validateTask(task: TestTask, section: PackSection) {
 
   if (task.type === 'short-answer') {
     assert(new Set(task.accepted.map(normalize)).size === task.accepted.length, 'Accepted answers must be unique.');
+  }
+
+  if (task.type === 'code-line' || task.type === 'code-block') {
+    assert(
+      new Set(task.accepted.map(normalizeCode)).size === task.accepted.length,
+      'Accepted code answers must be unique.',
+    );
   }
 
   if (task.type === 'cloze') {
@@ -163,12 +186,7 @@ ${modePrompts ? `Mode-specific instructions:\n${modePrompts}\n` : ''}
 Generate exactly ${input.taskCount} tasks. Allowed task types: ${input.taskTypes.join(', ')}.
 
 Task rules:
-- "single-choice": one prompt, 2-5 options, exactly one correct option id in "answer".
-- "multiple-choice": one prompt, 2-6 options, one or more correct option ids in "answers".
-- "short-answer": one prompt, 1-4 accepted written answers.
-- "cloze": a sentence/text with {{blankId}} placeholders and matching blanks; every blank has its own options and exactly one correct answer.
-- "spot-error": split a short sentence into segments; mark at least one segment as an error and at least one as correct.
-- "open-response": one prompt and a clear rubric for grading; no expected answer.
+${input.taskTypes.map((type) => `- "${type}": ${TASK_RULES[type]}`).join('\n')}
 - Every objective task must have exactly one unambiguous correct answer in the given context. Distractors must be clearly wrong.
 - Do not create tasks where several options are equally valid.
 - Do not repeat a task.

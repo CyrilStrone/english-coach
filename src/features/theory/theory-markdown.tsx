@@ -1,3 +1,5 @@
+import { CodeBlock } from '@local/components/ui/code-block';
+
 import ReactMarkdown, { type Components } from 'react-markdown';
 import rehypeSlug from 'rehype-slug';
 import remarkGfm from 'remark-gfm';
@@ -111,24 +113,16 @@ const components: Components = {
       {children}
     </a>
   ),
-  pre: ({ children, ...props }) => (
-    <pre
-      className='my-6 overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-950 p-4 text-xs leading-6 text-zinc-100'
-      {...props}
-    >
-      {children}
-    </pre>
-  ),
+  pre: ({ children }) => <>{children}</>,
   code: ({ className, children, ...props }) => {
-    const isBlock = Boolean(className?.includes('language-')) || String(children).includes('\n');
+    const language = /language-([\w-]+)/.exec(className ?? '')?.[1];
+    const text = String(children).replace(/\n$/, '');
+    const isBlock = Boolean(language) || text.includes('\n');
+
+    if (isBlock) return <CodeBlock code={text} language={language} />;
 
     return (
-      <code
-        className={
-          isBlock ? 'font-mono' : 'rounded-md border bg-muted px-1.5 py-0.5 font-mono text-[0.85em] text-foreground'
-        }
-        {...props}
-      >
+      <code className='rounded-md border bg-muted px-1.5 py-0.5 font-mono text-[0.85em] text-foreground' {...props}>
         {children}
       </code>
     );

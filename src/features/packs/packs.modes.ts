@@ -7,6 +7,8 @@ export const ALL_TASK_TYPES: TestTaskType[] = [
   'cloze',
   'spot-error',
   'open-response',
+  'code-line',
+  'code-block',
 ];
 
 /** Card decks use the two quick task types that suit one-card-at-a-time review. */

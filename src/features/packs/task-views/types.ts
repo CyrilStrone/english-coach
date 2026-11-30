@@ -15,4 +15,5 @@ export type ChoiceTask = Extract<TestTask, { type: 'single-choice' | 'multiple-c
 export type ClozeTask = Extract<TestTask, { type: 'cloze' }>;
 export type SpotErrorTask = Extract<TestTask, { type: 'spot-error' }>;
 export type ShortAnswerTask = Extract<TestTask, { type: 'short-answer' }>;
+export type CodeTask = Extract<TestTask, { type: 'code-line' | 'code-block' }>;
 export type OpenResponseTask = Extract<TestTask, { type: 'open-response' }>;

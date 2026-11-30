@@ -2,6 +2,7 @@ import type { TestTask } from '@local/features/packs/packs.schema';
 
 import { ChoiceTaskView } from './choice-task';
 import { ClozeTaskView } from './cloze-task';
+import { CodeTaskView } from './code-task';
 import { OpenResponseTaskView } from './open-response-task';
 import { ShortAnswerTaskView } from './short-answer-task';
 import { SpotErrorTaskView } from './spot-error-task';
@@ -16,6 +17,9 @@ export function TaskView({ task, ...props }: BaseTaskViewProps & { task: TestTas
       return <ClozeTaskView {...props} task={task} />;
     case 'spot-error':
       return <SpotErrorTaskView {...props} task={task} />;
+    case 'code-line':
+    case 'code-block':
+      return <CodeTaskView {...props} task={task} />;
     case 'short-answer':
       return <ShortAnswerTaskView {...props} task={task} />;
     case 'open-response':

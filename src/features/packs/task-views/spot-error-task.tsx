@@ -1,9 +1,19 @@
 import { cn } from '@local/lib/utils';
 
-import { useEffect } from 'react';
+import { Fragment, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { BaseTaskViewProps, SpotErrorTask } from './types';
+
+/**
+ * Segments usually arrive without their trailing space. Keep the sentence
+ * flowing as one paragraph while still separating adjacent words.
+ */
+function needsSpace(current: string, next: string | undefined) {
+  if (!next) return false;
+  if (/\s$/.test(current) || /^\s/.test(next)) return false;
+  return !/^[,.;:!?…»)\]]/.test(next);
+}
 
 export function SpotErrorTaskView({
   answer,
@@ -36,33 +46,45 @@ export function SpotErrorTaskView({
     <div className='space-y-3'>
       <div
         className={cn(
-          'flex flex-wrap items-center gap-1.5',
+          'whitespace-normal',
           large ? 'font-serif text-2xl leading-relaxed sm:text-3xl' : 'text-base leading-8',
         )}
       >
-        {task.segments.map((segment) => {
+        {task.segments.map((segment, index) => {
           const selected = selectedIds.includes(segment.id);
+          const toggle = () => {
+            if (disabled) return;
+            onChange(selected ? selectedIds.filter((id) => id !== segment.id) : [...selectedIds, segment.id]);
+          };
+
           return (
-            <button
-              className={cn(
-                'rounded-lg border-b-2 px-1.5 py-0.5 font-medium transition-colors',
-                !disabled && 'border-transparent hover:border-primary/40 hover:bg-accent/50',
-                selected && 'border-primary bg-accent/60',
-                showResult && segment.error && 'border-success bg-success/10 text-success',
-                showResult && selected && !segment.error && 'border-destructive bg-destructive/10 text-destructive',
-                showResult && !selected && !segment.error && 'opacity-60',
-                disabled && 'cursor-default',
-              )}
-              disabled={disabled}
-              key={segment.id}
-              onClick={(event) => {
-                onChange(selected ? selectedIds.filter((id) => id !== segment.id) : [...selectedIds, segment.id]);
-                event.currentTarget.blur();
-              }}
-              type='button'
-            >
-              {segment.text}
-            </button>
+            <Fragment key={segment.id}>
+              {/* biome-ignore lint/a11y/useSemanticElements: a button renders as inline-block and cannot wrap across lines; this span keeps button semantics. */}
+              <span
+                aria-disabled={disabled || undefined}
+                aria-pressed={selected}
+                className={cn(
+                  'inline -mx-0.5 cursor-pointer rounded-md border-b-2 px-0.5 text-start font-medium transition-colors [box-decoration-break:clone] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                  !disabled && 'border-transparent hover:border-primary/40 hover:bg-accent/50',
+                  selected && 'border-primary bg-accent/60',
+                  showResult && segment.error && 'border-success bg-success/10 text-success',
+                  showResult && selected && !segment.error && 'border-destructive bg-destructive/10 text-destructive',
+                  showResult && !selected && !segment.error && 'opacity-60',
+                  disabled && 'cursor-default',
+                )}
+                onClick={toggle}
+                onKeyDown={(event) => {
+                  if (event.key !== 'Enter' && event.key !== ' ') return;
+                  event.preventDefault();
+                  toggle();
+                }}
+                role='button'
+                tabIndex={disabled ? -1 : 0}
+              >
+                {segment.text}
+              </span>
+              {needsSpace(segment.text, task.segments[index + 1]?.text) ? ' ' : null}
+            </Fragment>
           );
         })}
       </div>

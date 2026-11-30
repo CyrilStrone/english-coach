@@ -156,7 +156,7 @@ Packs live under `public/content/`. The root `manifest.json` lists available pac
 
 Rules:
 
-- A pack is a course or subject (English, Python, …), not a single topic.
+- A pack is a course or subject (English, JavaScript, …), not a single topic.
 - The app has two global states: no active subject (only `/subjects` and `/settings`) and an active subject (`/progress`, `/catalog`, `/theory`, `/settings`). The active subject lives in `localStorage`.
 - A subject contains `groups` (catalog types) and `catalog` entries (type + name).
 - Every catalog entry exposes three modes: `test`, `cards`, `theory-review`. Test sets and attempts carry the mode.
@@ -166,7 +166,7 @@ Rules:
 - A pack is single-language: `language` sets the task/test language, `theoryLanguage` sets theory, metadata, and AI explanations. Pack titles, descriptions, and group titles are plain strings in `theoryLanguage`.
 - Theory Markdown lives under `public/content/packs/<packId>/theory/` as one file per entry and may use GFM tables and registered `theory-*` fences.
 - A `##` theory heading ending with `<!-- review: skip -->` stays in theory and its table of contents but is left out of theory review and AI prompts.
-- Authored test sets live under `public/content/packs/<packId>/tests/` and use generic task types: `single-choice`, `multiple-choice`, `short-answer`, `cloze`, `spot-error`, `open-response`.
+- Authored test sets live under `public/content/packs/<packId>/tests/` and use generic task types: `single-choice`, `multiple-choice`, `short-answer`, `cloze`, `spot-error`, `open-response`, `code-line`, `code-block`. Code tasks are opt-in: a pack lists them in `generation.taskTypes`.
 - AI generation builds extra test sets from a section's theory, rules, prompts, and pack `generation` instructions; open responses are graded by AI against the task rubric.
 - Prompts are layered: pack prompts → entry `prompts.generation` → entry mode prompt → `promptNotes`. Add entry-level prompts when a topic needs stricter ambiguity rules.
 - User can add test sets by URL; downloaded pack content must remain replaceable.

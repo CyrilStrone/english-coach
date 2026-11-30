@@ -4,6 +4,7 @@ import { RunProgress } from '@local/components/run-progress';
 import { Badge } from '@local/components/ui/badge';
 import { Button } from '@local/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@local/components/ui/card';
+import { CodeBlock } from '@local/components/ui/code-block';
 import { useRunActivity } from '@local/contexts/context-run-activity';
 import { type AiErrorCode, AiServiceError, asAiErrorCode } from '@local/features/ai/ai.errors';
 import { evaluateOpenTask } from '@local/features/packs/pack-ai';
@@ -321,6 +322,14 @@ export function PagePackTest() {
                           <p className='mt-1 text-muted-foreground'>
                             {t('accepted', { answers: task.accepted.join(' / ') })}
                           </p>
+                        )}
+                        {score < 60 && (task.type === 'code-line' || task.type === 'code-block') && (
+                          <div className='mt-2 space-y-2'>
+                            <p className='text-muted-foreground'>{t('acceptedCode')}</p>
+                            {task.accepted.slice(0, 1).map((snippet) => (
+                              <CodeBlock code={snippet} key={snippet} language={task.language} />
+                            ))}
+                          </div>
                         )}
                       </div>
                     </div>
