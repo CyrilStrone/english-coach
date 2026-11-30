@@ -2,8 +2,24 @@ import type { TaskEvaluation, TestTask } from './packs.schema';
 
 type AnswerValue = string | string[] | Record<string, string>;
 
+const SMART_APOSTROPHES = /[\u2018\u2019\u201A\u201B\u02BB\u02BC\u2032\u0060\u00B4]/g;
+const SMART_QUOTES = /[\u201C\u201D\u201E\u201F\u00AB\u00BB]/g;
+const SMART_DASHES = /[\u2010-\u2015\u2212]/g;
+
+/**
+ * Learner input comes from mobile keyboards that replace `'` with `’` and add
+ * sentence punctuation, so answers are compared without that noise.
+ */
 function normalize(value: string) {
-  return value.trim().toLowerCase().replace(/\s+/g, ' ');
+  return value
+    .normalize('NFC')
+    .replace(SMART_APOSTROPHES, "'")
+    .replace(SMART_QUOTES, '"')
+    .replace(SMART_DASHES, '-')
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .replace(/[.!?…]+$/, '');
 }
 
 export function taskScore(task: TestTask, answer: AnswerValue, evaluation?: Pick<TaskEvaluation, 'score'>) {

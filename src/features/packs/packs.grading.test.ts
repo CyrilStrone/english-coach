@@ -36,6 +36,13 @@ const cloze: TestTask = {
   type: 'cloze',
 };
 
+const shortAnswer: TestTask = {
+  accepted: ["He doesn't drive to work.", 'He does not drive to work.'],
+  id: 't6',
+  prompt: "Make the sentence negative: 'He drives to work.'",
+  type: 'short-answer',
+};
+
 const spot: TestTask = {
   id: 't4',
   prompt: 'Find the error.',
@@ -57,6 +64,27 @@ describe('taskScore', () => {
     expect(taskScore(cloze, { b1: 'go', b2: 'studies' })).toBe(0);
     expect(taskScore(spot, ['s2'])).toBe(100);
     expect(taskScore(spot, ['s1'])).toBe(0);
+  });
+
+  it('accepts smart punctuation and sentence endings in short answers', () => {
+    expect(taskScore(shortAnswer, 'He doesn’t drive to work')).toBe(100);
+    expect(taskScore(shortAnswer, "  he doesn't drive to work! ")).toBe(100);
+    expect(taskScore(shortAnswer, 'He does not drive to work')).toBe(100);
+    expect(taskScore(shortAnswer, 'He don’t drive to work')).toBe(0);
+    expect(taskScore(shortAnswer, 'He drives to work')).toBe(0);
+  });
+
+  it('normalizes smart punctuation in cloze blanks', () => {
+    const task: TestTask = {
+      blanks: [{ answer: "doesn't", id: 'b1', options: ["doesn't", 'does not'] }],
+      id: 't7',
+      text: 'He {{b1}} drive to work.',
+      type: 'cloze',
+    };
+
+    expect(taskScore(task, { b1: 'doesn’t' })).toBe(100);
+    expect(taskScore(task, { b1: 'Doesn’t' })).toBe(100);
+    expect(taskScore(task, { b1: 'does' })).toBe(0);
   });
 
   it('uses the AI evaluation for open responses', () => {
