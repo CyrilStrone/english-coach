@@ -116,6 +116,7 @@ Rules:
 - `packs` stores installed pack configs and downloaded theory; `packTestSets` stores downloaded, user-added, and AI-generated test sets; `packAttempts` stores generic test results.
 - Git sync is global: one snapshot covers every installed pack, test set, and attempt. It is manual by default, with optional auto-sync on launch and on meaningful local events. Auto-sync is centralized in `sync.provider.tsx`; pages must not call GitHub sync directly. Toggles are per-device and stored outside the snapshot. A snapshot contains every collection except the AI API key, plus the appearance preference (primary color and theme); the GitHub token is stored separately and never synced. Reject public repositories.
 - Auto-sync reacts to installed/updated packs, test sets, and attempts. Deletes are ignored so clearing local data cannot wipe the remote snapshot.
+- Version history lists the commits that touched the snapshot file. Restoring a version applies it locally and writes it back as a new commit; version 2 snapshots migrate on read, version 1 is rejected as incompatible.
 - Sync errors and conflicts never interrupt a run. Keep the dialog closed while `useIsRunActive()` is true, then show it afterwards; auto-sync and its retries pause until the dialog is resolved.
 - Event-triggered auto-sync stays quiet: the brand shows the loading state, but it does not add success toasts.
 - Do not put the API key in TanStack DB, exports, logs, or generated tests.

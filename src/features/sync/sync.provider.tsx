@@ -16,7 +16,14 @@ import { toast } from 'sonner';
 import { z } from 'zod';
 
 import { isSyncWorthyChange, type SyncCollection, subscribeSyncEvents } from './sync.events';
-import { ensurePrivateRepo, GitHubError, type RemoteSyncFile, readRemoteFile, writeRemoteFile } from './sync.github';
+import {
+  ensurePrivateRepo,
+  GitHubError,
+  type RemoteSyncFile,
+  readRemoteFile,
+  readRemoteFileAt,
+  writeRemoteFile,
+} from './sync.github';
 import {
   SYNC_SCHEMA_VERSION,
   type SyncConfig,
@@ -51,6 +58,7 @@ interface SyncContextValue {
   preferences: SyncPreferences;
   setPreferences: (patch: Partial<SyncPreferences>) => void;
   syncNow: (config?: SyncConfig) => Promise<void>;
+  restoreVersion: (config: SyncConfig, ref: string) => Promise<void>;
   conflict: SyncConflict | null;
   error: string | null;
   dismissError: () => void;
@@ -250,6 +258,12 @@ export function ProviderSync({ children }: PropsWithChildren) {
           return;
         }
 
+        if (reason instanceof GitHubError && reason.message === 'snapshot_incompatible') {
+          toast.dismiss(SYNC_TOAST_ID);
+          setError(t('errors.incompatibleRemote'));
+          return;
+        }
+
         if (reason instanceof GitHubError && (reason.status === 409 || reason.status === 422)) {
           try {
             const remote = await readRemoteFile(config);
@@ -287,6 +301,49 @@ export function ProviderSync({ children }: PropsWithChildren) {
   );
 
   syncRef.current = syncNow;
+
+  const restoreVersion = useCallback(
+    async (overrideConfig: SyncConfig, ref: string) => {
+      if (runningRef.current || conflict) throw new Error(t('errors.busy'));
+      if (!navigator.onLine) throw new Error(t('errors.offline'));
+
+      runningRef.current = true;
+      setSyncing(true);
+      toast.loading(t('syncing'), { id: SYNC_TOAST_ID });
+
+      try {
+        writeSyncConfig(overrideConfig);
+        await ensurePrivateRepo(overrideConfig);
+
+        const target = await readRemoteFileAt(overrideConfig, ref);
+        if (!target) throw new Error(t('errors.versionMissing'));
+
+        const current = await readRemoteFile(overrideConfig);
+        const file = buildFile(target.file.data);
+        const message = `restore: ${ref.slice(0, 7)}`;
+        let sha: string;
+        try {
+          sha = await writeRemoteFile(overrideConfig, file, current?.sha, message);
+        } catch (reason) {
+          if (!(reason instanceof GitHubError) || (reason.status !== 409 && reason.status !== 422)) throw reason;
+          const latest = await readRemoteFile(overrideConfig);
+          sha = await writeRemoteFile(overrideConfig, file, latest?.sha, message);
+        }
+
+        await applyData(target.file.data);
+        const hash = hashSyncData(target.file.data);
+        markSynced(sha, hash, hash);
+        toast.success(t('restored'), { id: SYNC_TOAST_ID });
+      } catch (reason) {
+        toast.dismiss(SYNC_TOAST_ID);
+        throw reason;
+      } finally {
+        runningRef.current = false;
+        setSyncing(false);
+      }
+    },
+    [applyData, conflict, markSynced, t],
+  );
 
   const setPreferences = useCallback((patch: Partial<SyncPreferences>) => {
     const next = { ...preferencesRef.current, ...patch };
@@ -461,6 +518,7 @@ export function ProviderSync({ children }: PropsWithChildren) {
         preferences,
         setPreferences,
         syncNow,
+        restoreVersion,
         conflict,
         error,
         dismissError,

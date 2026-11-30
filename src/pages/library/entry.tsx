@@ -46,6 +46,7 @@ import {
   LoaderCircle,
   Play,
   Plus,
+  RefreshCw,
   Settings2,
   Sparkles,
   Trash2,
@@ -80,6 +81,7 @@ export function PageEntry() {
   const [addUrl, setAddUrl] = useState('');
   const [adding, setAdding] = useState(false);
   const [deleteKey, setDeleteKey] = useState<string | null>(null);
+  const [deleteSectionId, setDeleteSectionId] = useState<string | null>(null);
   const [deletingKey, setDeletingKey] = useState<string | null>(null);
 
   useEffect(() => {
@@ -280,6 +282,27 @@ export function PageEntry() {
     }
   };
 
+  const deleteSection = async (sectionId: string) => {
+    const keys = modeSets.filter((set) => set.data.sectionId === sectionId).map((set) => set.key);
+    if (keys.length === 0) return;
+
+    setDeletingKey(`section:${sectionId}`);
+    try {
+      const relatedAttempts = (attemptRows ?? []).filter((attempt) => keys.includes(attempt.testSetKey));
+      if (relatedAttempts.length > 0) {
+        await packAttempts.delete(relatedAttempts.map((attempt) => attempt.id)).when('settled');
+      }
+      await packTestSets.delete(keys).when('settled');
+      toast.success(t('sectionDeleted'));
+    } catch (reason) {
+      toast.error(tCommon('error'), {
+        description: reason instanceof Error ? reason.message : String(reason),
+      });
+    } finally {
+      setDeletingKey(null);
+    }
+  };
+
   const primaryLabel = pendingSet ? t('continue') : t('generateAction');
   const countLabel =
     mode === 'cards' ? t('cardCount') : mode === 'theory-review' ? t('tasksPerSection') : t('taskCount');
@@ -344,7 +367,7 @@ export function PageEntry() {
         </TabsList>
       </Tabs>
 
-      <div className='grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]'>
+      <div className={cn('grid gap-6', mode !== 'theory-review' && 'lg:grid-cols-[minmax(0,1fr)_360px]')}>
         <div className='min-w-0 space-y-6'>
           <Card className='gap-4 p-5'>
             <CardHeader>
@@ -408,10 +431,6 @@ export function PageEntry() {
                   </div>
                 </div>
               )}
-
-              {mode === 'theory-review' && (
-                <p className='text-xs leading-5 text-muted-foreground'>{t('reviewWholeTopicHint')}</p>
-              )}
             </CardContent>
           </Card>
 
@@ -451,32 +470,70 @@ export function PageEntry() {
                                   : t('sectionNotStarted')}
                             </p>
                           </div>
-                          {stats?.pending ? (
-                            <Button asChild size='sm' variant='outline'>
-                              <Link
-                                params={{ entryId: entry.id, testSetId: stats.pending.data.id }}
-                                to='/catalog/$entryId/tests/$testSetId'
+                          <div className='flex shrink-0 items-center gap-1'>
+                            {stats?.pending ? (
+                              <>
+                                <Button asChild size='sm' variant='outline'>
+                                  <Link
+                                    params={{ entryId: entry.id, testSetId: stats.pending.data.id }}
+                                    to='/catalog/$entryId/tests/$testSetId'
+                                  >
+                                    <Play />
+                                    {t('continue')}
+                                  </Link>
+                                </Button>
+                                <Button
+                                  aria-label={t('regenerate')}
+                                  disabled={!providerReady || generating}
+                                  onClick={() => void generate(section)}
+                                  size='icon-sm'
+                                  title={t('regenerate')}
+                                  type='button'
+                                  variant='ghost'
+                                >
+                                  {generatingSectionId === section.id ? (
+                                    <LoaderCircle className='animate-spin' />
+                                  ) : (
+                                    <RefreshCw />
+                                  )}
+                                </Button>
+                              </>
+                            ) : (
+                              <Button
+                                disabled={!providerReady || generating}
+                                onClick={() => void generate(section)}
+                                size='sm'
+                                type='button'
+                                variant='outline'
                               >
-                                <Play />
-                                {t('continue')}
-                              </Link>
-                            </Button>
-                          ) : (
-                            <Button
-                              disabled={!providerReady || generating}
-                              onClick={() => void generate(section)}
-                              size='sm'
-                              type='button'
-                              variant='outline'
-                            >
-                              {generatingSectionId === section.id ? (
-                                <LoaderCircle className='animate-spin' />
-                              ) : (
-                                <Play />
-                              )}
-                              {stats?.completed ? t('retry') : t('start')}
-                            </Button>
-                          )}
+                                {generatingSectionId === section.id ? (
+                                  <LoaderCircle className='animate-spin' />
+                                ) : stats?.completed ? (
+                                  <RefreshCw />
+                                ) : (
+                                  <Sparkles />
+                                )}
+                                {stats?.completed ? t('retry') : t('start')}
+                              </Button>
+                            )}
+                            {Boolean(stats?.sets) && (
+                              <Button
+                                aria-label={t('deleteSection')}
+                                disabled={deletingKey === `section:${section.id}`}
+                                onClick={() => setDeleteSectionId(section.id)}
+                                size='icon-sm'
+                                title={t('deleteSection')}
+                                type='button'
+                                variant='ghost'
+                              >
+                                {deletingKey === `section:${section.id}` ? (
+                                  <LoaderCircle className='animate-spin' />
+                                ) : (
+                                  <Trash2 />
+                                )}
+                              </Button>
+                            )}
+                          </div>
                         </div>
                       );
                     })}
@@ -595,81 +652,97 @@ export function PageEntry() {
           </Card>
         </div>
 
-        <Card className='h-fit min-w-0 gap-4 p-5 lg:sticky lg:top-6'>
-          <CardHeader>
-            <span className='mb-2 flex size-10 items-center justify-center rounded-xl border bg-muted/40 text-primary'>
-              <ModeIcon className='size-5' />
-            </span>
-            <CardTitle>{entry.title}</CardTitle>
-            <CardDescription className='leading-6'>{entry.description}</CardDescription>
-          </CardHeader>
-          <CardContent className='space-y-4'>
-            <div className='grid grid-cols-2 gap-3'>
-              <div className='flex min-h-16 flex-col justify-between rounded-xl border bg-muted/30 p-3'>
-                <p className='text-xs leading-4 text-muted-foreground'>
-                  {mode === 'theory-review' ? t('sectionProgress') : t('summarySets')}
-                </p>
-                <p className='text-2xl font-semibold tabular-nums'>
-                  {mode === 'theory-review' ? `${completedSections}/${sections.length}` : modeSets.length}
-                </p>
+        {mode !== 'theory-review' && (
+          <Card className='h-fit min-w-0 gap-4 p-5 lg:sticky lg:top-6'>
+            <CardHeader>
+              <span className='mb-2 flex size-10 items-center justify-center rounded-xl border bg-muted/40 text-primary'>
+                <ModeIcon className='size-5' />
+              </span>
+              <CardTitle>{entry.title}</CardTitle>
+              <CardDescription className='leading-6'>{entry.description}</CardDescription>
+            </CardHeader>
+            <CardContent className='space-y-4'>
+              <div className='grid grid-cols-2 gap-3'>
+                <div className='flex min-h-16 flex-col justify-between rounded-xl border bg-muted/30 p-3'>
+                  <p className='text-xs leading-4 text-muted-foreground'>{t('summarySets')}</p>
+                  <p className='text-2xl font-semibold tabular-nums'>{modeSets.length}</p>
+                </div>
+                <div className='flex min-h-16 flex-col justify-between rounded-xl border bg-muted/30 p-3'>
+                  <p className='text-xs leading-4 text-muted-foreground'>{t('summaryAttempts')}</p>
+                  <p className='text-2xl font-semibold tabular-nums'>{modeAttempts.length}</p>
+                </div>
               </div>
-              <div className='flex min-h-16 flex-col justify-between rounded-xl border bg-muted/30 p-3'>
-                <p className='text-xs leading-4 text-muted-foreground'>{t('summaryAttempts')}</p>
-                <p className='text-2xl font-semibold tabular-nums'>{modeAttempts.length}</p>
+
+              <div className='flex flex-wrap items-center gap-2 text-sm'>
+                <Badge variant='outline'>{selectedLevel}</Badge>
+                <Badge variant='secondary'>{t(`modes.${mode}`)}</Badge>
+                {mastery !== null && (
+                  <span className='text-xs text-muted-foreground' title={t('modeMasteryHint')}>
+                    {t('modeMasteryValue', { value: mastery })}
+                  </span>
+                )}
+                {bestScore !== null && (
+                  <span className='text-xs text-muted-foreground'>
+                    {t('best')}: <strong className='text-foreground'>{bestScore}%</strong>
+                  </span>
+                )}
               </div>
-            </div>
 
-            <div className='flex flex-wrap items-center gap-2 text-sm'>
-              <Badge variant='outline'>{selectedLevel}</Badge>
-              <Badge variant='secondary'>{t(`modes.${mode}`)}</Badge>
-              {mastery !== null && (
-                <span className='text-xs text-muted-foreground' title={t('modeMasteryHint')}>
-                  {t('modeMasteryValue', { value: mastery })}
-                </span>
-              )}
-              {bestScore !== null && (
-                <span className='text-xs text-muted-foreground'>
-                  {t('best')}: <strong className='text-foreground'>{bestScore}%</strong>
-                </span>
-              )}
-            </div>
+              {generationError && <AiErrorNotice code={generationError} />}
 
-            {generationError && <AiErrorNotice code={generationError} />}
-
-            {providerReady ? (
-              <Button
-                className='w-full'
-                disabled={generating || (!pendingSet && mode === 'theory-review' && sections.length === 0)}
-                onClick={startPrimary}
-                size='lg'
-              >
-                {generating ? <LoaderCircle className='animate-spin' /> : pendingSet ? <Play /> : <Sparkles />}
-                {generating ? t('generating') : primaryLabel}
-              </Button>
-            ) : (
-              <AiErrorNotice
-                actions={
-                  <Button asChild size='sm' variant='outline'>
-                    <Link to='/settings'>{t('openSettings')}</Link>
+              {providerReady ? (
+                pendingSet ? (
+                  <div className='flex gap-2'>
+                    <Button className='min-w-0 flex-1' disabled={generating} onClick={startPrimary} size='lg'>
+                      <Play />
+                      {t('continue')}
+                    </Button>
+                    <Button
+                      aria-label={t('regenerate')}
+                      className='h-11 w-11 shrink-0'
+                      disabled={generating}
+                      onClick={() => void generate()}
+                      size='icon'
+                      title={t('regenerate')}
+                      type='button'
+                      variant='outline'
+                    >
+                      {generating && generatingSectionId === 'summary' ? (
+                        <LoaderCircle className='animate-spin' />
+                      ) : (
+                        <RefreshCw />
+                      )}
+                    </Button>
+                  </div>
+                ) : (
+                  <Button className='w-full' disabled={generating} onClick={startPrimary} size='lg'>
+                    {generating ? <LoaderCircle className='animate-spin' /> : <Sparkles />}
+                    {generating ? t('generating') : primaryLabel}
                   </Button>
-                }
-                className='border-warning/30 bg-warning/5 text-warning'
-                code='missing_config'
-                title={tCommon('aiNotConfigured')}
-              />
-            )}
+                )
+              ) : (
+                <AiErrorNotice
+                  actions={
+                    <Button asChild size='sm' variant='outline'>
+                      <Link to='/settings'>{t('openSettings')}</Link>
+                    </Button>
+                  }
+                  className='border-warning/30 bg-warning/5 text-warning'
+                  code='missing_config'
+                  title={tCommon('aiNotConfigured')}
+                />
+              )}
 
-            <Button asChild className='w-full' variant='outline'>
-              <Link params={{ entryId: entry.id }} to='/theory/$entryId'>
-                <BookOpen />
-                {t('theory')}
-              </Link>
-            </Button>
-            <p className='text-center text-xs leading-5 text-muted-foreground'>
-              {mode === 'theory-review' ? t('reviewWholeTopicHint') : t('generateTime')}
-            </p>
-          </CardContent>
-        </Card>
+              <Button asChild className='w-full' variant='outline'>
+                <Link params={{ entryId: entry.id }} to='/theory/$entryId'>
+                  <BookOpen />
+                  {t('theory')}
+                </Link>
+              </Button>
+              <p className='text-center text-xs leading-5 text-muted-foreground'>{t('generateTime')}</p>
+            </CardContent>
+          </Card>
+        )}
       </div>
 
       <AlertDialog onOpenChange={(open) => !open && setDeleteKey(null)} open={Boolean(deleteKey)}>
@@ -687,6 +760,27 @@ export function PageEntry() {
               }}
             >
               {t('deleteSet')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog onOpenChange={(open) => !open && setDeleteSectionId(null)} open={Boolean(deleteSectionId)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('deleteSectionTitle')}</AlertDialogTitle>
+            <AlertDialogDescription>{t('deleteSectionText')}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{tCommon('cancel')}</AlertDialogCancel>
+            <AlertDialogAction
+              className='bg-destructive text-destructive-foreground hover:bg-destructive/90'
+              onClick={() => {
+                if (deleteSectionId) void deleteSection(deleteSectionId);
+                setDeleteSectionId(null);
+              }}
+            >
+              {t('deleteSection')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

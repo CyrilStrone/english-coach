@@ -1,3 +1,13 @@
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@local/components/ui/alert-dialog';
 import { Button } from '@local/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@local/components/ui/card';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@local/components/ui/collapsible';
@@ -9,13 +19,32 @@ import { Switch } from '@local/components/ui/switch';
 import { useSync } from '@local/features/sync/sync.provider';
 import { formatDate } from '@local/lib/utils';
 
-import { ChevronDown, Cloud, Eye, EyeOff, GitBranch, LoaderCircle, RefreshCw, ShieldAlert } from 'lucide-react';
+import {
+  ChevronDown,
+  Cloud,
+  Eye,
+  EyeOff,
+  GitBranch,
+  History,
+  LoaderCircle,
+  RefreshCw,
+  RotateCcw,
+  ShieldAlert,
+} from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
-import { GitHubError, type GitHubRepoSummary, listBranches, listPrivateRepos } from './sync.github';
-import type { SyncConfig } from './sync.schema';
+import {
+  GitHubError,
+  type GitHubRepoSummary,
+  listBranches,
+  listPrivateRepos,
+  listRemoteCommits,
+  type RemoteSyncCommit,
+  readRemoteFileAt,
+} from './sync.github';
+import type { SyncConfig, SyncData } from './sync.schema';
 import { isSyncConfigValid, readSyncConfig, writeSyncConfig } from './sync.storage';
 
 interface AutoSyncRowProps {
@@ -25,6 +54,10 @@ interface AutoSyncRowProps {
   id: string;
   onCheckedChange: (checked: boolean) => void;
   title: string;
+}
+
+function messageOf(reason: unknown) {
+  return reason instanceof Error ? reason.message : String(reason);
 }
 
 function AutoSyncRow({ checked, disabled, hint, id, onCheckedChange, title }: AutoSyncRowProps) {
@@ -44,7 +77,7 @@ function AutoSyncRow({ checked, disabled, hint, id, onCheckedChange, title }: Au
 export function SyncSettings() {
   const { t, i18n } = useTranslation('translation', { keyPrefix: 'sync' });
   const { t: tCommon } = useTranslation('translation', { keyPrefix: 'common' });
-  const { syncing, lastSync, preferences, setPreferences, syncNow } = useSync();
+  const { syncing, lastSync, preferences, setPreferences, syncNow, restoreVersion } = useSync();
 
   const [config, setConfig] = useState<SyncConfig>(readSyncConfig);
   const [error, setError] = useState<string | null>(null);
@@ -54,6 +87,16 @@ export function SyncSettings() {
   const [loadingBranches, setLoadingBranches] = useState(false);
   const [emptyRepo, setEmptyRepo] = useState(false);
   const [showToken, setShowToken] = useState(false);
+
+  const [commits, setCommits] = useState<RemoteSyncCommit[] | null>(null);
+  const [loadingCommits, setLoadingCommits] = useState(false);
+  const [selectedSha, setSelectedSha] = useState<string | null>(null);
+  const [preview, setPreview] = useState<{ data: SyncData; generatedAt: string } | null>(null);
+  const [previewError, setPreviewError] = useState<string | null>(null);
+  const [loadingPreview, setLoadingPreview] = useState(false);
+  const [historyError, setHistoryError] = useState<string | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [restoring, setRestoring] = useState(false);
 
   const configValid = isSyncConfigValid(config);
 
@@ -167,6 +210,78 @@ export function SyncSettings() {
   };
 
   const patchConfig = (patch: Partial<SyncConfig>) => setConfig((current) => ({ ...current, ...patch }));
+
+  const loadVersions = async () => {
+    if (!configValid) return;
+
+    setLoadingCommits(true);
+    setHistoryError(null);
+    try {
+      const list = await listRemoteCommits(config);
+      setCommits(list);
+      setSelectedSha((current) =>
+        current && list.some((commit) => commit.sha === current) ? current : (list[0]?.sha ?? null),
+      );
+    } catch (reason) {
+      setHistoryError(messageOf(reason));
+    } finally {
+      setLoadingCommits(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!selectedSha || !configValid) {
+      setPreview(null);
+      setPreviewError(null);
+      return;
+    }
+
+    let active = true;
+    setLoadingPreview(true);
+    setPreview(null);
+    setPreviewError(null);
+
+    readRemoteFileAt(config, selectedSha)
+      .then((file) => {
+        if (active && file) setPreview({ data: file.file.data, generatedAt: file.file.generatedAt });
+      })
+      .catch((reason: unknown) => {
+        if (!active) return;
+        setPreviewError(
+          reason instanceof GitHubError && reason.message === 'snapshot_incompatible'
+            ? t('history.unsupported')
+            : messageOf(reason),
+        );
+      })
+      .finally(() => {
+        if (active) setLoadingPreview(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [config, configValid, selectedSha, t]);
+
+  const restore = async () => {
+    if (!selectedSha) return;
+
+    setRestoring(true);
+    setHistoryError(null);
+    try {
+      await restoreVersion(config, selectedSha);
+      setConfirmOpen(false);
+      await loadVersions();
+    } catch (reason) {
+      setConfirmOpen(false);
+      const message = messageOf(reason);
+      setHistoryError(message);
+      toast.error(tCommon('error'), { description: message });
+    } finally {
+      setRestoring(false);
+    }
+  };
+
+  const selectedCommit = commits?.find((commit) => commit.sha === selectedSha) ?? null;
 
   return (
     <div className='grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]'>
@@ -353,6 +468,105 @@ export function SyncSettings() {
         <Card>
           <CardHeader>
             <CardTitle className='flex items-center gap-2'>
+              <History className='size-4 text-primary' />
+              {t('history.title')}
+            </CardTitle>
+            <CardDescription>{t('history.description')}</CardDescription>
+          </CardHeader>
+          <CardContent className='space-y-3'>
+            <Button
+              className='w-full'
+              disabled={!configValid || loadingCommits || syncing}
+              onClick={() => void loadVersions()}
+              type='button'
+              variant='outline'
+            >
+              {loadingCommits ? <LoaderCircle className='animate-spin' /> : <History />}
+              {loadingCommits ? t('history.loading') : commits ? t('history.reload') : t('history.load')}
+            </Button>
+
+            {commits &&
+              (commits.length === 0 ? (
+                <p className='rounded-xl border border-dashed p-4 text-center text-sm text-muted-foreground'>
+                  {t('history.empty')}
+                </p>
+              ) : (
+                <div className='space-y-3'>
+                  <div className='space-y-2'>
+                    <Label htmlFor='sync-version'>{t('history.version')}</Label>
+                    <Select
+                      disabled={loadingCommits || restoring || syncing}
+                      onValueChange={setSelectedSha}
+                      value={selectedSha ?? ''}
+                    >
+                      <SelectTrigger id='sync-version'>
+                        <SelectValue placeholder={t('history.pick')} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {commits.map((commit) => (
+                          <SelectItem key={commit.sha} value={commit.sha}>
+                            {formatDate(commit.date, i18n.language, { dateStyle: 'medium', timeStyle: 'short' })} ·{' '}
+                            {commit.sha.slice(0, 7)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className='rounded-xl border bg-muted/40 p-3 text-sm'>
+                    {loadingPreview ? (
+                      <p className='flex items-center gap-2 text-muted-foreground'>
+                        <LoaderCircle className='size-4 animate-spin' />
+                        {t('history.loadingVersion')}
+                      </p>
+                    ) : preview ? (
+                      <div className='space-y-1'>
+                        <p className='text-xs text-muted-foreground'>
+                          {t('history.createdAt', {
+                            date: formatDate(preview.generatedAt, i18n.language, {
+                              dateStyle: 'medium',
+                              timeStyle: 'short',
+                            }),
+                          })}
+                        </p>
+                        <p>
+                          {t('history.counts', {
+                            attempts: preview.data.packAttempts.length,
+                            packs: preview.data.packs.length,
+                            sets: preview.data.packTestSets.length,
+                          })}
+                        </p>
+                      </div>
+                    ) : previewError ? (
+                      <p className='text-destructive'>{previewError}</p>
+                    ) : (
+                      <p className='text-muted-foreground'>{t('history.previewEmpty')}</p>
+                    )}
+                  </div>
+
+                  <Button
+                    className='w-full'
+                    disabled={!selectedSha || !preview || loadingPreview || restoring || syncing}
+                    onClick={() => setConfirmOpen(true)}
+                    type='button'
+                  >
+                    {restoring || syncing ? <LoaderCircle className='animate-spin' /> : <RotateCcw />}
+                    {restoring ? t('history.restoring') : t('history.restore')}
+                  </Button>
+                </div>
+              ))}
+
+            {historyError && (
+              <div className='rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm break-words text-destructive'>
+                {historyError}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className='flex items-center gap-2'>
               <RefreshCw className='size-4 text-primary' />
               {t('auto.title')}
             </CardTitle>
@@ -408,6 +622,39 @@ export function SyncSettings() {
           </CardContent>
         </Card>
       </div>
+
+      <AlertDialog
+        onOpenChange={(open) => {
+          if (!open && !restoring) setConfirmOpen(false);
+        }}
+        open={confirmOpen}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('history.confirmTitle')}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t('history.confirmText', {
+                date: selectedCommit
+                  ? formatDate(selectedCommit.date, i18n.language, { dateStyle: 'medium', timeStyle: 'short' })
+                  : '',
+              })}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={restoring}>{tCommon('cancel')}</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={restoring}
+              onClick={(event) => {
+                event.preventDefault();
+                void restore();
+              }}
+            >
+              {restoring ? <LoaderCircle className='animate-spin' /> : <RotateCcw />}
+              {t('history.confirmAction')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

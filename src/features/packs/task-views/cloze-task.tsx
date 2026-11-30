@@ -7,7 +7,8 @@ import {
   DndContext,
   type DragEndEvent,
   DragOverlay,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   useDraggable,
   useDroppable,
   useSensor,
@@ -52,7 +53,7 @@ function DraggableWord({
       {...attributes}
       aria-pressed={selected}
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-lg border bg-card px-3 py-1.5 text-sm font-medium shadow-xs transition-[background-color,border-color,box-shadow,transform] hover:border-primary/40 hover:bg-accent/50',
+        'inline-flex touch-none items-center gap-1.5 rounded-lg border bg-card px-3 py-1.5 text-sm font-medium shadow-xs transition-[background-color,border-color,box-shadow,transform] select-none hover:border-primary/40 hover:bg-accent/50',
         selected && 'border-primary bg-accent text-accent-foreground ring-2 ring-primary/15',
         isDragging && 'opacity-40',
         disabled && 'cursor-default opacity-50',
@@ -224,7 +225,11 @@ export function ClozeTaskView({
   const [activeWord, setActiveWord] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState('');
   const [selectedWord, setSelectedWord] = useState<string | null>(null);
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
+  const sensors = useSensors(
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
+    // A short press-and-hold starts a drag on touch; a tap stays a tap.
+    useSensor(TouchSensor, { activationConstraint: { delay: 150, tolerance: 8 } }),
+  );
   const blankById = new Map(task.blanks.map((blank) => [blank.id, blank]));
   const blankNumber = new Map(task.blanks.map((blank, index) => [blank.id, index + 1]));
   const usedWords = new Set(Object.values(values));
@@ -370,7 +375,7 @@ export function ClozeTaskView({
 
         <DragOverlay>
           {activeWord ? (
-            <div className='inline-flex items-center gap-1.5 rounded-lg border bg-card px-3 py-1.5 text-sm font-medium shadow-lg'>
+            <div className='pointer-events-none inline-flex items-center gap-1.5 rounded-lg border bg-card px-3 py-1.5 text-sm font-medium shadow-lg'>
               <GripVertical className='size-3.5 text-muted-foreground' />
               {activeWord}
             </div>

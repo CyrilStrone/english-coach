@@ -22,7 +22,7 @@ import { cn, localizedText } from '@local/lib/utils';
 import { useLiveQuery } from '@tanstack/react-db';
 import { Link, useParams } from '@tanstack/react-router';
 import { ArrowLeft, BookOpen, CheckCircle2, LoaderCircle, RotateCcw, XCircle } from 'lucide-react';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
@@ -39,6 +39,17 @@ function hasAnswer(task: TestTask, answer: AnswerValue | undefined) {
   }
   if (Array.isArray(answer)) return answer.length > 0;
   return typeof answer === 'string' && answer.trim().length > 0;
+}
+
+/** Aligns the sticky run bar with its top offset so the task fills the screen. */
+function scrollToRunBar(bar: HTMLElement | null) {
+  if (!bar) return;
+
+  const sticky = bar.firstElementChild as HTMLElement | null;
+  const offset = sticky ? Number.parseFloat(getComputedStyle(sticky).top) || 0 : 0;
+  const top = bar.getBoundingClientRect().top + window.scrollY - offset;
+
+  window.scrollTo({ behavior: 'instant', top: Math.max(0, Math.round(top)) });
 }
 
 export function PagePackTest() {
@@ -66,8 +77,23 @@ export function PagePackTest() {
   const [step, setStep] = useState(0);
   const [checked, setChecked] = useState(false);
   const startedAt = useRef(new Date().toISOString());
+  const resultRef = useRef<HTMLDivElement | null>(null);
+  const runBarRef = useRef<HTMLDivElement | null>(null);
   useRunActivity(!submitted);
   const sequential = testSet ? testSet.data.mode !== 'test' : false;
+
+  useEffect(() => {
+    if (!testSet?.key) return;
+    // The title and fonts settle after the first paint, so align once they have.
+    const timer = window.setTimeout(() => scrollToRunBar(runBarRef.current), 120);
+    return () => window.clearTimeout(timer);
+  }, [testSet?.key]);
+
+  useEffect(() => {
+    if (!submitted) return;
+    // Only move if the result is actually out of view.
+    resultRef.current?.scrollIntoView({ behavior: 'instant', block: 'nearest' });
+  }, [submitted]);
 
   const theory = pack && testSet ? packTheory(pack, testSet.entryId) : '';
 
@@ -211,6 +237,7 @@ export function PagePackTest() {
     setStep(0);
     setChecked(false);
     startedAt.current = new Date().toISOString();
+    scrollToRunBar(runBarRef.current);
   };
 
   const primaryAction = () => {
@@ -228,12 +255,13 @@ export function PagePackTest() {
 
     setStep((value) => value + 1);
     setChecked(false);
+    scrollToRunBar(runBarRef.current);
   };
 
   return (
-    <div className='space-y-6'>
+    <div className='space-y-6 pb-16'>
       <Button asChild className='-ml-2' size='sm' variant='ghost'>
-        <Link params={{ entryId: testSet.entryId }} to='/catalog/$entryId'>
+        <Link params={{ entryId: testSet.entryId }} search={{ type: testSet.data.mode }} to='/catalog/$entryId'>
           <ArrowLeft />
           {t('back')}
         </Link>
@@ -262,135 +290,148 @@ export function PagePackTest() {
         title={localizedText(testSet.data.title, i18n.language)}
       />
 
-      <RunProgress label={progressLabel} value={progressValue} />
-
-      {gradingError && <AiErrorNotice code={gradingError} />}
-
-      <div className='space-y-4'>
-        {(sequential ? (result?.details ?? []).slice(step, step + 1) : (result?.details ?? [])).map(
-          ({ evaluation, score, task }, index) => {
-            const answer = answers[task.id];
-            const show = submitted || (sequential && checked && task.type !== 'open-response');
-            const taskIndex = sequential ? step : index;
-
-            return (
-              <Card className={cn('relative overflow-hidden', large && 'shadow-sm')} key={task.id}>
-                {large && <div aria-hidden className='surface-grid pointer-events-none absolute inset-0 opacity-40' />}
-                <CardHeader className='relative'>
-                  <CardTitle className={cn('text-base leading-7', large && 'text-lg')}>
-                    {large ? (task.prompt ?? t('clozePrompt')) : `${taskIndex + 1}. ${task.prompt ?? t('clozePrompt')}`}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className='relative space-y-3'>
-                  <TaskView
-                    answer={answer}
-                    disabled={submitted || (sequential && checked)}
-                    large={large}
-                    onChange={(value) => setAnswer(task.id, value)}
-                    onEnter={sequential ? primaryAction : undefined}
-                    showResult={show}
-                    task={task}
-                  />
-
-                  {sequential && checked && task.type === 'open-response' && !submitted && (
-                    <p className='rounded-xl border bg-muted/40 p-3 text-sm text-muted-foreground'>{t('aiLater')}</p>
-                  )}
-
-                  {show && (
-                    <div
-                      className={cn(
-                        'flex items-start gap-2 rounded-xl border p-3 text-sm',
-                        score >= 60 ? 'border-success/30 bg-success/5' : 'border-destructive/30 bg-destructive/5',
-                      )}
-                    >
-                      {score >= 60 ? (
-                        <CheckCircle2 className='mt-0.5 size-4 shrink-0 text-success' />
-                      ) : (
-                        <XCircle className='mt-0.5 size-4 shrink-0 text-destructive' />
-                      )}
-                      <div className='min-w-0'>
-                        <p className='font-medium'>
-                          {task.type === 'open-response'
-                            ? t('aiScore', { value: score })
-                            : score >= 60
-                              ? t('correct')
-                              : t('incorrect')}
-                        </p>
-                        {evaluation?.comment && <p className='mt-1 text-muted-foreground'>{evaluation.comment}</p>}
-                        {task.explanation && <p className='mt-1 text-muted-foreground'>{task.explanation}</p>}
-                        {score < 60 && task.type === 'short-answer' && (
-                          <p className='mt-1 text-muted-foreground'>
-                            {t('accepted', { answers: task.accepted.join(' / ') })}
-                          </p>
-                        )}
-                        {score < 60 && (task.type === 'code-line' || task.type === 'code-block') && (
-                          <div className='mt-2 space-y-2'>
-                            <p className='text-muted-foreground'>{t('acceptedCode')}</p>
-                            {task.accepted.slice(0, 1).map((snippet) => (
-                              <CodeBlock code={snippet} key={snippet} language={task.language} />
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            );
-          },
-        )}
+      <div ref={runBarRef}>
+        <RunProgress label={progressLabel} value={progressValue} />
       </div>
 
-      {submitted && result ? (
-        <Card className='border-primary/30 bg-accent/20'>
-          <CardContent className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
-            <div>
-              <p className='text-lg font-semibold'>{t('score', { value: result.score })}</p>
-              <p className='text-sm text-muted-foreground'>
-                {t('resultLine', { correct: result.correct, total: result.total })}
-              </p>
-            </div>
-            <div className='flex flex-wrap gap-2'>
-              <Button onClick={again} variant='outline'>
-                <RotateCcw />
-                {t('again')}
-              </Button>
-              <Button asChild>
-                <Link params={{ entryId: testSet.entryId }} to='/catalog/$entryId'>
-                  {t('toPack')}
-                </Link>
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      ) : sequential ? (
-        !checked ? (
-          <Button className='w-full' disabled={!currentAnswered} onClick={() => setChecked(true)} size='lg'>
-            {t('check')}
-          </Button>
-        ) : lastStep ? (
-          <Button className='w-full' disabled={grading} onClick={() => void submit()} size='lg'>
-            {grading ? <LoaderCircle className='animate-spin' /> : null}
-            {grading ? t('grading') : t('finish')}
-          </Button>
+      <div className='flex min-h-[calc(100svh-4rem)] flex-col gap-4 lg:min-h-svh'>
+        {gradingError && <AiErrorNotice code={gradingError} />}
+
+        <div className='space-y-4'>
+          {(sequential ? (result?.details ?? []).slice(step, step + 1) : (result?.details ?? [])).map(
+            ({ evaluation, score, task }, index) => {
+              const answer = answers[task.id];
+              const show = submitted || (sequential && checked && task.type !== 'open-response');
+              const taskIndex = sequential ? step : index;
+
+              return (
+                <Card className={cn('relative overflow-hidden', large && 'shadow-sm')} key={task.id}>
+                  {large && (
+                    <div aria-hidden className='surface-grid pointer-events-none absolute inset-0 opacity-40' />
+                  )}
+                  <CardHeader className='relative'>
+                    <CardTitle className={cn('text-base leading-7', large && 'text-lg')}>
+                      {large
+                        ? (task.prompt ?? t('clozePrompt'))
+                        : `${taskIndex + 1}. ${task.prompt ?? t('clozePrompt')}`}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className='relative space-y-3'>
+                    <TaskView
+                      answer={answer}
+                      disabled={submitted || (sequential && checked)}
+                      large={large}
+                      onChange={(value) => setAnswer(task.id, value)}
+                      onEnter={sequential ? primaryAction : undefined}
+                      showResult={show}
+                      task={task}
+                    />
+
+                    {sequential && checked && task.type === 'open-response' && !submitted && (
+                      <p className='rounded-xl border bg-muted/40 p-3 text-sm text-muted-foreground'>{t('aiLater')}</p>
+                    )}
+
+                    {show && (
+                      <div
+                        className={cn(
+                          'flex items-start gap-2 rounded-xl border p-3 text-sm',
+                          score >= 60 ? 'border-success/30 bg-success/5' : 'border-destructive/30 bg-destructive/5',
+                        )}
+                      >
+                        {score >= 60 ? (
+                          <CheckCircle2 className='mt-0.5 size-4 shrink-0 text-success' />
+                        ) : (
+                          <XCircle className='mt-0.5 size-4 shrink-0 text-destructive' />
+                        )}
+                        <div className='min-w-0'>
+                          <p className='font-medium'>
+                            {task.type === 'open-response'
+                              ? t('aiScore', { value: score })
+                              : score >= 60
+                                ? t('correct')
+                                : t('incorrect')}
+                          </p>
+                          {evaluation?.comment && <p className='mt-1 text-muted-foreground'>{evaluation.comment}</p>}
+                          {task.explanation && <p className='mt-1 text-muted-foreground'>{task.explanation}</p>}
+                          {score < 60 && task.type === 'short-answer' && (
+                            <p className='mt-1 text-muted-foreground'>
+                              {t('accepted', { answers: task.accepted.join(' / ') })}
+                            </p>
+                          )}
+                          {score < 60 && (task.type === 'code-line' || task.type === 'code-block') && (
+                            <div className='mt-2 space-y-2'>
+                              <p className='text-muted-foreground'>{t('acceptedCode')}</p>
+                              {task.accepted.slice(0, 1).map((snippet) => (
+                                <CodeBlock code={snippet} key={snippet} language={task.language} />
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              );
+            },
+          )}
+        </div>
+
+        {submitted && result ? (
+          <Card className='scroll-mt-24 scroll-mb-24 border-primary/30 bg-accent/20' ref={resultRef}>
+            <CardContent className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
+              <div>
+                <p className='text-lg font-semibold'>{t('score', { value: result.score })}</p>
+                <p className='text-sm text-muted-foreground'>
+                  {t('resultLine', { correct: result.correct, total: result.total })}
+                </p>
+              </div>
+              <div className='flex flex-wrap gap-2'>
+                <Button onClick={again} variant='outline'>
+                  <RotateCcw />
+                  {t('again')}
+                </Button>
+                <Button asChild>
+                  <Link
+                    params={{ entryId: testSet.entryId }}
+                    search={{ type: testSet.data.mode }}
+                    to='/catalog/$entryId'
+                  >
+                    {t('toPack')}
+                  </Link>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ) : sequential ? (
+          !checked ? (
+            <Button className='w-full' disabled={!currentAnswered} onClick={() => setChecked(true)} size='lg'>
+              {t('check')}
+            </Button>
+          ) : lastStep ? (
+            <Button className='w-full' disabled={grading} onClick={() => void submit()} size='lg'>
+              {grading ? <LoaderCircle className='animate-spin' /> : null}
+              {grading ? t('grading') : t('finish')}
+            </Button>
+          ) : (
+            <Button
+              className='w-full'
+              onClick={() => {
+                setStep((value) => value + 1);
+                setChecked(false);
+                scrollToRunBar(runBarRef.current);
+              }}
+              size='lg'
+            >
+              {t('next')}
+            </Button>
+          )
         ) : (
-          <Button
-            className='w-full'
-            onClick={() => {
-              setStep((value) => value + 1);
-              setChecked(false);
-            }}
-            size='lg'
-          >
-            {t('next')}
+          <Button className='w-full' disabled={answered === 0 || grading} onClick={() => void submit()} size='lg'>
+            {grading ? <LoaderCircle className='animate-spin' /> : null}
+            {grading ? t('grading') : t('submit')}
           </Button>
-        )
-      ) : (
-        <Button className='w-full' disabled={answered === 0 || grading} onClick={() => void submit()} size='lg'>
-          {grading ? <LoaderCircle className='animate-spin' /> : null}
-          {grading ? t('grading') : t('submit')}
-        </Button>
-      )}
+        )}
+      </div>
     </div>
   );
 }

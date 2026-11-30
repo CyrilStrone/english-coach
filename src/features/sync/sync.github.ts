@@ -1,4 +1,4 @@
-import { type SyncConfig, SyncFileSchema } from './sync.schema';
+import { ReadableSyncFileSchema, type SyncConfig } from './sync.schema';
 import { decodeBase64, encodeBase64 } from './sync.utils';
 
 export class GitHubError extends Error {
@@ -20,15 +20,20 @@ function headers(token: string) {
   };
 }
 
+function repoName(config: SyncConfig) {
+  return config.repo.trim().replace(/^\/+|\/+$/g, '');
+}
+
+function repoPath(config: SyncConfig) {
+  return config.path.trim().replace(/^\/+|\/+$/g, '');
+}
+
 function fileUrl(config: SyncConfig) {
-  const repo = config.repo.trim().replace(/^\/+|\/+$/g, '');
-  const path = config.path
-    .trim()
-    .replace(/^\/+|\/+$/g, '')
+  const path = repoPath(config)
     .split('/')
     .map((segment) => encodeURIComponent(segment))
     .join('/');
-  return `https://api.github.com/repos/${repo}/contents/${path}`;
+  return `https://api.github.com/repos/${repoName(config)}/contents/${path}`;
 }
 
 function errorMessage(payload: unknown, fallback: string) {
@@ -54,12 +59,49 @@ export async function ensurePrivateRepo(config: SyncConfig) {
 
 export interface RemoteSyncFile {
   sha: string;
-  file: ReturnType<typeof SyncFileSchema.parse>;
+  file: ReturnType<typeof ReadableSyncFileSchema.parse>;
 }
 
 export interface GitHubRepoSummary {
   fullName: string;
   defaultBranch: string;
+}
+
+export interface RemoteSyncCommit {
+  author: string;
+  date: string;
+  message: string;
+  sha: string;
+}
+
+export async function listRemoteCommits(config: SyncConfig, limit = 30): Promise<RemoteSyncCommit[]> {
+  const branch = config.branch.trim() || 'main';
+  const url = `https://api.github.com/repos/${repoName(config)}/commits?path=${encodeURIComponent(repoPath(config))}&sha=${encodeURIComponent(branch)}&per_page=${limit}`;
+  const response = await fetch(url, { headers: headers(config.token) });
+
+  if (response.status === 404 || response.status === 409) return [];
+
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null);
+    throw new GitHubError(response.status, errorMessage(payload, `GitHub returned ${response.status}`));
+  }
+
+  const payload = (await response.json()) as {
+    sha?: string;
+    commit?: { author?: { date?: string; name?: string } | null; message?: string } | null;
+  }[];
+
+  return payload.flatMap((item) => {
+    if (!item.sha || !item.commit) return [];
+    return [
+      {
+        author: item.commit.author?.name ?? '',
+        date: item.commit.author?.date ?? '',
+        message: (item.commit.message ?? '').split('\n')[0].trim(),
+        sha: item.sha,
+      },
+    ];
+  });
 }
 
 export async function listPrivateRepos(token: string): Promise<GitHubRepoSummary[]> {
@@ -100,8 +142,8 @@ export async function listBranches(config: SyncConfig): Promise<string[]> {
   return payload.map((branch) => branch.name).filter((name): name is string => Boolean(name));
 }
 
-export async function readRemoteFile(config: SyncConfig): Promise<RemoteSyncFile | null> {
-  const url = `${fileUrl(config)}?ref=${encodeURIComponent(config.branch.trim() || 'main')}`;
+export async function readRemoteFileAt(config: SyncConfig, ref: string): Promise<RemoteSyncFile | null> {
+  const url = `${fileUrl(config)}?ref=${encodeURIComponent(ref)}`;
   const response = await fetch(url, { headers: headers(config.token) });
 
   if (response.status === 404) return null;
@@ -114,18 +156,31 @@ export async function readRemoteFile(config: SyncConfig): Promise<RemoteSyncFile
   const payload = (await response.json()) as { content?: string; sha?: string };
   if (!payload.content || !payload.sha) throw new GitHubError(500, 'GitHub returned an empty file payload');
 
-  const file = SyncFileSchema.parse(JSON.parse(decodeBase64(payload.content)));
-  return { file, sha: payload.sha };
+  let raw: unknown;
+  try {
+    raw = JSON.parse(decodeBase64(payload.content));
+  } catch {
+    throw new GitHubError(422, 'snapshot_incompatible');
+  }
+
+  const parsed = ReadableSyncFileSchema.safeParse(raw);
+  if (!parsed.success) throw new GitHubError(422, 'snapshot_incompatible');
+
+  return { file: parsed.data, sha: payload.sha };
 }
 
-export async function writeRemoteFile(config: SyncConfig, file: unknown, sha?: string) {
+export async function readRemoteFile(config: SyncConfig): Promise<RemoteSyncFile | null> {
+  return readRemoteFileAt(config, config.branch.trim() || 'main');
+}
+
+export async function writeRemoteFile(config: SyncConfig, file: unknown, sha?: string, message?: string) {
   const content = encodeBase64(JSON.stringify(file, null, 2));
   const branch = config.branch.trim() || 'main';
 
   const put = async (includeBranch: boolean) => {
     const body = {
       content,
-      message: `sync: ${new Date().toISOString()}`,
+      message: message ?? `sync: ${new Date().toISOString()}`,
       ...(sha ? { sha } : {}),
       ...(includeBranch ? { branch } : {}),
     };

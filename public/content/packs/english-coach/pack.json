@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "english-coach",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "title": "English Coach",
   "description": "Английская грамматика по уровням A1–B1.",
   "language": "en",
@@ -15,7 +15,7 @@
   },
   "generation": {
     "enabled": true,
-    "instructions": "Use clear British English. Test one rule per task. Avoid ambiguous answers.",
+    "instructions": "Use clear British English. Test one rule per task. Avoid ambiguous answers. Check subject–verb agreement in every completed sentence.",
     "taskTypes": [
       "single-choice",
       "multiple-choice",

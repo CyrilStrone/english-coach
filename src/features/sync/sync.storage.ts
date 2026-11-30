@@ -12,6 +12,15 @@ const PREFERENCES_KEY = 'openstudia:git-sync-preferences:v1';
 const STATE_KEY = 'openstudia:git-sync-state:v1';
 const DEVICE_KEY = 'openstudia:device-id';
 
+/** Keys used before the app was renamed; read once so existing setups keep working. */
+const LEGACY_CONFIG_KEY = 'english-coach:git-sync:v1';
+const LEGACY_PREFERENCES_KEY = 'english-coach:git-sync-preferences:v1';
+const LEGACY_STATE_KEY = 'english-coach:git-sync-state:v1';
+
+function readStored(key: string, legacyKey: string) {
+  return window.localStorage.getItem(key) ?? window.localStorage.getItem(legacyKey);
+}
+
 const DEFAULT_CONFIG: SyncConfig = {
   repo: '',
   branch: 'main',
@@ -26,7 +35,7 @@ const DEFAULT_PREFERENCES: SyncPreferences = {
 
 export function readSyncConfig(): SyncConfig {
   try {
-    const raw = window.localStorage.getItem(CONFIG_KEY);
+    const raw = readStored(CONFIG_KEY, LEGACY_CONFIG_KEY);
     if (!raw) return DEFAULT_CONFIG;
     const parsed = SyncConfigSchema.safeParse(JSON.parse(raw));
     if (!parsed.success) return DEFAULT_CONFIG;
@@ -46,7 +55,7 @@ export function isSyncConfigValid(config: SyncConfig) {
 
 export function readSyncPreferences(): SyncPreferences {
   try {
-    const raw = window.localStorage.getItem(PREFERENCES_KEY);
+    const raw = readStored(PREFERENCES_KEY, LEGACY_PREFERENCES_KEY);
     if (!raw) return DEFAULT_PREFERENCES;
     const parsed = SyncPreferencesSchema.safeParse(JSON.parse(raw));
     if (!parsed.success) return DEFAULT_PREFERENCES;
@@ -62,7 +71,7 @@ export function writeSyncPreferences(preferences: SyncPreferences) {
 
 export function readSyncState(): SyncState | null {
   try {
-    const raw = window.localStorage.getItem(STATE_KEY);
+    const raw = readStored(STATE_KEY, LEGACY_STATE_KEY);
     if (!raw) return null;
     const parsed = SyncStateSchema.safeParse(JSON.parse(raw));
     return parsed.success ? parsed.data : null;

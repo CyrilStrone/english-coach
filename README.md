@@ -177,7 +177,7 @@ Sync is global across every installed pack and attempt. It is manual by default,
 2. Create a **fine-grained token** with `Contents: read and write` for that repository: <https://github.com/settings/personal-access-tokens/new>.
 3. Paste `owner/repo`, the branch, and the token, then press **Sync**.
 
-The app stores one JSON snapshot in the repository. If both local and remote data changed, it asks whether to replace local with remote or remote with local. The AI API key and the GitHub token are never included in the snapshot; public repositories are rejected.
+The app stores one JSON snapshot in the repository. If both local and remote data changed, it asks whether to replace local with remote or remote with local. The sync settings also list every commit that touched the file: pick a version and **Restore** replaces local data with that snapshot and writes it back as a new commit. Snapshots from the old data model (schema version 1) are listed but cannot be restored. The AI API key and the GitHub token are never included in the snapshot; public repositories are rejected.
 
 ## Localization
 

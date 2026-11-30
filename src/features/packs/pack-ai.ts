@@ -37,7 +37,7 @@ const TASK_RULES: Record<TestTask['type'], string> = {
   'code-block':
     'like code-line, but accepted answers may span several lines; keep the original indentation in every accepted answer.',
   cloze:
-    'a sentence/text with {{blankId}} placeholders and matching blanks; every blank has its own options and exactly one correct answer.',
+    'a sentence/text with {{blankId}} placeholders and matching blanks; every blank has its own options and exactly one correct answer. Fill every blank mentally and re-read the completed sentence: the form must agree with its subject in context. The explanation must describe the same form as the answer.',
   'spot-error':
     'split a short sentence into 3-6 consecutive segments of 1-6 words each, in reading order, keeping punctuation inside segments; mark at least one segment as an error and at least one as correct.',
   'open-response': 'one prompt and a clear rubric for grading; no expected answer.',

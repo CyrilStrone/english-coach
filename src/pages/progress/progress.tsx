@@ -379,6 +379,7 @@ export function PageProgress() {
                       className='flex items-center justify-between gap-3 py-3 text-sm transition-colors first:pt-0 last:pb-0 hover:text-primary'
                       key={attempt.id}
                       params={{ entryId: attempt.entryId }}
+                      search={{ type: attempt.mode }}
                       to='/catalog/$entryId'
                     >
                       <span className='min-w-0'>
