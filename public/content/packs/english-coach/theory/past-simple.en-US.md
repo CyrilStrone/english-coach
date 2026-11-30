@@ -7,9 +7,6 @@ The **past simple** describes a **finished action or state in the past**. The ac
 - We **visited** Rome two years ago.
 - She **was** tired yesterday.
 
-```theory-past-simple
-```
-
 > **Key idea:** the past simple is about finished time in the past. If the result matters now, or the period is still continuing, the present perfect is often needed: `I saw him yesterday` vs `I have seen him today`.
 
 ## Form
@@ -208,7 +205,7 @@ Do not use the present perfect with a finished time:
 6. Is there a result now or an unfinished period?
    - Yes → present perfect, not past simple.
 
-## Cheat sheet
+## Cheat sheet <!-- review: skip -->
 
 | Situation | Form | Example |
 | --- | --- | --- |
@@ -223,3 +220,4 @@ Do not use the present perfect with a finished time:
 | Result now | Present perfect | I **have seen** him today. |
 
 > **Based on:** English Grammar in Use, Units 5, 6, 12–14; Appendix 6 “Spelling” (PDF `MUCLecture_2022_5217521`).
+

@@ -5,7 +5,18 @@ export const LocalizedTextSchema = z.object({
   'en-US': z.string().min(1),
 });
 
-export const PackLevelSchema = z.object({
+export const TestModeSchema = z.enum(['test', 'cards', 'theory-review']);
+
+export const PromptSetSchema = z.object({
+  generation: z.string().default(''),
+  test: z.string().default(''),
+  cards: z.string().default(''),
+  theoryReview: z.string().default(''),
+});
+
+const EMPTY_PROMPTS = { generation: '', test: '', cards: '', theoryReview: '' };
+
+export const PackGroupSchema = z.object({
   id: z.string().min(1),
   order: z.number().int().min(0).default(100),
 });
@@ -36,6 +47,22 @@ export const PackGenerationSchema = z.object({
     .default([...TestTaskTypeSchema.options]),
 });
 
+export const ModeSettingsSchema = z.object({
+  taskCount: z.number().int().min(1).max(20).optional(),
+  taskTypes: z.array(TestTaskTypeSchema).min(1).optional(),
+});
+
+export const PackModeSettingsSchema = z.object({
+  test: ModeSettingsSchema.optional(),
+  cards: ModeSettingsSchema.optional(),
+  'theory-review': ModeSettingsSchema.optional(),
+});
+
+export const PackTestSetRefSchema = z.object({
+  mode: TestModeSchema.default('test'),
+  path: z.string().min(1),
+});
+
 export const PackClozeOptionGroupSchema = z.object({
   id: z.string().min(1),
   maxSelected: z.number().int().min(1).default(1),
@@ -50,17 +77,20 @@ export const PackValidationSchema = z.object({
     .default({ optionGroups: [] }),
 });
 
-export const PackSectionSchema = z.object({
+export const PackCatalogEntrySchema = z.object({
   id: z.string().min(1),
-  level: z.string().min(1),
+  group: z.string().min(1),
+  level: z.string().min(1).optional(),
   order: z.number().int().min(0).default(100),
   title: LocalizedTextSchema,
   description: LocalizedTextSchema,
   theory: z.record(z.string(), z.string()).default({}),
-  testSets: z.array(z.string().min(1)).default([]),
+  testSets: z.array(PackTestSetRefSchema).default([]),
   rules: z.array(PackRuleSchema).default([]),
   promptNotes: z.array(z.string().min(1)).default([]),
+  prompts: PromptSetSchema.default(EMPTY_PROMPTS),
   validation: PackValidationSchema.default({ cloze: { optionGroups: [] } }),
+  modeSettings: PackModeSettingsSchema.optional(),
 });
 
 export const PackConfigSchema = z
@@ -72,27 +102,30 @@ export const PackConfigSchema = z
     description: LocalizedTextSchema,
     language: z.string().min(1),
     tags: z.array(z.string().min(1)).default([]),
-    levels: z.array(PackLevelSchema).min(1),
-    sections: z.array(PackSectionSchema).min(1),
+    groups: z.array(PackGroupSchema).min(1),
+    levels: z.array(z.string().min(1)).default([]),
+    catalog: z.array(PackCatalogEntrySchema).min(1),
+    prompts: PromptSetSchema.default(EMPTY_PROMPTS),
     generation: PackGenerationSchema.default({
       enabled: true,
       instructions: '',
       taskTypes: [...TestTaskTypeSchema.options],
     }),
+    modeSettings: PackModeSettingsSchema.optional(),
   })
   .superRefine((pack, context) => {
-    const levels = new Set<string>();
-    for (const level of pack.levels) {
-      if (levels.has(level.id)) context.addIssue({ code: 'custom', message: `Duplicate level: ${level.id}` });
-      levels.add(level.id);
+    const groups = new Set<string>();
+    for (const group of pack.groups) {
+      if (groups.has(group.id)) context.addIssue({ code: 'custom', message: `Duplicate group: ${group.id}` });
+      groups.add(group.id);
     }
 
-    const sections = new Set<string>();
-    for (const section of pack.sections) {
-      if (sections.has(section.id)) context.addIssue({ code: 'custom', message: `Duplicate section: ${section.id}` });
-      sections.add(section.id);
-      if (!levels.has(section.level)) {
-        context.addIssue({ code: 'custom', message: `Unknown level "${section.level}" in section ${section.id}` });
+    const entries = new Set<string>();
+    for (const entry of pack.catalog) {
+      if (entries.has(entry.id)) context.addIssue({ code: 'custom', message: `Duplicate catalog entry: ${entry.id}` });
+      entries.add(entry.id);
+      if (!groups.has(entry.group)) {
+        context.addIssue({ code: 'custom', message: `Unknown group "${entry.group}" in entry ${entry.id}` });
       }
     }
   });
@@ -209,8 +242,11 @@ export const TestSetSchema = z.object({
   schemaVersion: z.literal(1),
   id: z.string().min(1),
   version: z.string().min(1),
+  mode: TestModeSchema.default('test'),
   title: LocalizedTextSchema,
   description: LocalizedTextSchema.optional(),
+  sectionId: z.string().min(1).optional(),
+  sectionTitle: z.string().min(1).optional(),
   tasks: z.array(TestTaskSchema).min(1),
 });
 
@@ -229,7 +265,7 @@ export const TaskEvaluationSchema = z.object({
 export const InstalledTestSetSchema = z.object({
   key: z.string().min(1),
   packId: z.string().min(1),
-  sectionId: z.string().min(1),
+  entryId: z.string().min(1),
   version: z.string().min(1),
   source: z.enum(['pack', 'user', 'generated']),
   data: TestSetSchema,
@@ -238,9 +274,10 @@ export const InstalledTestSetSchema = z.object({
 export const PackAttemptSchema = z.object({
   id: z.string().min(1),
   packId: z.string().min(1),
-  sectionId: z.string().min(1),
+  entryId: z.string().min(1),
   testSetKey: z.string().min(1),
   testSetTitle: LocalizedTextSchema,
+  mode: TestModeSchema,
   score: z.number().min(0).max(100),
   correct: z.number().int().min(0),
   total: z.number().int().min(1),
@@ -251,12 +288,16 @@ export const PackAttemptSchema = z.object({
 });
 
 export type LocalizedText = z.infer<typeof LocalizedTextSchema>;
-export type PackLevel = z.infer<typeof PackLevelSchema>;
-export type PackSection = z.infer<typeof PackSectionSchema>;
+export type TestMode = z.infer<typeof TestModeSchema>;
+export type PromptSet = z.infer<typeof PromptSetSchema>;
+export type PackGroup = z.infer<typeof PackGroupSchema>;
+export type PackCatalogEntry = z.infer<typeof PackCatalogEntrySchema>;
 export type PackConfig = z.infer<typeof PackConfigSchema>;
 export type ManifestPack = z.infer<typeof ManifestPackSchema>;
 export type Manifest = z.infer<typeof ManifestSchema>;
 export type InstalledPack = z.infer<typeof InstalledPackSchema>;
+export type ModeSettings = z.infer<typeof ModeSettingsSchema>;
+export type PackModeSettings = z.infer<typeof PackModeSettingsSchema>;
 export type TestTaskType = z.infer<typeof TestTaskTypeSchema>;
 export type TestTask = z.infer<typeof TestTaskSchema>;
 export type TestSet = z.infer<typeof TestSetSchema>;
@@ -264,3 +305,4 @@ export type TaskAnswer = z.infer<typeof TaskAnswerSchema>;
 export type TaskEvaluation = z.infer<typeof TaskEvaluationSchema>;
 export type InstalledTestSet = z.infer<typeof InstalledTestSetSchema>;
 export type PackAttempt = z.infer<typeof PackAttemptSchema>;
+export type PackSection = PackCatalogEntry;

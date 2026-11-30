@@ -6,9 +6,6 @@
 - You **mustn't** smoke here. — prohibition.
 - He **must be** tired after the trip. — confident deduction.
 
-```theory-branches
-```
-
 > **Form:** `must + V1` for every person. After `must` there is no `to`, no `-s`, and no `did`.
 
 ## Three meanings of must
@@ -92,7 +89,7 @@ Compare `can't` for a negative deduction:
 | I **must** leave yesterday. | I **had to** leave yesterday. | Past uses had to |
 | You **mustn't** come — it's optional. | You **don't have to** come. | mustn't = prohibition, not “not necessary” |
 
-## Cheat sheet
+## Cheat sheet <!-- review: skip -->
 
 | What you need to say | Form | Example |
 | --- | --- | --- |
@@ -105,3 +102,4 @@ Compare `can't` for a negative deduction:
 | Confident deduction | must be / must have | He **must be** tired. |
 
 > **Based on:** English Grammar in Use, Units 31–32 (“have to and must”, “must and mustn't”); Unit 28 (must for deduction) (PDF `MUCLecture_2022_5217521`).
+

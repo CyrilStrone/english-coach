@@ -7,9 +7,6 @@
 - This building **used to be** a cinema. Now it's a furniture shop.
 - There **used to be** four cinemas in the town.
 
-```theory-timeline
-```
-
 > **Formula:** `used to + base verb`.
 >
 > **Key idea:** this is past only. There is no present form of `used to` — for the present, use the present simple.
@@ -151,7 +148,7 @@ After `be/get used to`, use a noun or `-ing`, not an infinitive:
 5. Does it mean “accustomed / not strange”?
    - `be / get used to + -ing`, not `used to + V1`.
 
-## Cheat sheet
+## Cheat sheet <!-- review: skip -->
 
 | Situation | Form | Example |
 | --- | --- | --- |
@@ -165,3 +162,4 @@ After `be/get used to`, use a noun or `-ing`, not an infinitive:
 | Single event | Past simple | I **went** to Rome last year. |
 
 > **Based on:** English Grammar in Use, Unit 18 “used to (do)”; Unit 61 “be/get used to”; Unit 36 (would = used to); Unit 6 (past continuous) (PDF `MUCLecture_2022_5217521`).
+

@@ -13,9 +13,6 @@ It shows the owner, but it does not replace the noun. Compare:
 
 ## The forms
 
-```theory-possessive-adjectives
-```
-
 | Subject | Possessive | Example |
 | --- | --- | --- |
 | I | my | **my** book |
@@ -72,7 +69,7 @@ Do not confuse:
 | The dog wags it's tail. | it's = it is; here you need the possessive. | The dog wags **its** tail. |
 | Their is a big house. | their does not replace the noun. | **Their house** is big. |
 
-## Cheat sheet
+## Cheat sheet <!-- review: skip -->
 
 | Owner | Form |
 | --- | --- |
@@ -90,13 +87,3 @@ Do not confuse:
 | No article | ✅ my bag, ❌ the my bag |
 | No apostrophe | ✅ my bag, ❌ my's bag |
 | its ≠ it's | **its** tail / **it's** cold |
-
-## Check yourself
-
-1. This is **my** phone.
-2. **Her** name is Anna.
-3. Tom loves **his** dog.
-4. The cat drinks **its** milk.
-5. **Their** children are at school.
-
-If you choose the form by the owner and avoid the article and the apostrophe, you have the core idea.

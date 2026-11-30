@@ -14,9 +14,6 @@ In the first sentence the pronoun is the subject; in the second it is the object
 
 ## The forms
 
-```theory-object-pronouns
-```
-
 | Subject | Object | Example |
 | --- | --- | --- |
 | I | me | Call **me**. |
@@ -84,7 +81,7 @@ The form depends on the role in the sentence:
 | Anna saw you and I. | After a verb you need me. | Anna saw you and **me**. |
 | We help they. | After a verb you need them. | We help **them**. |
 
-## Cheat sheet
+## Cheat sheet <!-- review: skip -->
 
 | Subject | Object |
 | --- | --- |
@@ -101,13 +98,3 @@ The form depends on the role in the sentence:
 | After a verb | I see **her**. |
 | After a preposition | This is for **her**. |
 | As the subject | **She** is here. |
-
-## Check yourself
-
-1. Please call **me**.
-2. I know **him**.
-3. This gift is for **us**.
-4. She is waiting for **them**.
-5. **I** am ready.
-
-If you can tell the subject form from the object form, you have the core idea.

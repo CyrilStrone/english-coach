@@ -6,9 +6,6 @@ The **present continuous** describes an action **in progress**: it has started b
 - Please don't make noise. I **'m trying** to work. — I am in the middle of it.
 - I **'m reading** a good book at the moment. — around now, not necessarily this second.
 
-```theory-present-continuous
-```
-
 > **Formula:** `am / is / are + V-ing`.
 >
 > **Main contrast:** present simple = usually, always, on a timetable; present continuous = now, temporarily, in progress.
@@ -227,7 +224,7 @@ The continuous also describes an action just before it starts, especially with v
    - question → **Am/Is/Are** + subject + V-ing?
 6. Check the spelling: `writing`, `running`, `lying`, `studying`.
 
-## Cheat sheet
+## Cheat sheet <!-- review: skip -->
 
 | Situation | Form | Example |
 | --- | --- | --- |
@@ -241,3 +238,4 @@ The continuous also describes an action just before it starts, especially with v
 | Timetable | Present simple | The train **leaves** at 11.30. |
 
 > **Based on:** English Grammar in Use, Units 1, 3, 4, 19; Appendix 6 “Spelling” (PDF `MUCLecture_2022_5217521`).
+

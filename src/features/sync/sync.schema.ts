@@ -1,12 +1,20 @@
+import { PRIMARY_COLORS } from '@local/features/appearance/appearance.presets';
+import { DEFAULT_APPEARANCE } from '@local/features/appearance/appearance.storage';
 import { InstalledPackSchema, InstalledTestSetSchema, PackAttemptSchema } from '@local/features/packs/packs.schema';
 import { AppSettingsSchema } from '@local/features/settings/settings.schema';
 
 import { z } from 'zod';
 
-export const SYNC_SCHEMA_VERSION = 2;
+export const SYNC_SCHEMA_VERSION = 3;
+
+export const SyncAppearanceSchema = z.object({
+  primary: z.enum(PRIMARY_COLORS).default(DEFAULT_APPEARANCE.primary),
+  theme: z.enum(['light', 'dark', 'system']).default(DEFAULT_APPEARANCE.theme),
+});
 
 export const SyncDataSchema = z.object({
   settings: AppSettingsSchema,
+  appearance: SyncAppearanceSchema.default(DEFAULT_APPEARANCE),
   packs: z.array(InstalledPackSchema).default([]),
   packTestSets: z.array(InstalledTestSetSchema).default([]),
   packAttempts: z.array(PackAttemptSchema).default([]),

@@ -6,9 +6,6 @@ The **past continuous** describes an action that was **in progress** at a partic
 - At 8 o'clock yesterday I **was having** breakfast.
 - What **were you doing** at 10 o'clock last night?
 
-```theory-past-continuous
-```
-
 > **Formula:** `was / were + V-ing`.
 >
 > **Meaning:** not “did it”, but “was in the middle of it”. Compare `I was walking home` — in progress; `I walked home` — completed.
@@ -161,7 +158,7 @@ Examples:
    - **wasn't / weren't + V-ing**.
 6. Check the spelling: `running`, `writing`, `lying`, `sitting`.
 
-## Cheat sheet
+## Cheat sheet <!-- review: skip -->
 
 | Situation | Form | Example |
 | --- | --- | --- |
@@ -174,3 +171,4 @@ Examples:
 | State verb | Past simple | I **knew** the answer. |
 
 > **Based on:** English Grammar in Use, Unit 6 “Past continuous (I was doing)”; Unit 4 (state verbs); Appendix 6 “Spelling” (PDF `MUCLecture_2022_5217521`).
+

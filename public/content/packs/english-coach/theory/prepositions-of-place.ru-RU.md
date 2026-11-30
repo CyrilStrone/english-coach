@@ -10,9 +10,6 @@
 
 ## in, on, at
 
-```theory-prepositions-of-place
-```
-
 | Предлог | Значение | Пример |
 | --- | --- | --- |
 | in | внутри чего-то | **in** the box, **in** the room |
@@ -78,7 +75,7 @@
 | The park is between the school. | После between нужны два предмета и and. | The park is **between the school and the shop**. |
 | He is on the door. | Он у двери, а не на двери. | He is **at the door**. |
 
-## Мини-шпаргалка
+## Мини-шпаргалка <!-- review: skip -->
 
 | Где? | Предлог |
 | --- | --- |
@@ -100,13 +97,3 @@
 | на работе | at work |
 | в машине | in the car |
 | в автобусе | on the bus |
-
-## Проверь себя
-
-1. The book is **on** the table.
-2. The keys are **in** the bag.
-3. She is **at** the bus stop.
-4. The cat is **under** the chair.
-5. The shop is **between** the bank and the cafe.
-
-Если ты различаешь «внутри», «на поверхности» и «у места», тема освоена.

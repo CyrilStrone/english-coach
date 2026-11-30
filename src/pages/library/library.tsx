@@ -18,12 +18,13 @@ import { Label } from '@local/components/ui/label';
 import { usePacks } from '@local/features/packs/packs.provider';
 import type { ManifestPack } from '@local/features/packs/packs.schema';
 import { useStorage } from '@local/features/storage/storage.provider';
+import { useSubject } from '@local/features/subjects/subject.provider';
 import { cn, formatDate, localizedText } from '@local/lib/utils';
 
 import { useLiveQuery } from '@tanstack/react-db';
-import { Link } from '@tanstack/react-router';
+import { useNavigate } from '@tanstack/react-router';
 import { BookOpenCheck, ChevronDown, Download, LibraryBig, LoaderCircle, RefreshCw, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 function versionParts(version: string) {
@@ -40,16 +41,20 @@ function isNewer(remote: string, local: string) {
 }
 
 function PackCard({
+  active = false,
   installed,
   onInstall,
   onRemove,
+  onSelect,
   onUpdate,
   pack,
   busy,
 }: {
+  active?: boolean;
   installed?: { updatedAt: string; version: string };
   onInstall?: () => void;
   onRemove?: () => void;
+  onSelect?: () => void;
   onUpdate?: () => void;
   pack: ManifestPack;
   busy: boolean;
@@ -57,7 +62,7 @@ function PackCard({
   const { t, i18n } = useTranslation('translation', { keyPrefix: 'library' });
 
   return (
-    <Card className='flex flex-col'>
+    <Card className={cn('flex flex-col', active && 'border-primary/50 bg-accent/20')}>
       <CardHeader>
         <div className='flex items-start justify-between gap-3'>
           <div className='min-w-0 space-y-1.5'>
@@ -66,8 +71,8 @@ function PackCard({
               {localizedText(pack.description, i18n.language)}
             </CardDescription>
           </div>
-          <Badge variant={installed ? 'secondary' : 'outline'}>
-            {installed ? t('installedState') : pack.language.toUpperCase()}
+          <Badge variant={active ? 'default' : installed ? 'secondary' : 'outline'}>
+            {active ? t('activeState') : installed ? t('installedState') : pack.language.toUpperCase()}
           </Badge>
         </div>
       </CardHeader>
@@ -84,11 +89,9 @@ function PackCard({
         <div className='flex flex-wrap gap-2'>
           {installed ? (
             <>
-              <Button asChild size='sm'>
-                <Link params={{ packId: pack.id }} to='/library/$packId'>
-                  <BookOpenCheck />
-                  {t('open')}
-                </Link>
+              <Button disabled={busy} onClick={onSelect} size='sm'>
+                <BookOpenCheck />
+                {active ? t('open') : t('select')}
               </Button>
               {isNewer(pack.version, installed.version) && (
                 <Button disabled={busy} onClick={onUpdate} size='sm' variant='outline'>
@@ -118,14 +121,27 @@ export function PageLibrary() {
   const { t: tCommon } = useTranslation('translation', { keyPrefix: 'common' });
   const { packs } = useStorage();
   const { data: installedRows } = useLiveQuery((q) => q.from({ pack: packs }));
+  const { activeId, clearSubject, selectSubject } = useSubject();
   const { error, install, installingId, loading, manifest, refresh, remove, setSource, sourceUrl } = usePacks();
   const [source, setSourceValue] = useState(sourceUrl);
   const [removeId, setRemoveId] = useState<string | null>(null);
   const [sourceOpen, setSourceOpen] = useState(false);
+  const navigate = useNavigate();
+
+  // The subject picker is the "no active subject" state: the header and menus
+  // must not keep showing the previously selected subject while we are here.
+  useEffect(() => {
+    clearSubject();
+  }, [clearSubject]);
 
   const installed = new Map((installedRows ?? []).map((row) => [row.id, row]));
   const available = manifest?.packs ?? [];
   const unpacked = available.filter((pack) => !installed.has(pack.id));
+
+  const choose = (packId: string) => {
+    selectSubject(packId);
+    void navigate({ to: '/catalog' });
+  };
 
   return (
     <div className='space-y-6'>
@@ -164,10 +180,12 @@ export function PageLibrary() {
                 const remote = available.find((item) => item.id === pack.id);
                 return (
                   <PackCard
+                    active={activeId === pack.id}
                     busy={installingId === pack.id}
                     installed={{ updatedAt: pack.updatedAt, version: pack.version }}
                     key={pack.id}
                     onRemove={() => setRemoveId(pack.id)}
+                    onSelect={() => choose(pack.id)}
                     onUpdate={() => remote && void install(remote)}
                     pack={remote ?? { ...pack, packUrl: '' }}
                   />

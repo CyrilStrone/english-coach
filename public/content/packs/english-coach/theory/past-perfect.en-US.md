@@ -9,9 +9,6 @@ The **past perfect** is used when we are already talking about the past and want
 - By the time we arrived, the film **had started**.
   — the film started before we arrived.
 
-```theory-past-perfect
-```
-
 > **Formula:** `had + past participle (V3)` for every person.
 >
 > **Reference point:** not “now”, as in the present perfect, but **another moment in the past**.
@@ -182,7 +179,7 @@ Compare:
    - negative → **hadn't + V3**;
    - question → **Had + subject + V3?**
 
-## Cheat sheet
+## Cheat sheet <!-- review: skip -->
 
 | Situation | Form | Example |
 | --- | --- | --- |
@@ -196,3 +193,4 @@ Compare:
 | Reference point now | Present perfect | I **'ve seen** her before. |
 
 > **Based on:** English Grammar in Use, Units 15–16; Units 7–8 (present perfect comparison); Appendix 1 (irregular verbs) (PDF `MUCLecture_2022_5217521`).
+

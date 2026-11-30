@@ -1,42 +1,60 @@
 # UI design map
 
-How the app organises packs, sections, theory and tests. Keep this file in sync when a screen stops following the shared contract.
+How OpenStudia organises subjects, catalogs, theory and tests.
 
-## Screens and flows
+## Two global states
 
 ```mermaid
 flowchart TD
-  NAV["Sidebar / bottom nav"] --> LIB["/library — installed and available packs"]
-  NAV --> PROGRESS["/progress — global pack results"]
-  NAV --> SETTINGS["/settings — AI · Sync · Data"]
+  EMPTY["No active subject"] --> SUBJECTS["/subjects — choose or install a subject"]
+  EMPTY --> SETTINGS["/settings — global AI, sync, data"]
 
-  LIB --> PACK["/library/$packId — sections, theory and test sets"]
-  PACK --> THEORY["/library/$packId/theory/$sectionId — Markdown theory"]
-  PACK --> TEST["/library/$packId/tests/$testSetId — generic test runner"]
+  SUBJECTS --> ACTIVE["Active subject"]
+  ACTIVE --> PROGRESS["/progress — results for this subject"]
+  ACTIVE --> CATALOG["/catalog — groups and entries"]
+  ACTIVE --> THEORY["/theory — theory list"]
+  ACTIVE --> SETTINGS
+  ACTIVE -->|switch| SUBJECTS
 
-  TEST -->|submit locally| RESULT["inline result and saved attempt"]
-  RESULT -->|again| TEST
-  RESULT -->|back| PACK
-  PROGRESS --> PACK
+  CATALOG --> ENTRY["/catalog/:entryId — Test · Cards · Theory review"]
+  ENTRY --> THEORY_ENTRY["/theory/:entryId"]
+  ENTRY --> RUN["/catalog/:entryId/tests/:testSetId"]
+  RUN -->|submit| RESULT["inline result and saved attempt"]
 ```
 
-The library is the entry point. A pack is a course or subject; sections inside it carry levels, theory and test sets.
+Desktop keeps the four subject pages in the sidebar and adds a “switch subject” button. Mobile uses five bottom items: Progress, Catalog, Theory, Settings, Switch subject.
 
-## Pack lifecycle
+Without a subject only `/subjects` and `/settings` are reachable; protected routes redirect to `/subjects`.
 
-| Moment | Stored | Shown as |
-| --- | --- | --- |
-| Install pack | `packs` row, theory map, bundled `packTestSets` | “Installed” card and pack page |
-| Update pack | replaced config, theory and `source: 'pack'` tests | update button when manifest version is newer |
-| Add test by URL | `packTestSets` row with `source: 'user'` | extra test under the chosen section |
-| Finish test | `packAttempts` row | inline score, pack history, Progress |
+## Subject contract
 
-Updating or removing a pack never changes user-added tests or attempts. Sync is global across every installed pack.
+```text
+Subject (pack)
+  groups   A1, A2, B1, …
+  catalog
+    entry  type/group + name
+           theory
+           prompts
+           validation
+           test sets by mode
+```
+
+Every catalog entry has three modes:
+
+- **Test** — all tasks on one page, one result.
+- **Cards** — one task at a time, immediate feedback.
+- **Theory review** — one task at a time, deeper rule checking, theory link.
+
+Task types remain generic: single choice, multiple choice, short answer, cloze, spot the error, open response. Open responses are graded by AI against the rubric.
+
+## Prompts
+
+Prompts can be defined on the subject, the catalog entry, and the mode. Generation merges them in that order, then appends entry notes and validation. This lets a single entry, such as Adverbs of Frequency, forbid ambiguous interchangeable-answer tasks.
 
 ## Shared contract
 
-- History rows use `HistoryRow`; unfinished work gets a status badge, finished work shows its value and an arrow.
+- History rows show a status badge only for unfinished work and one arrow as the affordance.
 - KPI rows use `StatGrid`.
 - Empty states use icon + text + one action.
-- Settings and AI provider are global; packs do not carry provider settings.
-- The app is local-first: installed packs, theory and tests stay in IndexedDB and work offline.
+- Settings and AI provider are global; they are not per subject.
+- Installed subjects, theory and tests stay in IndexedDB and work offline.

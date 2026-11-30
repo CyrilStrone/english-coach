@@ -7,9 +7,6 @@
 
 ## Таблица
 
-```theory-this-that-these-those
-```
-
 |  | Один | Несколько |
 | --- | --- | --- |
 | Близко | **this** | **these** |
@@ -67,7 +64,7 @@
 | Those is her books. | Those требует are. | Those **are** her books. |
 | This a car is new. | После this не нужен артикль. | **This car** is new. |
 
-## Мини-шпаргалка
+## Мини-шпаргалка <!-- review: skip -->
 
 | Ситуация | Слово |
 | --- | --- |
@@ -82,13 +79,3 @@
 | these / those + noun + are | These books are new. |
 | this / that + is | This is my phone. |
 | these / those + are | These are my phones. |
-
-## Проверь себя
-
-1. **This** book is mine.
-2. **Those** shoes are old.
-3. **These** apples are sweet.
-4. **That** house is big.
-5. **These are** my friends.
-
-Если ты выбираешь слово по расстоянию и числу и не забываешь про is / are, тема освоена.

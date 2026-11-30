@@ -11,9 +11,6 @@ English needs a subject. You cannot say just “Is a student” — you need **H
 
 ## The pronoun table
 
-```theory-subject-pronouns
-```
-
 | Person | One | Many |
 | --- | --- | --- |
 | 1st | I | we |
@@ -90,7 +87,7 @@ In a question the pronoun still comes before the verb:
 | It are cold. | It needs is. | It **is** cold. |
 | I and Anna are here. | Put yourself last: Anna and I. | **Anna and I** are here. |
 
-## Cheat sheet
+## Cheat sheet <!-- review: skip -->
 
 | What you need to say | Pronoun |
 | --- | --- |
@@ -108,13 +105,3 @@ In a question the pronoun still comes before the verb:
 | Several people | They are here. |
 | Weather | It is cold. |
 | A group with the speaker | We are ready. |
-
-## Check yourself
-
-1. **She** is my sister.
-2. **They** are at school.
-3. **It** is cold today.
-4. **We** live in Moscow.
-5. **You** are my friend.
-
-If you know what each pronoun replaces and why it comes before the verb, you have the core idea.

@@ -8,9 +8,6 @@
 4. Слушатель уже **знает**, о чём речь, или слышит впервые?
 5. Это **имя**, **уникальный объект**, **общее понятие** или **устойчивое выражение**?
 
-```theory-articles
-```
-
 | Артикль | Когда | Пример |
 | --- | --- | --- |
 | `a / an` | Один из многих, впервые, singular countable | I saw **a dog**. |
@@ -240,7 +237,7 @@
 - ✅ **Lake Baikal** is deep.
 - ✅ **The Netherlands** is a country.
 
-## Устойчивые выражения: шпаргалка
+## Устойчивые выражения: шпаргалка <!-- review: skip -->
 
 | ∅ | the |
 | --- | --- |
@@ -305,18 +302,3 @@
 4. Слушатель понимает, о каком именно предмете речь? → `the`.
 5. Это уникальный объект, превосходная степень, порядковый номер? → `the`.
 6. Это общее понятие во множественном числе или uncountable? → `∅`.
-
-## Проверь себя
-
-1. I saw **a** dog. **The** dog was friendly.
-2. She is **an** engineer.
-3. I like **coffee**.
-4. She goes to **school** by **bus**.
-5. He is in **hospital**.
-6. **The** Amazon is in South America.
-7. **Lake Baikal** is in Russia.
-8. I play **the** piano, but I play **football**.
-9. I need **a piece of advice**.
-10. **The more** you read, **the better** you write.
-
-Если ты можешь объяснить каждый артикль в этих предложениях, основная логика освоена.

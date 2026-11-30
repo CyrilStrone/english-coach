@@ -9,9 +9,6 @@ The **past perfect continuous** describes a longer process that was happening **
 - The ground was wet. It **'d been raining**.
   — it had rained earlier.
 
-```theory-past-perfect-continuous
-```
-
 > **Formula:** `had been + V-ing` for every person.
 >
 > **Reference point:** a past moment. Compare `I've been waiting` — up to now; `I'd been waiting` — up to a past event.
@@ -142,7 +139,7 @@ State verbs are not used in the continuous — not in the present perfect contin
 6. Is it a state verb — know, have, like, need?
    - Usually → past perfect simple.
 
-## Cheat sheet
+## Cheat sheet <!-- review: skip -->
 
 | Situation | Form | Example |
 | --- | --- | --- |
@@ -156,3 +153,4 @@ State verbs are not used in the continuous — not in the present perfect contin
 | State verb | had + V3 | I **had known** him for years. |
 
 > **Based on:** English Grammar in Use, Unit 16 “Past perfect continuous (I had been doing)”; Units 9–10 (present perfect continuous comparison); Unit 4 (state verbs); Appendix 6 “Spelling” (PDF `MUCLecture_2022_5217521`).
+

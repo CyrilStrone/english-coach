@@ -60,31 +60,50 @@ src/
     packs/                    pack schemas, install/update service, manifest provider, AI generation and grading
     settings/                 provider settings schema
     storage/                  TanStack DB collections, API-key storage
+    subjects/                 active-subject state
     sync/                     global Git snapshot, GitHub contents API, conflict resolution
     theory/                   Markdown renderer
   layouts/
   pages/
-    library/                  pack library, pack page, theory, generic test runner
-    progress/                 global pack results
+    library/                  subjects, catalog, entry, theory and test runner
+    progress/                 subject-scoped results
     settings/                 AI · Sync · Data
 public/content/
-  manifest.json               available packs
-  packs/<id>/pack.json        levels, sections, theory and test references
+  manifest.json               available subjects
+  packs/<id>/pack.json        groups, catalog entries, prompts, theory and test references
   packs/<id>/theory/*.md      Markdown theory
   packs/<id>/tests/*.json     authored test sets
 ```
 
 ## Routes
 
-- `/library` — installed and available packs
-- `/library/:packId` — sections, theory and tests for one pack
-- `/library/:packId/theory/:sectionId` — Markdown theory
-- `/library/:packId/tests/:testSetId` — generic test runner and inline result
-- `/progress` — global attempts across all installed packs
-- `/settings` — AI provider, Git sync, and data management
-- old `/tests`, `/theory`, `/catalog`, and related routes redirect to `/library`
+- `/subjects` — choose a subject; accessible without an active subject
+- `/settings` — global AI provider, Git sync, and data management
+- `/catalog` — catalog of the active subject, grouped by type
+- `/catalog/:entryId` — entry with Test, Cards, and Theory review
+- `/catalog/:entryId/tests/:testSetId` — mode-specific runner
+- `/theory` — theory list of the active subject
+- `/theory/:entryId` — Markdown theory
+- `/progress` — attempts for the active subject
+- old `/library`, `/tests`, and related routes redirect to `/subjects`
+
+Without an active subject only `/subjects` and `/settings` are available. The active subject is stored in `localStorage`.
 
 There is no authentication. The app is a static SPA with local browser storage.
+
+## Subject catalog and test modes
+
+A subject is a pack. Its catalog groups entries by a type such as `A1` and gives each entry a name such as `Present Simple`.
+
+Every entry has three test modes:
+
+- **Test** — all tasks on one page, one final result.
+- **Cards** — one task at a time with immediate feedback.
+- **Theory review** — one task at a time, deeper rule checking.
+
+All modes use the same task types: single choice, multiple choice, short answer, cloze, spot the error, and open response.
+
+AI generation merges prompts from the pack, the catalog entry, and the selected mode. Entry-level prompts can forbid ambiguous tasks; for example, the Adverbs of Frequency entry requires a decisive context instead of interchangeable adverbs.
 
 ## Page Transitions
 
@@ -104,7 +123,7 @@ tests/*.json
 
 Add the pack to `public/content/manifest.json` with its `id`, `version`, localized title/description, language, tags, and `packUrl`.
 
-`pack.json` declares levels, sections, order, theory file paths, and test set paths. Every section and test set is validated with Zod before it reaches storage. To update a pack, bump the version in both the manifest and `pack.json`; installed packs then show **Update** in the library.
+`pack.json` declares groups, catalog entries, order, prompts, theory file paths, and test set references with a mode (`test`, `cards`, `theory-review`). Every entry and test set is validated with Zod before it reaches storage. To update a pack, bump the version in both the manifest and `pack.json`; installed subjects then show **Update** in the library.
 
 Theory Markdown supports GFM tables, nested lists, blockquotes, and code blocks. Test sets support `single-choice`, `multiple-choice`, `short-answer`, `cloze`, `spot-error`, and `open-response` tasks. Open responses are graded by AI against the task rubric.
 
@@ -112,10 +131,11 @@ Theory Markdown supports GFM tables, nested lists, blockquotes, and code blocks.
 
 TanStack DB is the only data layer:
 
-- `settings` — `localStorageCollectionOptions` (`english-coach:settings:v2`)
+- `settings` — `localStorageCollectionOptions` (`openstudia:settings:v1`)
 - `packs` — installed pack configs and downloaded theory
-- `packTestSets` — downloaded and user-added generic test sets
-- `packAttempts` — generic test results
+- `packTestSets` — downloaded, user-added, and AI-generated test sets
+- `packAttempts` — mode-specific test results
+- active subject — `localStorage` key `openstudia:active-subject`
 - legacy English collections (`tests`, `attempts`, `cardSessions`, `theoryDrills`, `theorySessions`)
 
 The API key is stored outside TanStack DB:

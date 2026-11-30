@@ -12,9 +12,6 @@
 
 ## Основное правило: -s
 
-```theory-plural-nouns
-```
-
 К большинству существительных просто добавляется **-s**:
 
 | Один | Несколько |
@@ -134,7 +131,7 @@
 | some waters | Water неисчисляемое. | some **water** |
 | two womans | Woman — особая форма. | two **women** |
 
-## Мини-шпаргалка
+## Мини-шпаргалка <!-- review: skip -->
 
 | Окончание | Правило | Пример |
 | --- | --- | --- |
@@ -145,13 +142,3 @@
 | -f / -fe | → ves | knives |
 | особая форма | запомнить | children, people, mice |
 | неисчисляемое | без -s | water, money |
-
-## Проверь себя
-
-1. Two **cats** are in the garden.
-2. There are three **boxes**.
-3. The **babies** are sleeping.
-4. The **children** are at school.
-5. I need some **water**.
-
-Если ты выбираешь -s, -es или -ies по окончанию и помнишь особые формы, тема освоена.

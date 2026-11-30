@@ -9,9 +9,6 @@
 - The ground was wet. It **'d been raining**.
   — земля мокрая, потому что раньше шёл дождь.
 
-```theory-past-perfect-continuous
-```
-
 > **Формула:** `had been + V-ing` для всех лиц.
 >
 > **Точка отсчёта:** прошлый момент. Сравни: `I've been waiting` — до сейчас; `I'd been waiting` — до какого-то прошлого события.
@@ -142,7 +139,7 @@ Past Perfect Continuous часто объясняет, почему что-то 
 6. Это state verb — know, have, like, need?
    - Обычно → Past Perfect Simple.
 
-## Шпаргалка
+## Шпаргалка <!-- review: skip -->
 
 | Ситуация | Форма | Пример |
 | --- | --- | --- |
@@ -156,3 +153,4 @@ Past Perfect Continuous часто объясняет, почему что-то 
 | State verb | had + V3 | I **had known** him for years. |
 
 > **Основано на:** English Grammar in Use, Unit 16 «Past perfect continuous (I had been doing)»; Units 9–10 (Present Perfect Continuous для сравнения); Unit 4 (state verbs); Appendix 6 «Spelling» (PDF `MUCLecture_2022_5217521`).
+

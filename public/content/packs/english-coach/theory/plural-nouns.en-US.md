@@ -12,9 +12,6 @@ In English the noun itself changes, and the article `a / an` disappears:
 
 ## The basic rule: -s
 
-```theory-plural-nouns
-```
-
 For most countable nouns, add **-s**:
 
 | One | Many |
@@ -134,7 +131,7 @@ Use **some**, **much**, or **a little** with them, but not **a / an** or **-s**:
 | some waters | Water is uncountable. | some **water** |
 | two womans | Woman has an irregular plural. | two **women** |
 
-## Cheat sheet
+## Cheat sheet <!-- review: skip -->
 
 | Ending | Rule | Example |
 | --- | --- | --- |
@@ -145,13 +142,3 @@ Use **some**, **much**, or **a little** with them, but not **a / an** or **-s**:
 | -f / -fe | → ves | knives |
 | irregular | learn it | children, people, mice |
 | uncountable | no -s | water, money |
-
-## Check yourself
-
-1. Two **cats** are in the garden.
-2. There are three **boxes**.
-3. The **babies** are sleeping.
-4. The **children** are at school.
-5. I need some **water**.
-
-If you can choose -s, -es, or -ies by the ending and remember the irregular forms, you have the core idea.

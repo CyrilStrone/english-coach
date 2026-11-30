@@ -7,9 +7,6 @@
 
 ## The table
 
-```theory-this-that-these-those
-```
-
 |  | One | Many |
 | --- | --- | --- |
 | Near | **this** | **these** |
@@ -67,7 +64,7 @@ In that case it is followed directly by **is / are**:
 | Those is her books. | Those needs are. | Those **are** her books. |
 | This a car is new. | No article after this. | **This car** is new. |
 
-## Cheat sheet
+## Cheat sheet <!-- review: skip -->
 
 | Situation | Word |
 | --- | --- |
@@ -82,13 +79,3 @@ In that case it is followed directly by **is / are**:
 | these / those + noun + are | These books are new. |
 | this / that + is | This is my phone. |
 | these / those + are | These are my phones. |
-
-## Check yourself
-
-1. **This** book is mine.
-2. **Those** shoes are old.
-3. **These** apples are sweet.
-4. **That** house is big.
-5. **These are** my friends.
-
-If you choose the word by distance and number and remember is / are, you have the core idea.

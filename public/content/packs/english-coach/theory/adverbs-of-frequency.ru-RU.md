@@ -11,9 +11,6 @@
 
 ## Шкала частоты
 
-```theory-adverbs-of-frequency
-```
-
 | Наречие | Как часто | Пример |
 | --- | --- | --- |
 | always | 100% | I **always** get up at seven. |
@@ -93,7 +90,7 @@
 | I play tennis twice in a week. | Устойчивое выражение без in. | I play tennis **twice a week**. |
 | How often you play tennis? | В вопросе нужен do. | **How often do you** play tennis? |
 
-## Мини-шпаргалка
+## Мини-шпаргалка <!-- review: skip -->
 
 | Где стоит | Пример |
 | --- | --- |
@@ -110,13 +107,3 @@
 | иногда | sometimes |
 | редко | rarely / seldom / hardly ever |
 | никогда | never |
-
-## Проверь себя
-
-1. I **usually** get up at seven.
-2. She is **always** tired in the evening.
-3. He **never** eats meat.
-4. We have **never** visited London.
-5. They go to the gym **twice a week**.
-
-Если ты ставишь наречие перед глаголом, после be и не используешь двойное отрицание, тема освоена.

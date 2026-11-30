@@ -12,9 +12,6 @@ Present Simple — это не только «действие сейчас». �
 
 ## Форма
 
-```theory-present-simple
-```
-
 | Подлежащее | Форма | Пример |
 | --- | --- | --- |
 | I / you / we / they | `V1` | I **work** here. |
@@ -141,7 +138,7 @@ He **doesn't understand** the question.
 | She go to school. | Для she нужна форма goes. | She **goes** to school. |
 | I don't likes it. | После don't нужна первая форма. | I don't **like** it. |
 
-## Мини-шпаргалка
+## Мини-шпаргалка <!-- review: skip -->
 
 | Нужно сказать | Формула |
 | --- | --- |
@@ -152,13 +149,3 @@ He **doesn't understand** the question.
 | Как часто | `always / usually / often / sometimes / never` |
 | Факт | Present Simple |
 | Расписание | Present Simple |
-
-## Проверь себя
-
-1. She **works** from home.
-2. Does he **work** from home?
-3. He **doesn't work** from home.
-4. I **usually** get up at seven.
-5. The train **leaves** at 8:15.
-
-Если ты видишь, где нужна форма с `-s`, где появляется `does`, а где глагол остаётся в первой форме, тема освоена.

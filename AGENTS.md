@@ -72,8 +72,8 @@ npm run build
 - `src/features/packs/` — pack schemas, install/update service, manifest provider, AI generation, grading and generic test runner data
 - `src/features/sync/` — global manual/automatic Git snapshot, GitHub contents API and conflict handling
 - `src/features/theory/` — Markdown rendering
-- `src/pages/library/` — pack library, pack page, theory, generic test runner
-- `src/pages/progress/` — global pack results
+- `src/pages/library/` — subject selection, catalog, entry modes, theory, generic test runner
+- `src/pages/progress/` — results for the active subject
 - `public/locales/` — UI translations
 - `public/icons/` — generated icons (never edit manually)
 - `build/` — generated output (never edit manually)
@@ -114,7 +114,7 @@ Rules:
 - Use TanStack DB for persisted app data.
 - `settings` uses `localStorageCollectionOptions`.
 - `packs` stores installed pack configs and downloaded theory; `packTestSets` stores downloaded, user-added, and AI-generated test sets; `packAttempts` stores generic test results.
-- Git sync is global: one snapshot covers every installed pack, test set, and attempt. It is manual by default, with optional auto-sync on launch and on meaningful local events. Auto-sync is centralized in `sync.provider.tsx`; pages must not call GitHub sync directly. Toggles are per-device and stored outside the snapshot. A snapshot contains every collection except the AI API key; the GitHub token is stored separately and never synced. Reject public repositories.
+- Git sync is global: one snapshot covers every installed pack, test set, and attempt. It is manual by default, with optional auto-sync on launch and on meaningful local events. Auto-sync is centralized in `sync.provider.tsx`; pages must not call GitHub sync directly. Toggles are per-device and stored outside the snapshot. A snapshot contains every collection except the AI API key, plus the appearance preference (primary color and theme); the GitHub token is stored separately and never synced. Reject public repositories.
 - Auto-sync reacts to installed/updated packs, test sets, and attempts. Deletes are ignored so clearing local data cannot wipe the remote snapshot.
 - Sync errors and conflicts never interrupt a run. Keep the dialog closed while `useIsRunActive()` is true, then show it afterwards; auto-sync and its retries pause until the dialog is resolved.
 - Event-triggered auto-sync stays quiet: the brand shows the loading state, but it does not add success toasts.
@@ -157,14 +157,19 @@ Packs live under `public/content/`. The root `manifest.json` lists available pac
 Rules:
 
 - A pack is a course or subject (English, Python, …), not a single topic.
+- The app has two global states: no active subject (only `/subjects` and `/settings`) and an active subject (`/progress`, `/catalog`, `/theory`, `/settings`). The active subject lives in `localStorage`.
+- A subject contains `groups` (catalog types) and `catalog` entries (type + name).
+- Every catalog entry exposes three modes: `test`, `cards`, `theory-review`. Test sets and attempts carry the mode.
 - `manifest.json` is the only file the library reads first; pack files are fetched only after the user chooses a pack.
 - Pack configs, test sets, and downloaded theory are validated with Zod.
 - A pack version lives in both the manifest and `pack.json`; updates compare versions and replace bundled theory/tests without touching user-added tests or attempts.
 - Theory Markdown lives under `public/content/packs/<packId>/theory/` and may use GFM tables and registered `theory-*` fences.
+- A `##` theory heading ending with `<!-- review: skip -->` stays in theory and its table of contents but is left out of theory review and AI prompts.
 - Authored test sets live under `public/content/packs/<packId>/tests/` and use generic task types: `single-choice`, `multiple-choice`, `short-answer`, `cloze`, `spot-error`, `open-response`.
-- AI generation builds extra test sets from a section's theory, rules, and pack `generation` instructions; open responses are graded by AI against the task rubric.
+- AI generation builds extra test sets from a section's theory, rules, prompts, and pack `generation` instructions; open responses are graded by AI against the task rubric.
+- Prompts are layered: pack prompts → entry `prompts.generation` → entry mode prompt → `promptNotes`. Add entry-level prompts when a topic needs stricter ambiguity rules.
 - User can add test sets by URL; downloaded pack content must remain replaceable.
-- Pack sections carry their own level, order, rules, and validation. Sorting is level order, then section order, then title.
+- Catalog entries carry their own group, order, rules, prompts, and validation. Sorting is group order, then entry order, then title.
 - AI/provider and sync settings are global, not per pack.
 - Do not add a pack-specific condition to a page; extend the pack schema or generic task renderer.
 

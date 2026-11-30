@@ -6,9 +6,6 @@
 - I **'ve been working** all morning. — работал всё утро, сейчас перерыв.
 - How long **have you been learning** English? — учишь до сих пор.
 
-```theory-present-perfect-continuous
-```
-
 > **Формула:** `have / has been + V-ing`.
 >
 > **Ключ:** Continuous показывает **процесс**, Simple — **завершённый результат**. Сравни: `I've been painting the room` — процесс; `I've painted the room` — комната покрашена.
@@ -152,7 +149,7 @@
    - отрицание → **haven't / hasn't been + V-ing**;
    - вопрос → **Have / Has + подлежащее + been + V-ing?**
 
-## Шпаргалка
+## Шпаргалка <!-- review: skip -->
 
 | Ситуация | Форма | Пример |
 | --- | --- | --- |
@@ -166,3 +163,4 @@
 | State verb | have/has + V3 | I **'ve known** him for years. |
 
 > **Основано на:** English Grammar in Use, Units 9–11; Unit 4 (state verbs); Appendix 6 «Spelling» (PDF `MUCLecture_2022_5217521`).
+

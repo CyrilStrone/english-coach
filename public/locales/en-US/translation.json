@@ -2,7 +2,6 @@
   "app": {
     "name": "OpenStudia",
     "tagline": "Learn anything",
-    "loading": "Loading…",
     "localOnly": "Packs, tests, and results are stored only in this browser."
   },
   "nav": {
@@ -14,7 +13,9 @@
     "settings": "Settings",
     "ai": "AI",
     "catalog": "Catalog",
-    "library": "Library"
+    "library": "Library",
+    "subjects": "Subjects",
+    "changeSubject": "Switch subject"
   },
   "settings": {
     "title": "Settings",
@@ -22,7 +23,8 @@
     "tabs": {
       "ai": "AI",
       "sync": "Sync",
-      "data": "Data"
+      "data": "Data",
+      "appearance": "Appearance"
     }
   },
   "sync": {
@@ -44,7 +46,10 @@
     "showToken": "Show token",
     "advanced": "Advanced",
     "pathHint": "Defaults to english-coach-data.json.",
-    "security": "The GitHub token and the AI API key are never written to the data file. Re-enter the API key on a new device.",
+    "security": {
+      "title": "Security",
+      "text": "The GitHub token and the AI API key are never written to the data file. Re-enter the API key on a new device."
+    },
     "action": "Sync",
     "syncing": "Syncing…",
     "lastSync": "Last sync: {{date}}",
@@ -95,7 +100,7 @@
       "title": "How it works",
       "auto": "Auto-sync, when enabled, runs on launch, after installing or updating a pack, adding a test, or finishing an attempt.",
       "conflict": "If both sides changed, you choose whether to replace local with remote or the other way around.",
-      "apiKey": "The AI API key is not synced. Re-enter it on a new device."
+      "apiKey": "Appearance — color and theme — syncs too. The AI API key does not: re-enter it on a new device."
     }
   },
   "common": {
@@ -137,6 +142,7 @@
     "yes": "Yes",
     "no": "No",
     "aiError": "The request failed",
+    "aiNotConfigured": "AI is not configured",
     "showAll": "Show all"
   },
   "status": {
@@ -163,6 +169,19 @@
     "light": "Light",
     "dark": "Dark",
     "system": "System"
+  },
+  "appearance": {
+    "primary": "Primary color",
+    "primaryHint": "Pick a tested color — it works in both light and dark themes.",
+    "swatchHint": "The circle shows the color in light and dark themes.",
+    "colors": {
+      "teal": "Teal",
+      "blue": "Blue",
+      "violet": "Violet",
+      "rose": "Rose",
+      "amber": "Amber",
+      "emerald": "Emerald"
+    }
   },
   "offline": {
     "title": "You are offline",
@@ -461,6 +480,7 @@
     "cloze": {
       "title": "Gaps",
       "hint": "Drag a word into a gap, or select a word and click a gap.",
+      "pickHint": "Tap a gap and choose a word.",
       "exercise": "Exercise {{number}}",
       "summary": "{{gaps}} gaps · {{options}} options",
       "bank": "Available words",
@@ -845,7 +865,11 @@
     "practiceCta": "Test yourself",
     "reviewCta": "Theory review",
     "practiceHint": "Finished reading? Reinforce the topic with a test.",
-    "readTime": "≈ {{count}} min read"
+    "readTime": "≈ {{count}} min read",
+    "subject": "Subject",
+    "notFound": "Catalog entry not found",
+    "toCatalog": "Back to catalog",
+    "noTheory": "No theory for this entry."
   },
   "mastery": {
     "label": "Mastery",
@@ -860,7 +884,12 @@
   },
   "progress": {
     "title": "Progress",
-    "subtitle": "Installed packs, results, and recent attempts.",
+    "subtitle": "Topic mastery, results by mode, and recent attempts.",
+    "mastery": "Mastery",
+    "masteryHint": "Average across attempted topics",
+    "topicMasteryHint": "Average of the topic's last 3 attempts.",
+    "studied": "Topics studied",
+    "studiedHint": "Topics with at least one attempt",
     "overall": "Average score",
     "overallHint": "Average across topics with at least one attempt.",
     "overallShort": "Across attempted topics",
@@ -869,7 +898,7 @@
     "dueHint": "Past the review date",
     "dueCount": "Due for review: {{count}}",
     "topics": "Topics",
-    "topicsHint": "Weak topics first. History and format launch live in the catalog.",
+    "topicsHint": "Weak topics first. Open a topic to launch any mode.",
     "searchTopics": "Search topics",
     "noTopicsFound": "No topics found.",
     "attempts": "Test history",
@@ -964,9 +993,25 @@
     "packAverage": "average {{value}}%",
     "openPack": "Open",
     "recent": "Recent attempts",
-    "recentHint": "Latest results across all packs.",
+    "recentHint": "Latest results in this subject.",
+    "modesTitle": "Modes",
+    "modesHint": "Average score and volume for each mode.",
+    "setsCount": "Sets: {{count}}",
+    "noSetsHint": "No sets yet — generate or add one on the topic page.",
+    "emptyHint": "Take your first test on any topic to see mastery here.",
+    "startNow": "Open catalog",
     "testSets": "Test sets",
-    "testSetsHint": "Downloaded with packs"
+    "testSetsHint": "Downloaded with packs",
+    "entries": "Entries",
+    "entriesHint": "In the subject catalog",
+    "catalogEntries": "Catalog",
+    "catalogHint": "Results by catalog entry.",
+    "openEntry": "Open",
+    "mode": {
+      "test": "Test",
+      "cards": "Cards",
+      "theory-review": "Theory review"
+    }
   },
   "boundary": {
     "title": "Something went wrong",
@@ -998,17 +1043,83 @@
       "cards": "Build a deck",
       "theory": "Review theory"
     },
-    "empty": {
-      "tests": "No tests yet.",
-      "cards": "No decks yet.",
-      "theory": "No reviews yet.",
-      "search": "No topics found."
+    "empty": "Nothing found.",
+    "showMore": "Show more",
+    "subject": "Subject",
+    "back": "Back to catalog",
+    "open": "Open",
+    "theory": "Theory",
+    "last": "Last: {{value}}% · {{date}}",
+    "modeHints": {
+      "test": "Full task set",
+      "cards": "Quick review",
+      "theory-review": "Understanding check"
     },
-    "showMore": "Show more"
+    "parameters": "Parameters",
+    "modeMasteryValue": "Mode mastery: {{value}}%",
+    "modeMasteryHint": "Average of the last 3 attempts in this mode.",
+    "parametersHint": "How many tasks the new set should contain.",
+    "level": "Level",
+    "taskTypesLabel": "Task types",
+    "setsTitle": "Sets",
+    "setsHint": "Sets for the selected mode.",
+    "noSetsHint": "No sets yet — generate the first one.",
+    "summarySets": "Sets",
+    "summaryAttempts": "Attempts",
+    "best": "Best",
+    "generateTime": "Usually takes 10–30 seconds. Keep this tab open.",
+    "cardCount": "Cards in deck",
+    "tasksPerSection": "Tasks per section",
+    "cardTaskTypes": {
+      "cloze": "Insert word",
+      "spot-error": "Find error"
+    },
+    "reviewWholeTopicHint": "AI will build tasks for the first unfinished section.",
+    "sectionsTitle": "Topic sections",
+    "sectionsHint": "Review goes section by section.",
+    "sectionCompleted": "Completed · {{score}}%",
+    "sectionInProgress": "In progress",
+    "sectionNotStarted": "Not started yet",
+    "sectionProgress": "Sections",
+    "recentReviews": "Recent reviews",
+    "continue": "Continue",
+    "retry": "Retry",
+    "noTheory": "No theory for this topic yet.",
+    "modes": {
+      "test": "Test",
+      "cards": "Cards",
+      "theory-review": "Theory review"
+    },
+    "noSets": "No sets yet.",
+    "tasksCount": "Tasks: {{count}}",
+    "start": "Start",
+    "notFound": "Catalog entry not found",
+    "generate": "Generate",
+    "generateMode": "Generate: {{mode}}",
+    "generateHint": "AI builds tasks from this entry theory and prompts.",
+    "openSettings": "Open settings",
+    "taskCount": "Tasks",
+    "generateAction": "Generate",
+    "generating": "Generating…",
+    "generated": "“{{mode}}” test generated",
+    "addTest": "Add test",
+    "addTestHint": "Paste a JSON test set URL and choose a mode.",
+    "testAdded": "Test added",
+    "mode": "Mode",
+    "testUrl": "Test URL",
+    "add": "Add",
+    "taskTypes": {
+      "single-choice": "Single choice",
+      "multiple-choice": "Multiple choice",
+      "short-answer": "Short answer",
+      "cloze": "Cloze",
+      "spot-error": "Spot the error",
+      "open-response": "Open response"
+    }
   },
   "library": {
-    "title": "Library",
-    "subtitle": "Installed courses and new packs from the repository.",
+    "title": "Subjects",
+    "subtitle": "Choose a subject or add a new one from the repository.",
     "installed": "Installed",
     "installedHint": "Courses available offline.",
     "available": "Available",
@@ -1031,7 +1142,9 @@
     "sourceHint": "Public JSON manifest of the pack repository.",
     "applySource": "Apply",
     "installedCount": "Installed: {{count}}",
-    "allInstalled": "All available packs are installed."
+    "allInstalled": "All available packs are installed.",
+    "select": "Choose",
+    "activeState": "Selected"
   },
   "pack": {
     "back": "Back to library",
@@ -1074,6 +1187,13 @@
     "back": "Back to pack",
     "tasksCount": "Tasks: {{count}}",
     "answered": "Answered {{done}} of {{total}}",
+    "choiceHint": "1–{{count}} to choose",
+    "choiceHintMultiple": "1–{{count}} to toggle",
+    "enterCheck": "Enter to check",
+    "enterNext": "Enter to continue",
+    "spotHint": "Pick the wrong word",
+    "taskProgress": "Task {{current}} of {{total}}",
+    "words": "words",
     "answerPlaceholder": "Type your answer",
     "correct": "Correct",
     "incorrect": "Incorrect",
@@ -1085,6 +1205,16 @@
     "toPack": "Back to pack",
     "clozePrompt": "Fill in the blanks",
     "aiScore": "AI score: {{value}}%",
-    "grading": "Checking…"
+    "grading": "Checking…",
+    "check": "Check",
+    "next": "Next",
+    "finish": "Finish",
+    "openTheory": "Open theory",
+    "mode": {
+      "test": "Test",
+      "cards": "Cards",
+      "theory-review": "Theory review"
+    },
+    "aiLater": "AI will check this answer when you finish."
   }
 }

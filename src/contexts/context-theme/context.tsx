@@ -1,8 +1,15 @@
+import type { PrimaryColor } from '@local/features/appearance/appearance.presets';
+import {
+  readStoredPrimary,
+  readStoredTheme,
+  writeStoredPrimary,
+  writeStoredTheme,
+} from '@local/features/appearance/appearance.storage';
+
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 import { type ResolvedTheme, type Theme, type ThemeContextValue, type ThemeProviderProps } from './context.types';
 
-const STORAGE_KEY = 'openstudia:theme';
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 function getSystemTheme(): ResolvedTheme {
@@ -11,12 +18,15 @@ function getSystemTheme(): ResolvedTheme {
 }
 
 function readTheme(): Theme {
-  if (typeof window === 'undefined') return 'system';
-  const saved = window.localStorage.getItem(STORAGE_KEY);
-  return saved === 'light' || saved === 'dark' || saved === 'system' ? saved : 'system';
+  return readStoredTheme();
+}
+
+function readPrimary(): PrimaryColor {
+  return readStoredPrimary();
 }
 
 export function ProviderTheme(props: ThemeProviderProps) {
+  const [primary, setPrimaryState] = useState(readPrimary);
   const [theme, setThemeState] = useState<Theme>(readTheme);
   const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(getSystemTheme);
 
@@ -36,23 +46,29 @@ export function ProviderTheme(props: ThemeProviderProps) {
     root.style.colorScheme = resolvedTheme;
   }, [resolvedTheme]);
 
+  useEffect(() => {
+    const root = document.documentElement;
+    if (primary === 'teal') delete root.dataset.primary;
+    else root.dataset.primary = primary;
+  }, [primary]);
+
+  const setPrimary = useCallback((next: PrimaryColor) => {
+    setPrimaryState(next);
+    writeStoredPrimary(next);
+  }, []);
+
   const setTheme = useCallback((next: Theme) => {
     setThemeState(next);
-    window.localStorage.setItem(STORAGE_KEY, next);
+    writeStoredTheme(next);
   }, []);
 
   const toggleTheme = useCallback(() => {
-    setThemeState((current) => {
-      const currentResolved = current === 'system' ? getSystemTheme() : current;
-      const next = currentResolved === 'dark' ? 'light' : 'dark';
-      window.localStorage.setItem(STORAGE_KEY, next);
-      return next;
-    });
-  }, []);
+    setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
+  }, [resolvedTheme, setTheme]);
 
   const value = useMemo(
-    () => ({ theme, resolvedTheme, systemTheme, setTheme, toggleTheme }),
-    [resolvedTheme, setTheme, systemTheme, theme, toggleTheme],
+    () => ({ primary, theme, resolvedTheme, systemTheme, setPrimary, setTheme, toggleTheme }),
+    [primary, resolvedTheme, setPrimary, setTheme, systemTheme, theme, toggleTheme],
   );
 
   return <ThemeContext.Provider value={value}>{props.children}</ThemeContext.Provider>;

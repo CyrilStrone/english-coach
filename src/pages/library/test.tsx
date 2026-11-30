@@ -1,29 +1,28 @@
 import { AiErrorNotice } from '@local/components/ai-error-notice';
 import { PageHeader } from '@local/components/page-header';
+import { RunProgress } from '@local/components/run-progress';
 import { Badge } from '@local/components/ui/badge';
 import { Button } from '@local/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@local/components/ui/card';
-import { Input } from '@local/components/ui/input';
-import { Progress } from '@local/components/ui/progress';
-import { Textarea } from '@local/components/ui/textarea';
 import { useRunActivity } from '@local/contexts/context-run-activity';
 import { type AiErrorCode, AiServiceError, asAiErrorCode } from '@local/features/ai/ai.errors';
 import { evaluateOpenTask } from '@local/features/packs/pack-ai';
 import { taskScore } from '@local/features/packs/packs.grading';
-import type { TaskAnswer } from '@local/features/packs/packs.schema';
+import type { TaskAnswer, TestTask } from '@local/features/packs/packs.schema';
+import { TaskView } from '@local/features/packs/task-views';
+import type { AnswerValue } from '@local/features/packs/task-views/types';
 import { isApiKeyRequired, toProviderConfig } from '@local/features/settings/settings.utils';
 import { readApiKey } from '@local/features/storage/api-key';
 import { useStorage } from '@local/features/storage/storage.provider';
+import { useSubject } from '@local/features/subjects/subject.provider';
 import { cn, localizedText } from '@local/lib/utils';
 
 import { useLiveQuery } from '@tanstack/react-db';
 import { Link, useParams } from '@tanstack/react-router';
-import { ArrowLeft, CheckCircle2, LoaderCircle, RotateCcw, XCircle } from 'lucide-react';
+import { ArrowLeft, BookOpen, CheckCircle2, LoaderCircle, RotateCcw, XCircle } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-
-type AnswerValue = string | string[] | Record<string, string>;
 
 interface Evaluation {
   comment: string;
@@ -31,16 +30,27 @@ interface Evaluation {
   taskId: string;
 }
 
+function hasAnswer(task: TestTask, answer: AnswerValue | undefined) {
+  if (!answer) return false;
+  if (task.type === 'cloze') {
+    return typeof answer === 'object' && !Array.isArray(answer) && Object.keys(answer).length >= task.blanks.length;
+  }
+  if (Array.isArray(answer)) return answer.length > 0;
+  return typeof answer === 'string' && answer.trim().length > 0;
+}
+
 export function PagePackTest() {
-  const { packId, testSetId } = useParams({ strict: false }) as { packId?: string; testSetId?: string };
+  const { entryId, testSetId } = useParams({ strict: false }) as { entryId?: string; testSetId?: string };
   const { t, i18n } = useTranslation('translation', { keyPrefix: 'packTest' });
   const { t: tCommon } = useTranslation('translation', { keyPrefix: 'common' });
-  const { packAttempts, packTestSets, packs, settings } = useStorage();
-  const { data: packRows } = useLiveQuery((q) => q.from({ pack: packs }));
+  const { t: tCards } = useTranslation('translation', { keyPrefix: 'cards.game' });
+  const { activePack: pack } = useSubject();
+  const { packAttempts, packTestSets, settings } = useStorage();
   const { data: testSetRows } = useLiveQuery((q) => q.from({ testSet: packTestSets }));
   const { data: settingsRows } = useLiveQuery((q) => q.from({ settings }));
-  const pack = (packRows ?? []).find((row) => row.id === packId);
-  const testSet = (testSetRows ?? []).find((row) => row.packId === packId && row.data.id === testSetId);
+  const testSet = (testSetRows ?? []).find(
+    (row) => row.packId === pack?.id && row.entryId === entryId && row.data.id === testSetId,
+  );
   const appSettings = settingsRows?.find((row) => row.id === 'app');
   const apiKey = readApiKey();
   const providerReady =
@@ -51,14 +61,17 @@ export function PagePackTest() {
   const [submitted, setSubmitted] = useState(false);
   const [grading, setGrading] = useState(false);
   const [gradingError, setGradingError] = useState<AiErrorCode | null>(null);
+  const [step, setStep] = useState(0);
+  const [checked, setChecked] = useState(false);
   const startedAt = useRef(new Date().toISOString());
   useRunActivity(!submitted);
+  const sequential = testSet ? testSet.data.mode !== 'test' : false;
 
   const theory =
     pack && testSet
-      ? (pack.theory[`${testSet.sectionId}:${i18n.language}`] ??
-        pack.theory[`${testSet.sectionId}:en-US`] ??
-        pack.theory[`${testSet.sectionId}:ru-RU`] ??
+      ? (pack.theory[`${testSet.entryId}:${i18n.language}`] ??
+        pack.theory[`${testSet.entryId}:en-US`] ??
+        pack.theory[`${testSet.entryId}:ru-RU`] ??
         '')
       : '';
 
@@ -87,7 +100,7 @@ export function PagePackTest() {
         </CardHeader>
         <CardContent>
           <Button asChild>
-            <Link to='/library'>{tCommon('back')}</Link>
+            <Link to='/catalog'>{tCommon('back')}</Link>
           </Button>
         </CardContent>
       </Card>
@@ -102,6 +115,16 @@ export function PagePackTest() {
     return typeof answer === 'string' && answer.trim().length > 0;
   }).length;
   const progress = Math.round((answered / testSet.data.tasks.length) * 100);
+  const currentTask = testSet.data.tasks[step];
+  const currentAnswered = hasAnswer(currentTask, answers[currentTask.id]);
+  const lastStep = step === testSet.data.tasks.length - 1;
+  const large = testSet.data.mode === 'cards';
+  const progressLabel = sequential
+    ? testSet.data.mode === 'cards'
+      ? tCards('progress', { current: step + 1, total: testSet.data.tasks.length })
+      : t('taskProgress', { current: step + 1, total: testSet.data.tasks.length })
+    : t('answered', { done: answered, total: testSet.data.tasks.length });
+  const progressValue = sequential ? Math.round(((step + 1) / testSet.data.tasks.length) * 100) : progress;
 
   const setAnswer = (taskId: string, value: AnswerValue) => {
     setAnswers((current) => ({ ...current, [taskId]: value }));
@@ -162,9 +185,10 @@ export function PagePackTest() {
           correct,
           evaluations: nextEvaluations,
           id: crypto.randomUUID(),
+          mode: testSet.data.mode,
           packId: pack.id,
           score,
-          sectionId: testSet.sectionId,
+          entryId: testSet.entryId,
           startedAt: startedAt.current,
           testSetKey: testSet.key,
           testSetTitle: testSet.data.title,
@@ -188,227 +212,127 @@ export function PagePackTest() {
     setEvaluations([]);
     setGradingError(null);
     setSubmitted(false);
+    setStep(0);
+    setChecked(false);
     startedAt.current = new Date().toISOString();
+  };
+
+  const primaryAction = () => {
+    if (submitted || !sequential) return;
+
+    if (!checked) {
+      if (currentAnswered) setChecked(true);
+      return;
+    }
+
+    if (lastStep) {
+      void submit();
+      return;
+    }
+
+    setStep((value) => value + 1);
+    setChecked(false);
   };
 
   return (
     <div className='space-y-6'>
       <Button asChild className='-ml-2' size='sm' variant='ghost'>
-        <Link params={{ packId: pack.id }} to='/library/$packId'>
+        <Link params={{ entryId: testSet.entryId }} to='/catalog/$entryId'>
           <ArrowLeft />
           {t('back')}
         </Link>
       </Button>
 
       <PageHeader
-        actions={<Badge variant='outline'>{t('tasksCount', { count: testSet.data.tasks.length })}</Badge>}
+        actions={
+          <div className='flex flex-wrap items-center gap-2'>
+            <Badge variant='secondary'>{t(`mode.${testSet.data.mode}`)}</Badge>
+            {testSet.data.sectionTitle && <Badge variant='outline'>{testSet.data.sectionTitle}</Badge>}
+            <Badge variant='outline'>{t('tasksCount', { count: testSet.data.tasks.length })}</Badge>
+            {testSet.data.mode === 'theory-review' && (
+              <Button asChild size='sm' variant='outline'>
+                <Link params={{ entryId: testSet.entryId }} to='/theory/$entryId'>
+                  <BookOpen />
+                  {t('openTheory')}
+                </Link>
+              </Button>
+            )}
+          </div>
+        }
         description={localizedText(testSet.data.description ?? pack.description, i18n.language)}
         eyebrow={localizedText(pack.title, i18n.language)}
         title={localizedText(testSet.data.title, i18n.language)}
       />
 
-      <div className='space-y-1.5'>
-        <div className='flex items-center justify-between text-xs text-muted-foreground'>
-          <span>{t('answered', { done: answered, total: testSet.data.tasks.length })}</span>
-          <span>{progress}%</span>
-        </div>
-        <Progress className='h-1.5' value={progress} />
-      </div>
+      <RunProgress label={progressLabel} value={progressValue} />
 
       {gradingError && <AiErrorNotice code={gradingError} />}
 
       <div className='space-y-4'>
-        {result?.details.map(({ evaluation, score, task }, index) => {
-          const answer = answers[task.id];
-          const show = submitted;
+        {(sequential ? (result?.details ?? []).slice(step, step + 1) : (result?.details ?? [])).map(
+          ({ evaluation, score, task }, index) => {
+            const answer = answers[task.id];
+            const show = submitted || (sequential && checked && task.type !== 'open-response');
+            const taskIndex = sequential ? step : index;
 
-          return (
-            <Card key={task.id}>
-              <CardHeader>
-                <CardTitle className='text-base leading-7'>
-                  {index + 1}. {task.prompt ?? t('clozePrompt')}
-                </CardTitle>
-              </CardHeader>
-              <CardContent className='space-y-3'>
-                {task.type === 'single-choice' && (
-                  <div className='grid gap-2 sm:grid-cols-2'>
-                    {task.options.map((option) => {
-                      const selected = answer === option.id;
-                      return (
-                        <button
-                          className={cn(
-                            'rounded-xl border px-3 py-2.5 text-left text-sm transition-colors',
-                            selected && 'border-primary bg-accent/50',
-                            show && option.id === task.answer && 'border-success/50 bg-success/10',
-                            show && selected && option.id !== task.answer && 'border-destructive/50 bg-destructive/10',
-                          )}
-                          disabled={submitted}
-                          key={option.id}
-                          onClick={() => setAnswer(task.id, option.id)}
-                          type='button'
-                        >
-                          {option.text}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {task.type === 'multiple-choice' && (
-                  <div className='grid gap-2 sm:grid-cols-2'>
-                    {task.options.map((option) => {
-                      const selected = Array.isArray(answer) && answer.includes(option.id);
-                      const isAnswer = task.answers.includes(option.id);
-                      return (
-                        <button
-                          className={cn(
-                            'rounded-xl border px-3 py-2.5 text-left text-sm transition-colors',
-                            selected && 'border-primary bg-accent/50',
-                            show && isAnswer && 'border-success/50 bg-success/10',
-                            show && selected && !isAnswer && 'border-destructive/50 bg-destructive/10',
-                          )}
-                          disabled={submitted}
-                          key={option.id}
-                          onClick={() =>
-                            setAnswer(
-                              task.id,
-                              selected
-                                ? (Array.isArray(answer) ? answer : []).filter((id) => id !== option.id)
-                                : [...(Array.isArray(answer) ? answer : []), option.id],
-                            )
-                          }
-                          type='button'
-                        >
-                          {option.text}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {task.type === 'short-answer' && (
-                  <Input
-                    disabled={submitted}
-                    onChange={(event) => setAnswer(task.id, event.target.value)}
-                    placeholder={t('answerPlaceholder')}
-                    value={typeof answer === 'string' ? answer : ''}
+            return (
+              <Card className={cn('relative overflow-hidden', large && 'shadow-sm')} key={task.id}>
+                {large && <div aria-hidden className='surface-grid pointer-events-none absolute inset-0 opacity-40' />}
+                <CardHeader className='relative'>
+                  <CardTitle className={cn('text-base leading-7', large && 'text-lg')}>
+                    {large ? (task.prompt ?? t('clozePrompt')) : `${taskIndex + 1}. ${task.prompt ?? t('clozePrompt')}`}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className='relative space-y-3'>
+                  <TaskView
+                    answer={answer}
+                    disabled={submitted || (sequential && checked)}
+                    large={large}
+                    onChange={(value) => setAnswer(task.id, value)}
+                    onEnter={sequential ? primaryAction : undefined}
+                    showResult={show}
+                    task={task}
                   />
-                )}
 
-                {task.type === 'cloze' && (
-                  <div className='space-y-3 text-base leading-8'>
-                    <p className='whitespace-pre-wrap'>
-                      {task.text.split(/(\{\{[^}]+\}\})/).map((part, partIndex) => {
-                        const match = part.match(/^\{\{([^}]+)\}\}$/);
-                        if (!match) return <span key={partIndex}>{part}</span>;
-                        const blank = task.blanks.find((item) => item.id === match[1]);
-                        if (!blank) return null;
-                        const current =
-                          answer && typeof answer === 'object' && !Array.isArray(answer) ? answer[blank.id] : '';
-                        return (
-                          <select
-                            className='mx-1 rounded-lg border bg-background px-2 py-1 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring'
-                            disabled={submitted}
-                            key={blank.id}
-                            onChange={(event) =>
-                              setAnswer(task.id, {
-                                ...(answer && typeof answer === 'object' && !Array.isArray(answer) ? answer : {}),
-                                [blank.id]: event.target.value,
-                              })
-                            }
-                            value={current ?? ''}
-                          >
-                            <option value=''>...</option>
-                            {blank.options.map((option) => (
-                              <option key={option} value={option}>
-                                {option}
-                              </option>
-                            ))}
-                          </select>
-                        );
-                      })}
-                    </p>
-                  </div>
-                )}
+                  {sequential && checked && task.type === 'open-response' && !submitted && (
+                    <p className='rounded-xl border bg-muted/40 p-3 text-sm text-muted-foreground'>{t('aiLater')}</p>
+                  )}
 
-                {task.type === 'spot-error' && (
-                  <div className='flex flex-wrap gap-1.5 text-base leading-8'>
-                    {task.segments.map((segment) => {
-                      const selected = Array.isArray(answer) && answer.includes(segment.id);
-                      return (
-                        <button
-                          className={cn(
-                            'rounded-md border px-2 py-1 transition-colors',
-                            selected && 'border-primary bg-accent/60',
-                            show && segment.error && 'border-success/50 bg-success/10',
-                            show && selected && !segment.error && 'border-destructive/50 bg-destructive/10',
-                          )}
-                          disabled={submitted}
-                          key={segment.id}
-                          onClick={() =>
-                            setAnswer(
-                              task.id,
-                              selected
-                                ? (Array.isArray(answer) ? answer : []).filter((id) => id !== segment.id)
-                                : [...(Array.isArray(answer) ? answer : []), segment.id],
-                            )
-                          }
-                          type='button'
-                        >
-                          {segment.text}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {task.type === 'open-response' && (
-                  <div className='space-y-2'>
-                    <Textarea
-                      disabled={submitted}
-                      onChange={(event) => setAnswer(task.id, event.target.value)}
-                      placeholder={t('answerPlaceholder')}
-                      rows={5}
-                      value={typeof answer === 'string' ? answer : ''}
-                    />
-                    <p className='text-xs text-muted-foreground'>{task.rubric}</p>
-                  </div>
-                )}
-
-                {show && (
-                  <div
-                    className={cn(
-                      'flex items-start gap-2 rounded-xl border p-3 text-sm',
-                      score >= 60 ? 'border-success/30 bg-success/5' : 'border-destructive/30 bg-destructive/5',
-                    )}
-                  >
-                    {score >= 60 ? (
-                      <CheckCircle2 className='mt-0.5 size-4 shrink-0 text-success' />
-                    ) : (
-                      <XCircle className='mt-0.5 size-4 shrink-0 text-destructive' />
-                    )}
-                    <div className='min-w-0'>
-                      <p className='font-medium'>
-                        {task.type === 'open-response'
-                          ? t('aiScore', { value: score })
-                          : score >= 60
-                            ? t('correct')
-                            : t('incorrect')}
-                      </p>
-                      {evaluation?.comment && <p className='mt-1 text-muted-foreground'>{evaluation.comment}</p>}
-                      {task.explanation && <p className='mt-1 text-muted-foreground'>{task.explanation}</p>}
-                      {score < 60 && task.type === 'short-answer' && (
-                        <p className='mt-1 text-muted-foreground'>
-                          {t('accepted', { answers: task.accepted.join(' / ') })}
-                        </p>
+                  {show && (
+                    <div
+                      className={cn(
+                        'flex items-start gap-2 rounded-xl border p-3 text-sm',
+                        score >= 60 ? 'border-success/30 bg-success/5' : 'border-destructive/30 bg-destructive/5',
                       )}
+                    >
+                      {score >= 60 ? (
+                        <CheckCircle2 className='mt-0.5 size-4 shrink-0 text-success' />
+                      ) : (
+                        <XCircle className='mt-0.5 size-4 shrink-0 text-destructive' />
+                      )}
+                      <div className='min-w-0'>
+                        <p className='font-medium'>
+                          {task.type === 'open-response'
+                            ? t('aiScore', { value: score })
+                            : score >= 60
+                              ? t('correct')
+                              : t('incorrect')}
+                        </p>
+                        {evaluation?.comment && <p className='mt-1 text-muted-foreground'>{evaluation.comment}</p>}
+                        {task.explanation && <p className='mt-1 text-muted-foreground'>{task.explanation}</p>}
+                        {score < 60 && task.type === 'short-answer' && (
+                          <p className='mt-1 text-muted-foreground'>
+                            {t('accepted', { answers: task.accepted.join(' / ') })}
+                          </p>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          );
-        })}
+                  )}
+                </CardContent>
+              </Card>
+            );
+          },
+        )}
       </div>
 
       {submitted && result ? (
@@ -426,13 +350,35 @@ export function PagePackTest() {
                 {t('again')}
               </Button>
               <Button asChild>
-                <Link params={{ packId: pack.id }} to='/library/$packId'>
+                <Link params={{ entryId: testSet.entryId }} to='/catalog/$entryId'>
                   {t('toPack')}
                 </Link>
               </Button>
             </div>
           </CardContent>
         </Card>
+      ) : sequential ? (
+        !checked ? (
+          <Button className='w-full' disabled={!currentAnswered} onClick={() => setChecked(true)} size='lg'>
+            {t('check')}
+          </Button>
+        ) : lastStep ? (
+          <Button className='w-full' disabled={grading} onClick={() => void submit()} size='lg'>
+            {grading ? <LoaderCircle className='animate-spin' /> : null}
+            {grading ? t('grading') : t('finish')}
+          </Button>
+        ) : (
+          <Button
+            className='w-full'
+            onClick={() => {
+              setStep((value) => value + 1);
+              setChecked(false);
+            }}
+            size='lg'
+          >
+            {t('next')}
+          </Button>
+        )
       ) : (
         <Button className='w-full' disabled={answered === 0 || grading} onClick={() => void submit()} size='lg'>
           {grading ? <LoaderCircle className='animate-spin' /> : null}

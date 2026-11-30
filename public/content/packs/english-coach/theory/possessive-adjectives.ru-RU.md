@@ -13,9 +13,6 @@
 
 ## Формы
 
-```theory-possessive-adjectives
-```
-
 | Подлежащее | Притяжательное | Пример |
 | --- | --- | --- |
 | I | my | **my** book |
@@ -72,7 +69,7 @@
 | The dog wags it's tail. | it's = it is, а здесь нужно притяжательное. | The dog wags **its** tail. |
 | Their is a big house. | their не заменяет существительное. | **Their house** is big. |
 
-## Мини-шпаргалка
+## Мини-шпаргалка <!-- review: skip -->
 
 | Владелец | Форма |
 | --- | --- |
@@ -90,13 +87,3 @@
 | Без артикля | ✅ my bag, ❌ the my bag |
 | Без апострофа | ✅ my bag, ❌ my's bag |
 | its ≠ it's | **its** tail / **it's** cold |
-
-## Проверь себя
-
-1. This is **my** phone.
-2. **Her** name is Anna.
-3. Tom loves **his** dog.
-4. The cat drinks **its** milk.
-5. **Their** children are at school.
-
-Если ты выбираешь форму по владельцу и не ставишь артикль или апостроф, тема освоена.

@@ -11,9 +11,6 @@
 
 ## Таблица местоимений
 
-```theory-subject-pronouns
-```
-
 | Лицо | Один | Несколько |
 | --- | --- | --- |
 | 1-е | I | we |
@@ -90,7 +87,7 @@
 | It are cold. | С it нужна форма is. | It **is** cold. |
 | I and Anna are here. | Себя ставят последним: Anna and I. | **Anna and I** are here. |
 
-## Мини-шпаргалка
+## Мини-шпаргалка <!-- review: skip -->
 
 | Нужно сказать | Местоимение |
 | --- | --- |
@@ -108,13 +105,3 @@
 | Несколько людей | They are here. |
 | Погода | It is cold. |
 | Группа с говорящим | We are ready. |
-
-## Проверь себя
-
-1. **She** is my sister.
-2. **They** are at school.
-3. **It** is cold today.
-4. **We** live in Moscow.
-5. **You** are my friend.
-
-Если ты понимаешь, кого заменяет каждое местоимение и почему оно стоит перед глаголом, тема освоена.

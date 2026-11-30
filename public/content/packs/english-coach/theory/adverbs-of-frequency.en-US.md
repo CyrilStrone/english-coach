@@ -11,9 +11,6 @@ They do not change the verb; they tell you how often it happens.
 
 ## The frequency scale
 
-```theory-adverbs-of-frequency
-```
-
 | Adverb | How often | Example |
 | --- | --- | --- |
 | always | 100% | I **always** get up at seven. |
@@ -93,7 +90,7 @@ A short answer also avoids a double negative:
 | I play tennis twice in a week. | The phrase has no in. | I play tennis **twice a week**. |
 | How often you play tennis? | A question needs do. | **How often do you** play tennis? |
 
-## Cheat sheet
+## Cheat sheet <!-- review: skip -->
 
 | Where it goes | Example |
 | --- | --- |
@@ -110,13 +107,3 @@ A short answer also avoids a double negative:
 | sometimes | sometimes |
 | rarely | rarely / seldom / hardly ever |
 | never | never |
-
-## Check yourself
-
-1. I **usually** get up at seven.
-2. She is **always** tired in the evening.
-3. He **never** eats meat.
-4. We have **never** visited London.
-5. They go to the gym **twice a week**.
-
-If you put the adverb before the verb, after be, and avoid a double negative, you have the core idea.

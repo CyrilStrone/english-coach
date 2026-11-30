@@ -8,9 +8,6 @@
 
 **Have got** звучит более разговорно и неформально. **Have** — нейтральнее и уместнее в формальной речи и в американском английском.
 
-```theory-have-got
-```
-
 > **Главное правило.** Если речь о владении, отношениях, характеристиках, болезнях или договорённостях — можно **have** или **have got**. Если речь о действии или опыте — только **have** без **got**; при этом Continuous возможен: **I have breakfast** / **I'm having breakfast**.
 
 ## Формы have got
@@ -231,7 +228,7 @@ Tag questions:
    - В настоящем → **have to** или **have got to**.
    - В прошлом/будущем → только **have to**.
 
-## Шпаргалка
+## Шпаргалка <!-- review: skip -->
 
 | Ситуация | Форма | Пример |
 | --- | --- | --- |
@@ -246,3 +243,4 @@ Tag questions:
 | Обязанность сейчас | have to / have got to | I **have to** go. = I **'ve got to** go. |
 
 > **Основано на:** English Grammar in Use, 5th edition, Unit 17 «Have and have got»; [Cambridge Grammar: Have got and have](https://dictionary.cambridge.org/grammar/british-grammar/have-got); [Cambridge Grammar: Have got to and have to](https://dictionary.cambridge.org/grammar/british-grammar/have-got-to).
+

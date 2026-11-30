@@ -169,234 +169,245 @@ export function SyncSettings() {
   const patchConfig = (patch: Partial<SyncConfig>) => setConfig((current) => ({ ...current, ...patch }));
 
   return (
-    <div className='space-y-6'>
-      <Card>
-        <CardHeader>
-          <CardTitle className='flex items-center gap-2'>
-            <GitBranch className='size-4 text-primary' />
-            {t('setup.title')}
-          </CardTitle>
-          <CardDescription>{t('setup.description')}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ol className='list-decimal space-y-2 pl-5 text-sm leading-6 text-muted-foreground'>
-            <li>
-              {t('setup.repo')}{' '}
-              <a
-                className='break-words font-medium text-primary underline underline-offset-4'
-                href='https://github.com/new'
-                rel='noreferrer'
-                target='_blank'
-              >
-                github.com/new
-              </a>{' '}
-              {t('setup.repoAfter')}
-            </li>
-            <li>
-              {t('setup.token')}{' '}
-              <a
-                className='break-words font-medium text-primary underline underline-offset-4'
-                href='https://github.com/settings/personal-access-tokens/new'
-                rel='noreferrer'
-                target='_blank'
-              >
-                github.com/settings/personal-access-tokens/new
-              </a>{' '}
-              {t('setup.tokenAfter')}
-            </li>
-            <li>{t('setup.permissions')}</li>
-            <li>{t('setup.finish')}</li>
-          </ol>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className='flex items-center gap-2'>
-            <Cloud className='size-4 text-primary' />
-            {t('title')}
-          </CardTitle>
-          <CardDescription>{t('description')}</CardDescription>
-        </CardHeader>
-        <CardContent className='space-y-4'>
-          <div className='space-y-4'>
-            <div className='space-y-2'>
-              <Label htmlFor='sync-token'>{t('token')}</Label>
-              <div className='relative'>
-                <Input
-                  autoComplete='off'
-                  className='pr-10'
-                  id='sync-token'
-                  onChange={(event) => handleTokenChange(event.target.value)}
-                  placeholder='github_pat_...'
-                  type={showToken ? 'text' : 'password'}
-                  value={config.token}
-                />
-                <Button
-                  aria-label={t('showToken')}
-                  className='absolute top-1/2 right-2 -translate-y-1/2 text-muted-foreground'
-                  onClick={() => setShowToken((value) => !value)}
-                  size='icon-sm'
-                  type='button'
-                  variant='ghost'
+    <div className='grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]'>
+      <div className='min-w-0 space-y-6'>
+        <Card>
+          <CardHeader>
+            <CardTitle className='flex items-center gap-2'>
+              <GitBranch className='size-4 text-primary' />
+              {t('setup.title')}
+            </CardTitle>
+            <CardDescription>{t('setup.description')}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ol className='list-decimal space-y-2 pl-5 text-sm leading-6 text-muted-foreground'>
+              <li>
+                {t('setup.repo')}{' '}
+                <a
+                  className='break-words font-medium text-primary underline underline-offset-4'
+                  href='https://github.com/new'
+                  rel='noreferrer'
+                  target='_blank'
                 >
-                  {showToken ? <EyeOff /> : <Eye />}
-                </Button>
+                  github.com/new
+                </a>{' '}
+                {t('setup.repoAfter')}
+              </li>
+              <li>
+                {t('setup.token')}{' '}
+                <a
+                  className='break-words font-medium text-primary underline underline-offset-4'
+                  href='https://github.com/settings/personal-access-tokens/new'
+                  rel='noreferrer'
+                  target='_blank'
+                >
+                  github.com/settings/personal-access-tokens/new
+                </a>{' '}
+                {t('setup.tokenAfter')}
+              </li>
+              <li>{t('setup.permissions')}</li>
+              <li>{t('setup.finish')}</li>
+            </ol>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className='flex items-center gap-2'>
+              <Cloud className='size-4 text-primary' />
+              {t('title')}
+            </CardTitle>
+            <CardDescription>{t('description')}</CardDescription>
+          </CardHeader>
+          <CardContent className='space-y-4'>
+            <div className='space-y-4'>
+              <div className='space-y-2'>
+                <Label htmlFor='sync-token'>{t('token')}</Label>
+                <div className='relative'>
+                  <Input
+                    autoComplete='off'
+                    className='pr-10'
+                    id='sync-token'
+                    onChange={(event) => handleTokenChange(event.target.value)}
+                    placeholder='github_pat_...'
+                    type={showToken ? 'text' : 'password'}
+                    value={config.token}
+                  />
+                  <Button
+                    aria-label={t('showToken')}
+                    className='absolute top-1/2 right-2 -translate-y-1/2 text-muted-foreground'
+                    onClick={() => setShowToken((value) => !value)}
+                    size='icon-sm'
+                    type='button'
+                    variant='ghost'
+                  >
+                    {showToken ? <EyeOff /> : <Eye />}
+                  </Button>
+                </div>
+                <p className='text-xs leading-5 text-muted-foreground'>{t('tokenHint')}</p>
               </div>
-              <p className='text-xs leading-5 text-muted-foreground'>{t('tokenHint')}</p>
+
+              <Button
+                className='w-full'
+                disabled={!config.token.trim() || loadingRepos}
+                onClick={() => void loadRepos()}
+                type='button'
+                variant='outline'
+              >
+                {loadingRepos ? <LoaderCircle className='animate-spin' /> : <RefreshCw />}
+                {loadingRepos ? t('loadingRepos') : repos.length > 0 ? t('reloadRepos') : t('loadRepos')}
+              </Button>
+
+              <div className='grid gap-4 sm:grid-cols-2'>
+                <div className='min-w-0 space-y-2'>
+                  <Label htmlFor='sync-repo'>{t('repo')}</Label>
+                  <Select
+                    disabled={repoOptions.length === 0 || loadingRepos}
+                    onValueChange={handleRepoChange}
+                    value={config.repo}
+                  >
+                    <SelectTrigger id='sync-repo'>
+                      <SelectValue placeholder={t('repoPlaceholder')} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {repoOptions.map((repo) => (
+                        <SelectItem key={repo.fullName} value={repo.fullName}>
+                          {repo.fullName}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <p className='text-xs leading-5 text-muted-foreground'>{t('repoHint')}</p>
+                </div>
+                <div className='min-w-0 space-y-2'>
+                  <Label htmlFor='sync-branch'>{t('branch')}</Label>
+                  <Select
+                    disabled={!config.repo || branchOptions.length === 0 || loadingBranches}
+                    onValueChange={(value) => patchConfig({ branch: value })}
+                    value={config.branch}
+                  >
+                    <SelectTrigger id='sync-branch'>
+                      <SelectValue placeholder={loadingBranches ? t('loadingBranches') : t('branchPlaceholder')} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {branchOptions.map((branch) => (
+                        <SelectItem key={branch} value={branch}>
+                          {branch}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {emptyRepo && <p className='text-xs leading-5 text-warning'>{t('emptyRepoHint')}</p>}
+                </div>
+              </div>
+
+              <Collapsible>
+                <CollapsibleTrigger asChild>
+                  <Button className='w-full justify-between' type='button' variant='ghost'>
+                    {t('advanced')}
+                    <ChevronDown />
+                  </Button>
+                </CollapsibleTrigger>
+                <CollapsibleContent className='pt-2'>
+                  <div className='space-y-2'>
+                    <Label htmlFor='sync-path'>{t('path')}</Label>
+                    <Input
+                      autoComplete='off'
+                      id='sync-path'
+                      onChange={(event) => patchConfig({ path: event.target.value })}
+                      value={config.path}
+                    />
+                    <p className='text-xs leading-5 text-muted-foreground'>{t('pathHint')}</p>
+                  </div>
+                </CollapsibleContent>
+              </Collapsible>
             </div>
 
             <Button
               className='w-full'
-              disabled={!config.token.trim() || loadingRepos}
-              onClick={() => void loadRepos()}
+              disabled={!configValid || syncing}
+              onClick={() => void syncNow(config)}
+              size='lg'
               type='button'
-              variant='outline'
             >
-              {loadingRepos ? <LoaderCircle className='animate-spin' /> : <RefreshCw />}
-              {loadingRepos ? t('loadingRepos') : repos.length > 0 ? t('reloadRepos') : t('loadRepos')}
+              {syncing ? <LoaderCircle className='animate-spin' /> : <RefreshCw />}
+              {syncing ? t('syncing') : t('action')}
             </Button>
 
-            <div className='grid gap-4 sm:grid-cols-2'>
-              <div className='space-y-2'>
-                <Label htmlFor='sync-repo'>{t('repo')}</Label>
-                <Select
-                  disabled={repoOptions.length === 0 || loadingRepos}
-                  onValueChange={handleRepoChange}
-                  value={config.repo}
-                >
-                  <SelectTrigger id='sync-repo'>
-                    <SelectValue placeholder={t('repoPlaceholder')} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {repoOptions.map((repo) => (
-                      <SelectItem key={repo.fullName} value={repo.fullName}>
-                        {repo.fullName}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <p className='text-xs leading-5 text-muted-foreground'>{t('repoHint')}</p>
+            {lastSync && (
+              <p className='text-center text-xs text-muted-foreground'>
+                {t('lastSync', {
+                  date: formatDate(lastSync, i18n.language, { dateStyle: 'medium', timeStyle: 'short' }),
+                })}
+              </p>
+            )}
+
+            {error && (
+              <div className='rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm break-words text-destructive'>
+                {error}
               </div>
-              <div className='space-y-2'>
-                <Label htmlFor='sync-branch'>{t('branch')}</Label>
-                <Select
-                  disabled={!config.repo || branchOptions.length === 0 || loadingBranches}
-                  onValueChange={(value) => patchConfig({ branch: value })}
-                  value={config.branch}
-                >
-                  <SelectTrigger id='sync-branch'>
-                    <SelectValue placeholder={loadingBranches ? t('loadingBranches') : t('branchPlaceholder')} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {branchOptions.map((branch) => (
-                      <SelectItem key={branch} value={branch}>
-                        {branch}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {emptyRepo && <p className='text-xs leading-5 text-warning'>{t('emptyRepoHint')}</p>}
-              </div>
-            </div>
+            )}
+          </CardContent>
+        </Card>
 
-            <Collapsible>
-              <CollapsibleTrigger asChild>
-                <Button className='w-full justify-between' type='button' variant='ghost'>
-                  {t('advanced')}
-                  <ChevronDown />
-                </Button>
-              </CollapsibleTrigger>
-              <CollapsibleContent className='pt-2'>
-                <div className='space-y-2'>
-                  <Label htmlFor='sync-path'>{t('path')}</Label>
-                  <Input
-                    autoComplete='off'
-                    id='sync-path'
-                    onChange={(event) => patchConfig({ path: event.target.value })}
-                    value={config.path}
-                  />
-                  <p className='text-xs leading-5 text-muted-foreground'>{t('pathHint')}</p>
-                </div>
-              </CollapsibleContent>
-            </Collapsible>
-          </div>
+        <Card>
+          <CardHeader>
+            <CardTitle className='flex items-center gap-2'>
+              <RefreshCw className='size-4 text-primary' />
+              {t('auto.title')}
+            </CardTitle>
+            <CardDescription>{t('auto.description')}</CardDescription>
+          </CardHeader>
+          <CardContent className='space-y-3'>
+            <AutoSyncRow
+              checked={preferences.autoOnLaunch}
+              disabled={!configValid}
+              hint={t('auto.onLaunchHint')}
+              id='sync-auto-launch'
+              onCheckedChange={(checked) => setPreferences({ autoOnLaunch: checked })}
+              title={t('auto.onLaunch')}
+            />
+            <Separator />
+            <AutoSyncRow
+              checked={preferences.autoOnEvent}
+              disabled={!configValid}
+              hint={t('auto.onEventHint')}
+              id='sync-auto-event'
+              onCheckedChange={(checked) => setPreferences({ autoOnEvent: checked })}
+              title={t('auto.onEvent')}
+            />
+            {!configValid && <p className='text-xs leading-5 text-muted-foreground'>{t('auto.disabled')}</p>}
+          </CardContent>
+        </Card>
 
-          <div className='flex items-start gap-3 rounded-xl border border-warning/30 bg-warning/5 p-3 text-xs leading-5 text-muted-foreground'>
-            <ShieldAlert className='mt-0.5 size-4 shrink-0 text-warning' />
-            <p>{t('security')}</p>
-          </div>
+        <Card>
+          <CardHeader>
+            <CardTitle className='flex items-center gap-2'>
+              <GitBranch className='size-4 text-primary' />
+              {t('how.title')}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className='space-y-2 text-sm leading-6 text-muted-foreground'>
+            <p>{t('how.auto')}</p>
+            <p>{t('how.conflict')}</p>
+            <p>{t('how.apiKey')}</p>
+          </CardContent>
+        </Card>
+      </div>
 
-          <Button
-            className='w-full'
-            disabled={!configValid || syncing}
-            onClick={() => void syncNow(config)}
-            size='lg'
-            type='button'
-          >
-            {syncing ? <LoaderCircle className='animate-spin' /> : <RefreshCw />}
-            {syncing ? t('syncing') : t('action')}
-          </Button>
-
-          {lastSync && (
-            <p className='text-center text-xs text-muted-foreground'>
-              {t('lastSync', {
-                date: formatDate(lastSync, i18n.language, { dateStyle: 'medium', timeStyle: 'short' }),
-              })}
-            </p>
-          )}
-
-          {error && (
-            <div className='rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm break-words text-destructive'>
-              {error}
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className='flex items-center gap-2'>
-            <RefreshCw className='size-4 text-primary' />
-            {t('auto.title')}
-          </CardTitle>
-          <CardDescription>{t('auto.description')}</CardDescription>
-        </CardHeader>
-        <CardContent className='space-y-3'>
-          <AutoSyncRow
-            checked={preferences.autoOnLaunch}
-            disabled={!configValid}
-            hint={t('auto.onLaunchHint')}
-            id='sync-auto-launch'
-            onCheckedChange={(checked) => setPreferences({ autoOnLaunch: checked })}
-            title={t('auto.onLaunch')}
-          />
-          <Separator />
-          <AutoSyncRow
-            checked={preferences.autoOnEvent}
-            disabled={!configValid}
-            hint={t('auto.onEventHint')}
-            id='sync-auto-event'
-            onCheckedChange={(checked) => setPreferences({ autoOnEvent: checked })}
-            title={t('auto.onEvent')}
-          />
-          {!configValid && <p className='text-xs leading-5 text-muted-foreground'>{t('auto.disabled')}</p>}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle className='flex items-center gap-2'>
-            <GitBranch className='size-4 text-primary' />
-            {t('how.title')}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className='space-y-2 text-sm leading-6 text-muted-foreground'>
-          <p>{t('how.auto')}</p>
-          <p>{t('how.conflict')}</p>
-          <p>{t('how.apiKey')}</p>
-        </CardContent>
-      </Card>
+      <div className='space-y-6 lg:sticky lg:top-8 lg:self-start'>
+        <Card className='border-warning/30 bg-warning/5'>
+          <CardHeader>
+            <CardTitle className='flex items-center gap-2 text-warning'>
+              <ShieldAlert className='size-4' />
+              {t('security.title')}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className='text-sm leading-6 text-muted-foreground'>{t('security.text')}</p>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

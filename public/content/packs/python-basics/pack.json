@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "python-basics",
-  "version": "1.0.0",
+  "version": "1.1.3",
   "title": {
     "ru-RU": "Python Basics",
     "en-US": "Python Basics"
@@ -15,16 +15,30 @@
     "python",
     "programming"
   ],
-  "levels": [
+  "generation": {
+    "enabled": true,
+    "instructions": "Use Python 3 syntax. Prefer short code examples and avoid trivia.",
+    "taskTypes": [
+      "single-choice",
+      "multiple-choice",
+      "short-answer",
+      "cloze",
+      "spot-error",
+      "open-response"
+    ]
+  },
+  "groups": [
     {
       "id": "Beginner",
       "order": 10
     }
   ],
-  "sections": [
+  "levels": [
+    "Beginner"
+  ],
+  "catalog": [
     {
       "id": "variables",
-      "level": "Beginner",
       "order": 10,
       "title": {
         "ru-RU": "Переменные и типы",
@@ -38,13 +52,12 @@
         "ru-RU": "theory/variables.ru-RU.md",
         "en-US": "theory/variables.en-US.md"
       },
-      "testSets": [
-        "tests/variables.json"
-      ]
+      "testSets": [],
+      "group": "Beginner",
+      "prompts": {}
     },
     {
       "id": "conditions",
-      "level": "Beginner",
       "order": 20,
       "title": {
         "ru-RU": "Условия",
@@ -58,19 +71,10 @@
         "ru-RU": "theory/conditions.ru-RU.md",
         "en-US": "theory/conditions.en-US.md"
       },
-      "testSets": []
+      "testSets": [],
+      "group": "Beginner",
+      "prompts": {}
     }
   ],
-  "generation": {
-    "enabled": true,
-    "instructions": "Use Python 3 syntax. Prefer short code examples and avoid trivia.",
-    "taskTypes": [
-      "single-choice",
-      "multiple-choice",
-      "short-answer",
-      "cloze",
-      "spot-error",
-      "open-response"
-    ]
-  }
+  "prompts": {}
 }

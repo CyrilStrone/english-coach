@@ -9,9 +9,6 @@
 - By the time we arrived, the film **had started**.
   — фильм начался до нашего прихода.
 
-```theory-past-perfect
-```
-
 > **Формула:** `had + past participle (V3)` для всех лиц.
 >
 > **Точка отсчёта:** не «сейчас», как в Present Perfect, а **другой момент в прошлом**.
@@ -182,7 +179,7 @@
    - отрицание → **hadn't + V3**;
    - вопрос → **Had + подлежащее + V3?**
 
-## Шпаргалка
+## Шпаргалка <!-- review: skip -->
 
 | Ситуация | Форма | Пример |
 | --- | --- | --- |
@@ -196,3 +193,4 @@
 | Точка отсчёта сейчас | Present Perfect | I **'ve seen** her before. |
 
 > **Основано на:** English Grammar in Use, Units 15–16; Units 7–8 (Present Perfect для сравнения); Appendix 1 (irregular verbs) (PDF `MUCLecture_2022_5217521`).
+

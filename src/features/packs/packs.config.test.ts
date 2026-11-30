@@ -19,13 +19,14 @@ describe('pack content', () => {
       const pack = PackConfigSchema.parse(readJson(join(contentDir, entry.packUrl)));
       expect(pack.id).toBe(entry.id);
 
-      for (const section of pack.sections) {
-        for (const path of Object.values(section.theory)) {
-          expect(existsSync(join(contentDir, entry.packUrl, '..', path)), `${section.id}: ${path}`).toBe(true);
+      for (const item of pack.catalog) {
+        for (const path of Object.values(item.theory)) {
+          expect(existsSync(join(contentDir, entry.packUrl, '..', path)), `${item.id}: ${path}`).toBe(true);
         }
 
-        for (const path of section.testSets) {
-          const testSet = TestSetSchema.parse(readJson(join(contentDir, entry.packUrl, '..', path)));
+        for (const ref of item.testSets) {
+          const testSet = TestSetSchema.parse(readJson(join(contentDir, entry.packUrl, '..', ref.path)));
+          expect(testSet.mode, `${testSet.id}: mode`).toBe(ref.mode);
           for (const task of testSet.tasks) {
             if (task.type === 'single-choice') {
               expect(

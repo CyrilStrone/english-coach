@@ -7,9 +7,6 @@
 - She **has gone** to Italy. — она там сейчас или едет туда.
 - Have you ever **been** to China? — опыт в жизни до настоящего момента.
 
-```theory-present-perfect
-```
-
 > **Формула:** `have / has + past participle (V3)`.
 >
 > **Главное:** Present Perfect не говорит «когда именно». Если есть законченное время — `yesterday`, `last week`, `in 2010`, `two days ago` — нужен **Past Simple**.
@@ -214,7 +211,7 @@
    - отрицание → **haven't / hasn't + V3**;
    - вопрос → **Have / Has + подлежащее + V3?**
 
-## Шпаргалка
+## Шпаргалка <!-- review: skip -->
 
 | Ситуация | Форма | Пример |
 | --- | --- | --- |
@@ -228,3 +225,4 @@
 | Законченное время | Past Simple | I **saw** him yesterday. |
 
 > **Основано на:** English Grammar in Use, Units 7, 8, 11, 12–14; Appendix 1 (irregular verbs), Appendix 6 (spelling) (PDF `MUCLecture_2022_5217521`).
+

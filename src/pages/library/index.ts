@@ -1,4 +1,6 @@
+export { PageCatalog } from './catalog';
+export { PageEntry } from './entry';
 export { PageLibrary } from './library';
-export { PagePack } from './pack';
 export { PagePackTest } from './test';
-export { PagePackTheory } from './theory';
+export { PageTheoryEntry } from './theory';
+export { PageTheoryList } from './theory-list';

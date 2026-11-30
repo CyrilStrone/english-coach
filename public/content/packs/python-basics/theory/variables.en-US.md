@@ -18,8 +18,3 @@ Core types:
 | `bool` | `True` / `False` |
 
 `type(value)` shows the type.
-
-## Check yourself
-
-1. What is the type of `age = 25`?
-2. How do you write the string Anna?

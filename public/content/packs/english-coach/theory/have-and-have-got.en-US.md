@@ -8,9 +8,6 @@ For possession, **have** and **have got** mean the same thing:
 
 **Have got** is more informal and more common in spoken British English. **Have** is neutral and is the usual choice in formal writing and in American English.
 
-```theory-have-got
-```
-
 > **Key rule.** For possession, relationships, characteristics, illnesses, and appointments, you can use **have** or **have got**. For actions and experiences, use only **have** without **got**; the continuous is possible here: **I have breakfast** / **I'm having breakfast**.
 
 ## Forms of have got
@@ -231,7 +228,7 @@ In formal writing, prefer **have**.
    - Present → **have to** or **have got to**.
    - Past/future → only **have to**.
 
-## Cheat sheet
+## Cheat sheet <!-- review: skip -->
 
 | Situation | Form | Example |
 | --- | --- | --- |
@@ -246,3 +243,4 @@ In formal writing, prefer **have**.
 | Present obligation | have to / have got to | I **have to** go. = I **'ve got to** go. |
 
 > **Based on:** English Grammar in Use, 5th edition, Unit 17 “Have and have got”; [Cambridge Grammar: Have got and have](https://dictionary.cambridge.org/grammar/british-grammar/have-got); [Cambridge Grammar: Have got to and have to](https://dictionary.cambridge.org/grammar/british-grammar/have-got-to).
+

@@ -7,9 +7,6 @@ The **present perfect** connects the past with the present. The action happened 
 - She **has gone** to Italy. — she is there now or on her way.
 - Have you ever **been** to China? — life experience up to now.
 
-```theory-present-perfect
-```
-
 > **Formula:** `have / has + past participle (V3)`.
 >
 > **Key idea:** the present perfect does not say exactly when. With a finished time — `yesterday`, `last week`, `in 2010`, `two days ago` — use the **past simple**.
@@ -214,7 +211,7 @@ Do not use the present perfect with a finished time:
    - negative → **haven't / hasn't + V3**;
    - question → **Have / Has + subject + V3?**
 
-## Cheat sheet
+## Cheat sheet <!-- review: skip -->
 
 | Situation | Form | Example |
 | --- | --- | --- |
@@ -228,3 +225,4 @@ Do not use the present perfect with a finished time:
 | Finished time | Past simple | I **saw** him yesterday. |
 
 > **Based on:** English Grammar in Use, Units 7, 8, 11, 12–14; Appendix 1 (irregular verbs), Appendix 6 (spelling) (PDF `MUCLecture_2022_5217521`).
+

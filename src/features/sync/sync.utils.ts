@@ -19,6 +19,7 @@ function byId<T extends { id: string }>(rows: T[]) {
 export function hashSyncData(data: SyncData) {
   const canonical: SyncData = {
     settings: data.settings,
+    appearance: data.appearance,
     packs: byId(data.packs),
     packTestSets: [...data.packTestSets].sort((a, b) => a.key.localeCompare(b.key)),
     packAttempts: byId(data.packAttempts),

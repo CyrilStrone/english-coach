@@ -14,9 +14,6 @@
 
 ## Формы
 
-```theory-object-pronouns
-```
-
 | Subject | Object | Пример |
 | --- | --- | --- |
 | I | me | Call **me**. |
@@ -84,7 +81,7 @@
 | Anna saw you and I. | После глагола нужна форма me. | Anna saw you and **me**. |
 | We help they. | После глагола нужна форма them. | We help **them**. |
 
-## Мини-шпаргалка
+## Мини-шпаргалка <!-- review: skip -->
 
 | Subject | Object |
 | --- | --- |
@@ -101,13 +98,3 @@
 | После глагола | I see **her**. |
 | После предлога | This is for **her**. |
 | Подлежащее | **She** is here. |
-
-## Проверь себя
-
-1. Please call **me**.
-2. I know **him**.
-3. This gift is for **us**.
-4. She is waiting for **them**.
-5. **I** am ready.
-
-Если ты различаешь формы подлежащего и дополнения, тема освоена.

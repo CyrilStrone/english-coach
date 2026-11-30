@@ -3,7 +3,7 @@ import type { FeedbackLanguage } from '@local/features/settings/settings.schema'
 
 import { z } from 'zod';
 
-import type { InstalledPack, PackSection, TestSet, TestTask } from './packs.schema';
+import type { InstalledPack, PackSection, TestMode, TestSet, TestTask } from './packs.schema';
 import { TestTaskSchema } from './packs.schema';
 import { sectionClozeOptionError } from './packs.validation';
 
@@ -90,7 +90,10 @@ function validateTask(task: TestTask, section: PackSection) {
 export async function generatePackTestSet(input: {
   pack: InstalledPack;
   section: PackSection;
+  mode: TestMode;
   theory: string;
+  theorySection?: { id: string; title: string };
+  level?: string;
   taskCount: number;
   taskTypes: TestTask['type'][];
   feedbackLanguage: FeedbackLanguage;
@@ -106,6 +109,19 @@ export async function generatePackTestSet(input: {
     .join('\n');
   const notes = input.section.promptNotes.map((note) => `- ${note}`).join('\n');
   const packInstructions = input.pack.config.generation.instructions;
+  const modeKey = input.mode === 'theory-review' ? 'theoryReview' : input.mode;
+  const modePrompts = [
+    input.pack.config.prompts[modeKey],
+    input.section.prompts.generation,
+    input.section.prompts[modeKey],
+  ]
+    .filter(Boolean)
+    .join('\n');
+  const modeBrief = {
+    cards: 'This is a quick card deck: short tasks, one card at a time, immediate feedback.',
+    test: 'This is a full test: tasks are shown together and submitted once.',
+    'theory-review': 'This is a theory review: tasks check understanding of the section and may be deeper.',
+  }[input.mode];
 
   const system = [
     'You are an expert assessment author. Build a short test set for the given learning section.',
@@ -119,8 +135,13 @@ export async function generatePackTestSet(input: {
 Pack: ${input.pack.title['en-US']} (${input.pack.id})
 Subject tags: ${input.pack.tags.join(', ') || 'general'}
 Pack language: ${input.pack.language}
-Section: ${input.section.title['en-US']} (${input.section.level})
-Section description: ${input.section.description['en-US']}
+Catalog group: ${input.section.group}
+Level: ${input.level ?? input.section.group}
+Catalog entry: ${input.section.title['en-US']}
+Entry description: ${input.section.description['en-US']}
+Mode: ${input.mode}
+${modeBrief}
+${input.theorySection ? `Review section: ${input.theorySection.title}` : ''}
 
 Section theory:
 """
@@ -130,6 +151,7 @@ ${input.theory}
 ${rules ? `Rules:\n${rules}\n` : ''}
 ${notes ? `Important notes:\n${notes}\n` : ''}
 ${packInstructions ? `Pack generation instructions:\n${packInstructions}\n` : ''}
+${modePrompts ? `Mode-specific instructions:\n${modePrompts}\n` : ''}
 
 Generate exactly ${input.taskCount} tasks. Allowed task types: ${input.taskTypes.join(', ')}.
 
@@ -176,7 +198,9 @@ Task rules:
           'en-US': `Generated for the section “${input.section.title['en-US']}”.`,
         },
         id: `generated-${crypto.randomUUID()}`,
+        mode: input.mode,
         schemaVersion: 1,
+        ...(input.theorySection ? { sectionId: input.theorySection.id, sectionTitle: input.theorySection.title } : {}),
         tasks,
         title: {
           'ru-RU': `${input.section.title['ru-RU']} — AI`,

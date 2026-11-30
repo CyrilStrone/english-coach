@@ -12,8 +12,3 @@ else:
 ```
 
 Indentation is required: it defines the block.
-
-## Check yourself
-
-1. What does the code print when `age = 16`?
-2. Why do we need `elif`?

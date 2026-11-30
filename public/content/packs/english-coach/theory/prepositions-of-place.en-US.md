@@ -10,9 +10,6 @@ English needs the preposition even when other languages use a case ending. That 
 
 ## in, on, at
 
-```theory-prepositions-of-place
-```
-
 | Preposition | Meaning | Example |
 | --- | --- | --- |
 | in | inside something | **in** the box, **in** the room |
@@ -78,7 +75,7 @@ Some everyday places use a fixed preposition that is best learned as a whole phr
 | The park is between the school. | Between needs two things and and. | The park is **between the school and the shop**. |
 | He is on the door. | He is next to the door, not on it. | He is **at the door**. |
 
-## Cheat sheet
+## Cheat sheet <!-- review: skip -->
 
 | Where? | Preposition |
 | --- | --- |
@@ -100,13 +97,3 @@ Some everyday places use a fixed preposition that is best learned as a whole phr
 | at work | at work |
 | in a car | in the car |
 | on a bus | on the bus |
-
-## Check yourself
-
-1. The book is **on** the table.
-2. The keys are **in** the bag.
-3. She is **at** the bus stop.
-4. The cat is **under** the chair.
-5. The shop is **between** the bank and the cafe.
-
-If you can tell “inside”, “on a surface”, and “at a place” apart, you have the core idea.

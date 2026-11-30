@@ -6,9 +6,6 @@ The **present perfect continuous** describes an activity that has been happening
 - I **'ve been working** all morning. — I worked all morning; now I need a break.
 - How long **have you been learning** English? — you are still learning.
 
-```theory-present-perfect-continuous
-```
-
 > **Formula:** `have / has been + V-ing`.
 >
 > **Key idea:** the continuous shows the **process**; the simple shows a **completed result**. Compare `I've been painting the room` — the process; `I've painted the room` — the room is painted.
@@ -152,7 +149,7 @@ By meaning, `want` and `mean` can appear in the perfect continuous:
    - negative → **haven't / hasn't been + V-ing**;
    - question → **Have / Has + subject + been + V-ing?**
 
-## Cheat sheet
+## Cheat sheet <!-- review: skip -->
 
 | Situation | Form | Example |
 | --- | --- | --- |
@@ -166,3 +163,4 @@ By meaning, `want` and `mean` can appear in the perfect continuous:
 | State verb | have/has + V3 | I **'ve known** him for years. |
 
 > **Based on:** English Grammar in Use, Units 9–11; Unit 4 (state verbs); Appendix 6 “Spelling” (PDF `MUCLecture_2022_5217521`).
+

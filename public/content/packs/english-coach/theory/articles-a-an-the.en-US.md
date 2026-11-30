@@ -8,9 +8,6 @@ An article depends on several questions at once:
 4. Does the listener already **know** which one?
 5. Is it a **name**, a **unique object**, a **general idea**, or a **fixed expression**?
 
-```theory-articles
-```
-
 | Article | When | Example |
 | --- | --- | --- |
 | `a / an` | One of many, first mention, singular countable | I saw **a dog**. |
@@ -241,7 +238,7 @@ Zero article means no article at all. It is also a valid answer.
 - ✅ **Lake Baikal** is deep.
 - ✅ **The Netherlands** is a country.
 
-## Fixed expressions: cheat sheet
+## Fixed expressions: cheat sheet <!-- review: skip -->
 
 | ∅ | the |
 | --- | --- |
@@ -306,18 +303,3 @@ But use `the` with adjectives used as nouns:
 4. Does the listener know exactly which one? → `the`.
 5. Is it unique, a superlative, or an ordinal? → `the`.
 6. Is it a general plural or uncountable idea? → `∅`.
-
-## Check yourself
-
-1. I saw **a** dog. **The** dog was friendly.
-2. She is **an** engineer.
-3. I like **coffee**.
-4. She goes to **school** by **bus**.
-5. He is in **hospital**.
-6. **The** Amazon is in South America.
-7. **Lake Baikal** is in Russia.
-8. I play **the** piano, but I play **football**.
-9. I need **a piece of advice**.
-10. **The more** you read, **the better** you write.
-
-If you can explain every article in these sentences, you have the core logic.

@@ -2,12 +2,13 @@ import { createDefaultSettings } from '@local/features/settings/settings.schema'
 
 import { describe, expect, it } from 'vitest';
 
-import type { SyncData } from './sync.schema';
+import { type SyncData, SyncDataSchema } from './sync.schema';
 import { decideSyncAction, decodeBase64, encodeBase64, hashSyncData, isSyncDataEmpty } from './sync.utils';
 
 function emptyData(now = '2026-01-01T00:00:00.000Z'): SyncData {
   return {
     settings: createDefaultSettings(now),
+    appearance: { primary: 'teal', theme: 'system' },
     packs: [],
     packTestSets: [],
     packAttempts: [],
@@ -17,6 +18,24 @@ function emptyData(now = '2026-01-01T00:00:00.000Z'): SyncData {
 describe('sync utils', () => {
   it('detects an empty progress payload', () => {
     expect(isSyncDataEmpty(emptyData())).toBe(true);
+  });
+
+  it('fills appearance for snapshots created before it was synced', () => {
+    const parsed = SyncDataSchema.parse({
+      settings: createDefaultSettings(),
+      packs: [],
+      packTestSets: [],
+      packAttempts: [],
+    });
+
+    expect(parsed.appearance).toEqual({ primary: 'teal', theme: 'system' });
+  });
+
+  it('changes the hash when appearance changes', () => {
+    const custom: SyncData = { ...emptyData(), appearance: { primary: 'blue', theme: 'dark' } };
+
+    expect(hashSyncData(emptyData())).not.toBe(hashSyncData(custom));
+    expect(isSyncDataEmpty(custom)).toBe(true);
   });
 
   it('hashes the data stably', () => {

@@ -104,6 +104,11 @@ async function initStorage(): Promise<AppStorage> {
 
   await Promise.all([settings.preload(), packs.preload(), packTestSets.preload(), packAttempts.preload()]);
 
+  const legacyAttempts = packAttempts.toArray.filter((row) => !PackAttemptSchema.safeParse(row).success);
+  if (legacyAttempts.length > 0) {
+    await packAttempts.delete(legacyAttempts.map((row) => row.id)).when('settled');
+  }
+
   if (!settings.get('app')) {
     await settings.insert(readLegacySettings() ?? createDefaultSettings()).when('settled');
   }

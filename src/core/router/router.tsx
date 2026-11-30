@@ -14,39 +14,55 @@ import {
 export const LayoutRouteRoot = createRootRoute({
   component: LayoutApp,
   errorComponent: LayoutErrorRouter,
-  notFoundComponent: () => <Navigate to='/library' />,
+  notFoundComponent: () => <Navigate to='/subjects' />,
 });
 
 const IndexRoute = createRoute({
   getParentRoute: () => LayoutRouteRoot,
   path: '/',
   beforeLoad: () => {
-    throw redirect({ to: '/library' });
+    throw redirect({ to: '/subjects' });
   },
 });
 
 export const PageRouteLibrary = createRoute({
   getParentRoute: () => LayoutRouteRoot,
   component: lazyRouteComponent(() => import('@local/pages/library'), 'PageLibrary'),
-  path: '/library',
+  path: '/subjects',
 });
 
-export const PageRoutePack = createRoute({
+export const PageRouteCatalog = createRoute({
   getParentRoute: () => LayoutRouteRoot,
-  component: lazyRouteComponent(() => import('@local/pages/library'), 'PagePack'),
-  path: '/library/$packId',
+  component: lazyRouteComponent(() => import('@local/pages/library'), 'PageCatalog'),
+  path: '/catalog',
 });
 
-export const PageRoutePackTheory = createRoute({
+export const PageRouteEntry = createRoute({
   getParentRoute: () => LayoutRouteRoot,
-  component: lazyRouteComponent(() => import('@local/pages/library'), 'PagePackTheory'),
-  path: '/library/$packId/theory/$sectionId',
+  component: lazyRouteComponent(() => import('@local/pages/library'), 'PageEntry'),
+  path: '/catalog/$entryId',
+  validateSearch: (search: Record<string, unknown>) => {
+    const type = typeof search.type === 'string' ? search.type : undefined;
+    return type ? { type } : {};
+  },
+});
+
+export const PageRouteTheoryEntry = createRoute({
+  getParentRoute: () => LayoutRouteRoot,
+  component: lazyRouteComponent(() => import('@local/pages/library'), 'PageTheoryEntry'),
+  path: '/theory/$entryId',
+});
+
+export const PageRouteTheoryList = createRoute({
+  getParentRoute: () => LayoutRouteRoot,
+  component: lazyRouteComponent(() => import('@local/pages/library'), 'PageTheoryList'),
+  path: '/theory',
 });
 
 export const PageRoutePackTest = createRoute({
   getParentRoute: () => LayoutRouteRoot,
   component: lazyRouteComponent(() => import('@local/pages/library'), 'PagePackTest'),
-  path: '/library/$packId/tests/$testSetId',
+  path: '/catalog/$entryId/tests/$testSetId',
 });
 
 export const PageRouteProgress = createRoute({
@@ -61,11 +77,19 @@ export const PageRouteSettings = createRoute({
   path: '/settings',
 });
 
+const LegacyLibraryRoute = createRoute({
+  getParentRoute: () => LayoutRouteRoot,
+  path: '/library',
+  beforeLoad: () => {
+    throw redirect({ to: '/subjects' });
+  },
+});
+
 const LegacyTestsRoute = createRoute({
   getParentRoute: () => LayoutRouteRoot,
   path: '/tests',
   beforeLoad: () => {
-    throw redirect({ to: '/library' });
+    throw redirect({ to: '/subjects' });
   },
 });
 
@@ -73,7 +97,7 @@ const LegacyTestRoute = createRoute({
   getParentRoute: () => LayoutRouteRoot,
   path: '/tests/$testId',
   beforeLoad: () => {
-    throw redirect({ to: '/library' });
+    throw redirect({ to: '/subjects' });
   },
 });
 
@@ -81,7 +105,7 @@ const LegacyPracticeRoute = createRoute({
   getParentRoute: () => LayoutRouteRoot,
   path: '/practice',
   beforeLoad: () => {
-    throw redirect({ to: '/library' });
+    throw redirect({ to: '/subjects' });
   },
 });
 
@@ -89,7 +113,7 @@ const LegacyPracticeTestRoute = createRoute({
   getParentRoute: () => LayoutRouteRoot,
   path: '/practice/$testId',
   beforeLoad: () => {
-    throw redirect({ to: '/library' });
+    throw redirect({ to: '/subjects' });
   },
 });
 
@@ -97,31 +121,7 @@ const LegacyCardsRoute = createRoute({
   getParentRoute: () => LayoutRouteRoot,
   path: '/cards',
   beforeLoad: () => {
-    throw redirect({ to: '/library' });
-  },
-});
-
-const LegacyTheoryRoute = createRoute({
-  getParentRoute: () => LayoutRouteRoot,
-  path: '/theory',
-  beforeLoad: () => {
-    throw redirect({ to: '/library' });
-  },
-});
-
-const LegacyTheoryTopicRoute = createRoute({
-  getParentRoute: () => LayoutRouteRoot,
-  path: '/theory/$topicId',
-  beforeLoad: () => {
-    throw redirect({ to: '/library' });
-  },
-});
-
-const LegacyCatalogRoute = createRoute({
-  getParentRoute: () => LayoutRouteRoot,
-  path: '/catalog',
-  beforeLoad: () => {
-    throw redirect({ to: '/library' });
+    throw redirect({ to: '/subjects' });
   },
 });
 
@@ -159,9 +159,12 @@ const LegacyAiRoute = createRoute({
 
 const routeTree = LayoutRouteRoot.addChildren({
   IndexRoute,
+  LegacyLibraryRoute,
   PageRouteLibrary,
-  PageRoutePack,
-  PageRoutePackTheory,
+  PageRouteCatalog,
+  PageRouteEntry,
+  PageRouteTheoryList,
+  PageRouteTheoryEntry,
   PageRoutePackTest,
   PageRouteProgress,
   PageRouteSettings,
@@ -170,9 +173,6 @@ const routeTree = LayoutRouteRoot.addChildren({
   LegacyPracticeRoute,
   LegacyPracticeTestRoute,
   LegacyCardsRoute,
-  LegacyTheoryRoute,
-  LegacyTheoryTopicRoute,
-  LegacyCatalogRoute,
   LegacyAttemptRoute,
   LegacyCardSessionRoute,
   LegacyTheorySessionRoute,

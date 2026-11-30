@@ -1,3 +1,5 @@
+import { useTheme } from '@local/contexts/context-theme';
+import { readStoredAppearance } from '@local/features/appearance/appearance.storage';
 import {
   InstalledPackSchema,
   type InstalledTestSet,
@@ -72,6 +74,7 @@ function buildLocalData(storage: AppStorage): SyncData | null {
 
   return {
     settings: AppSettingsSchema.parse(settings),
+    appearance: readStoredAppearance(),
     packs: z.array(InstalledPackSchema).parse(storage.packs.toArray),
     packTestSets: z.array(InstalledTestSetSchema).parse(storage.packTestSets.toArray),
     packAttempts: z.array(PackAttemptSchema).parse(storage.packAttempts.toArray),
@@ -114,6 +117,7 @@ function buildFile(data: SyncData): SyncFile {
 export function ProviderSync({ children }: PropsWithChildren) {
   const { t } = useTranslation('translation', { keyPrefix: 'sync' });
   const storage = useStorage();
+  const { setPrimary, setTheme } = useTheme();
 
   const [syncing, setSyncing] = useState(false);
   const [preferences, setPreferencesState] = useState<SyncPreferences>(readSyncPreferences);
@@ -154,8 +158,11 @@ export function ProviderSync({ children }: PropsWithChildren) {
       await replaceRows(storage.packs, data.packs);
       await replacePackTestSets(storage.packTestSets, data.packTestSets);
       await replaceRows(storage.packAttempts, data.packAttempts);
+
+      setPrimary(data.appearance.primary);
+      setTheme(data.appearance.theme);
     },
-    [storage],
+    [setPrimary, setTheme, storage],
   );
 
   const markSynced = useCallback((sha: string, localHash: string, remoteHash: string) => {

@@ -7,9 +7,6 @@
 - We **visited** Rome two years ago.
 - She **was** tired yesterday.
 
-```theory-past-simple
-```
-
 > **Главное:** Past Simple — про законченное прошлое. Если важен результат сейчас или период ещё не закончился, чаще нужен Present Perfect: `I saw him yesterday` vs `I have seen him today`.
 
 ## Форма
@@ -208,7 +205,7 @@
 6. Есть результат сейчас или незаконченный период?
    - Да → Present Perfect, не Past Simple.
 
-## Шпаргалка
+## Шпаргалка <!-- review: skip -->
 
 | Ситуация | Форма | Пример |
 | --- | --- | --- |
@@ -223,3 +220,4 @@
 | Результат сейчас | Present Perfect | I **have seen** him today. |
 
 > **Основано на:** English Grammar in Use, Units 5, 6, 12–14; Appendix 6 «Spelling» (PDF `MUCLecture_2022_5217521`).
+

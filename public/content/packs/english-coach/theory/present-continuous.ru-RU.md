@@ -6,9 +6,6 @@
 - Please don't make noise. I **'m trying** to work. — я в процессе.
 - I **'m reading** a good book at the moment. — читаю в этот период, не обязательно прямо в эту секунду.
 
-```theory-present-continuous
-```
-
 > **Формула:** `am / is / are + V-ing`.
 >
 > **Главное отличие:** Present Simple — «обычно, всегда, по расписанию», Present Continuous — «сейчас, временно, в процессе».
@@ -229,7 +226,7 @@ Continuous также используют для действия прямо п
    - вопрос → **Am/Is/Are** + подлежащее + V-ing?
 6. Проверь spelling: `writing`, `running`, `lying`, `studying`.
 
-## Шпаргалка
+## Шпаргалка <!-- review: skip -->
 
 | Ситуация | Форма | Пример |
 | --- | --- | --- |
@@ -243,3 +240,4 @@ Continuous также используют для действия прямо п
 | Расписание | Present Simple | The train **leaves** at 11.30. |
 
 > **Основано на:** English Grammar in Use, Units 1, 3, 4, 19; Appendix 6 «Spelling» (PDF `MUCLecture_2022_5217521`).
+

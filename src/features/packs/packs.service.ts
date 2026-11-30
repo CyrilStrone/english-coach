@@ -54,31 +54,32 @@ export async function installPack(storage: AppStorage, sourceUrl: string, entry:
 
   const theory: Record<string, string> = {};
   await Promise.all(
-    config.sections.flatMap((section) =>
-      Object.entries(section.theory).map(async ([locale, path]) => {
-        theory[`${section.id}:${locale}`] = await fetchText(resolveUrl(packUrl, path));
+    config.catalog.flatMap((item) =>
+      Object.entries(item.theory).map(async ([locale, path]) => {
+        theory[`${item.id}:${locale}`] = await fetchText(resolveUrl(packUrl, path));
       }),
     ),
   );
 
   const testSets: InstalledTestSet[] = await Promise.all(
-    config.sections.flatMap((section) =>
-      section.testSets.map(async (path) => {
-        const data = TestSetSchema.parse(await fetchJson(resolveUrl(packUrl, path)));
+    config.catalog.flatMap((item) =>
+      item.testSets.map(async (ref) => {
+        const data = TestSetSchema.parse(await fetchJson(resolveUrl(packUrl, ref.path)));
         for (const task of data.tasks) {
           if (task.type !== 'cloze') continue;
           for (const blank of task.blanks) {
-            const groupError = sectionClozeOptionError(section, blank.options);
+            const groupError = sectionClozeOptionError(item, blank.options);
             if (groupError) throw new Error(`${data.id}: ${groupError}`);
           }
         }
+        const withMode = { ...data, mode: ref.mode };
         return {
           key: `${config.id}:${data.id}`,
           packId: config.id,
-          sectionId: section.id,
+          entryId: item.id,
           version: data.version,
           source: 'pack' as const,
-          data,
+          data: withMode,
         };
       }),
     ),

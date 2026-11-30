@@ -4,30 +4,25 @@ import { ThemeToggle } from '@local/components/theme-toggle';
 import { Badge } from '@local/components/ui/badge';
 import { usePWA } from '@local/contexts/context-pwa';
 import { useOnlineStatus } from '@local/core/hooks/use-online-status';
+import { useSubject } from '@local/features/subjects/subject.provider';
 import { cn } from '@local/lib/utils';
 
-import { Link, Outlet, useRouterState } from '@tanstack/react-router';
-import { ChartNoAxesColumn, LibraryBig, Settings, WifiOff } from 'lucide-react';
+import { Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
+import { ArrowLeftRight, BookOpen, Boxes, ChartNoAxesColumn, LibraryBig, Settings, WifiOff } from 'lucide-react';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
-const NAV_ITEMS = [
-  {
-    to: '/library',
-    key: 'library',
-    icon: LibraryBig,
-  },
-  {
-    to: '/progress',
-    key: 'progress',
-    icon: ChartNoAxesColumn,
-  },
-  {
-    to: '/settings',
-    key: 'settings',
-    icon: Settings,
-  },
+const SUBJECT_NAV = [
+  { to: '/progress', key: 'progress', icon: ChartNoAxesColumn },
+  { to: '/catalog', key: 'catalog', icon: Boxes },
+  { to: '/theory', key: 'theory', icon: BookOpen },
+  { to: '/settings', key: 'settings', icon: Settings },
+] as const;
+
+const EMPTY_NAV = [
+  { to: '/subjects', key: 'subjects', icon: LibraryBig },
+  { to: '/settings', key: 'settings', icon: Settings },
 ] as const;
 
 export function LayoutApp() {
@@ -35,6 +30,19 @@ export function LayoutApp() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const online = useOnlineStatus();
   const pwa = usePWA(['isUpdateAvailable', 'updateApp']);
+  const { activePack, clearSubject, ready } = useSubject();
+  const navigate = useNavigate();
+  const subjectActive = Boolean(activePack);
+  const navItems = subjectActive ? SUBJECT_NAV : EMPTY_NAV;
+  const mobileItems = subjectActive
+    ? [...SUBJECT_NAV, { to: '/subjects', key: 'changeSubject', icon: ArrowLeftRight } as const]
+    : EMPTY_NAV;
+
+  useEffect(() => {
+    if (!ready || activePack) return;
+    if (pathname === '/subjects' || pathname === '/settings') return;
+    void navigate({ replace: true, to: '/subjects' });
+  }, [activePack, navigate, pathname, ready]);
 
   useEffect(() => {
     if (!pwa.isUpdateAvailable) return;
@@ -53,12 +61,12 @@ export function LayoutApp() {
   return (
     <div className='min-h-screen bg-background text-foreground'>
       <aside className='fixed inset-y-0 left-0 z-30 hidden w-[var(--app-sidebar-width)] flex-col border-r bg-card/70 p-5 backdrop-blur lg:flex'>
-        <Link className='flex items-center rounded-xl px-2 py-2' to='/library'>
+        <Link className='flex items-center rounded-xl px-2 py-2' to={subjectActive ? '/catalog' : '/subjects'}>
           <AppBrand />
         </Link>
 
         <nav aria-label='Main navigation' className='mt-8 flex flex-col gap-1'>
-          {NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const Icon = item.icon;
             const active = pathname.startsWith(item.to);
             return (
@@ -80,6 +88,16 @@ export function LayoutApp() {
         </nav>
 
         <div className='mt-auto space-y-3'>
+          {subjectActive && (
+            <Link
+              className='flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground'
+              onClick={clearSubject}
+              to='/subjects'
+            >
+              <ArrowLeftRight className='size-4' />
+              {t('nav.changeSubject')}
+            </Link>
+          )}
           <div className='rounded-xl border bg-background/60 p-3'>
             <div className='flex items-center justify-between gap-2'>
               <Badge variant='outline'>Local-first</Badge>
@@ -93,7 +111,7 @@ export function LayoutApp() {
 
       <div className='overflow-x-clip lg:pl-[var(--app-sidebar-width)]'>
         <header className='sticky top-0 z-20 flex h-16 items-center justify-between border-b bg-background/85 px-4 backdrop-blur lg:hidden'>
-          <Link className='flex min-w-0 items-center gap-2' to='/library'>
+          <Link className='flex min-w-0 items-center gap-2' to={subjectActive ? '/catalog' : '/subjects'}>
             <AppBrand compact />
           </Link>
           <div className='flex items-center gap-1'>
@@ -120,23 +138,35 @@ export function LayoutApp() {
 
       <nav
         aria-label='Mobile navigation'
-        className='fixed inset-x-0 bottom-0 z-30 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden'
+        className='fixed inset-x-0 bottom-0 z-30 px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] lg:hidden'
       >
-        <div className='mx-auto flex max-w-md items-stretch justify-around'>
-          {NAV_ITEMS.map((item) => {
+        <div className='relative mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-stretch gap-1 rounded-full border border-border/60 bg-card/75 p-1.5 shadow-[0_8px_30px_rgb(0_0_0/0.14)] backdrop-blur-2xl'>
+          <span
+            aria-hidden='true'
+            className='pointer-events-none absolute inset-0 rounded-full bg-gradient-to-b from-white/25 to-transparent dark:from-white/10'
+          />
+          {mobileItems.map((item) => {
             const Icon = item.icon;
             const active = pathname.startsWith(item.to);
             return (
               <Link
+                aria-current={active ? 'page' : undefined}
+                aria-label={t(`nav.${item.key}`)}
                 className={cn(
-                  'flex min-w-16 flex-col items-center gap-1 px-2 py-2.5 text-[11px] font-medium transition-colors',
-                  active ? 'text-primary' : 'text-muted-foreground',
+                  'relative flex min-w-14 items-center justify-center rounded-full px-2 py-2.5 transition-colors',
+                  active ? 'text-primary' : 'text-muted-foreground hover:text-foreground',
                 )}
                 key={item.to}
+                onClick={item.key === 'changeSubject' ? clearSubject : undefined}
                 to={item.to}
               >
-                <Icon className={cn('size-5', active && 'stroke-[2.4]')} />
-                {t(`nav.${item.key}`)}
+                {active && (
+                  <span
+                    aria-hidden='true'
+                    className='absolute inset-0 rounded-full bg-primary/10 ring-1 ring-primary/15'
+                  />
+                )}
+                <Icon className={cn('relative size-6', active && 'stroke-[2.4]')} />
               </Link>
             );
           })}

@@ -24,6 +24,7 @@ import { usePWA } from '@local/contexts/context-pwa';
 import { listProviderModels, testProviderConnection } from '@local/features/ai/ai.client';
 import { type AiErrorCode, AiServiceError, asAiErrorCode } from '@local/features/ai/ai.errors';
 import { ModelCombobox } from '@local/features/ai/model-combobox';
+import { AppearanceSettings } from '@local/features/appearance/appearance-settings';
 import {
   type AppSettings,
   createDefaultSettings,
@@ -380,10 +381,19 @@ export function PageSettings() {
       <PageHeader description={tSettings('subtitle')} title={tSettings('title')} />
 
       <Tabs className='gap-6' defaultValue='ai'>
-        <TabsList className='grid w-full grid-cols-3 sm:w-auto'>
-          <TabsTrigger value='ai'>{tSettings('tabs.ai')}</TabsTrigger>
-          <TabsTrigger value='sync'>{tSettings('tabs.sync')}</TabsTrigger>
-          <TabsTrigger value='data'>{tSettings('tabs.data')}</TabsTrigger>
+        <TabsList className='grid h-auto w-full grid-cols-2 gap-1 p-1 sm:w-auto sm:grid-cols-4'>
+          <TabsTrigger className='h-8' value='ai'>
+            {tSettings('tabs.ai')}
+          </TabsTrigger>
+          <TabsTrigger className='h-8' value='sync'>
+            {tSettings('tabs.sync')}
+          </TabsTrigger>
+          <TabsTrigger className='h-8' value='data'>
+            {tSettings('tabs.data')}
+          </TabsTrigger>
+          <TabsTrigger className='h-8' value='appearance'>
+            {tSettings('tabs.appearance')}
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent forceMount value='ai'>
@@ -771,6 +781,10 @@ export function PageSettings() {
               </AlertDialog>
             </CardContent>
           </Card>
+        </TabsContent>
+
+        <TabsContent forceMount value='appearance'>
+          <AppearanceSettings />
         </TabsContent>
       </Tabs>
     </div>

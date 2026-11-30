@@ -7,9 +7,6 @@
 - This building **used to be** a cinema. Now it's a furniture shop.
 - There **used to be** four cinemas in the town.
 
-```theory-timeline
-```
-
 > **Формула:** `used to + начальная форма глагола`.
 >
 > **Ключ:** это только прошлое. Формы для настоящего у `used to` нет — для настоящего используй Present Simple.
@@ -152,7 +149,7 @@
 5. Это «привык / не странно»?
    - `be / get used to + -ing`, не `used to + V1`.
 
-## Шпаргалка
+## Шпаргалка <!-- review: skip -->
 
 | Ситуация | Форма | Пример |
 | --- | --- | --- |
@@ -166,3 +163,4 @@
 | Одно событие | Past Simple | I **went** to Rome last year. |
 
 > **Основано на:** English Grammar in Use, Unit 18 «used to (do)»; Unit 61 «be/get used to»; Unit 36 (would = used to); Unit 6 (Past Continuous) (PDF `MUCLecture_2022_5217521`).
+

@@ -6,9 +6,6 @@
 - At 8 o'clock yesterday I **was having** breakfast.
 - What **were you doing** at 10 o'clock last night?
 
-```theory-past-continuous
-```
-
 > **Формула:** `was / were + V-ing`.
 >
 > **Смысл:** не «сделал», а «был в середине процесса». Сравни: `I was walking home` — шёл; `I walked home` — дошёл, завершённое действие.
@@ -161,7 +158,7 @@ Past Continuous часто создаёт фон, на котором проис
    - **wasn't / weren't + V-ing**.
 6. Проверь spelling: `running`, `writing`, `lying`, `sitting`.
 
-## Шпаргалка
+## Шпаргалка <!-- review: skip -->
 
 | Ситуация | Форма | Пример |
 | --- | --- | --- |
@@ -174,3 +171,4 @@ Past Continuous часто создаёт фон, на котором проис
 | State verb | Past Simple | I **knew** the answer. |
 
 > **Основано на:** English Grammar in Use, Unit 6 «Past continuous (I was doing)»; Unit 4 (state verbs); Appendix 6 «Spelling» (PDF `MUCLecture_2022_5217521`).
+

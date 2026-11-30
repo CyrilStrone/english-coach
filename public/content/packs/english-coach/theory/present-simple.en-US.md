@@ -12,9 +12,6 @@ Present Simple is not only for “now”. It is used for:
 
 ## Form
 
-```theory-present-simple
-```
-
 | Subject | Form | Example |
 | --- | --- | --- |
 | I / you / we / they | `V1` | I **work** here. |
@@ -141,7 +138,7 @@ Some verbs are usually not used in Present Continuous because they describe a st
 | She go to school. | She needs the goes form. | She **goes** to school. |
 | I don't likes it. | Use the base verb after don't. | I don't **like** it. |
 
-## Cheat sheet
+## Cheat sheet <!-- review: skip -->
 
 | What you need to say | Pattern |
 | --- | --- |
@@ -152,13 +149,3 @@ Some verbs are usually not used in Present Continuous because they describe a st
 | How often | `always / usually / often / sometimes / never` |
 | A fact | Present Simple |
 | A timetable | Present Simple |
-
-## Check yourself
-
-1. She **works** from home.
-2. Does he **work** from home?
-3. He **doesn't work** from home.
-4. I **usually** get up at seven.
-5. The train **leaves** at 8:15.
-
-If you can see where the `-s` form is needed, where `does` appears, and where the verb stays in its base form, you have the core idea.

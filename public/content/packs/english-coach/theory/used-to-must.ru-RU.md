@@ -6,9 +6,6 @@
 - You **mustn't** smoke here. — запрет.
 - He **must be** tired after the trip. — уверенный вывод.
 
-```theory-branches
-```
-
 > **Форма:** `must + V1` для всех лиц. После `must` нет `to`, нет `-s`, нет `did`.
 
 ## Три значения must
@@ -92,7 +89,7 @@
 | I **must** leave yesterday. | I **had to** leave yesterday. | В прошлом — had to |
 | You **mustn't** come — it's optional. | You **don't have to** come. | mustn't = запрет, не «необязательно» |
 
-## Шпаргалка
+## Шпаргалка <!-- review: skip -->
 
 | Нужно сказать | Форма | Пример |
 | --- | --- | --- |
@@ -105,3 +102,4 @@
 | Уверенный вывод | must be / must have | He **must be** tired. |
 
 > **Основано на:** English Grammar in Use, Units 31–32 («have to and must», «must and mustn't»); Unit 28 (must для вывода) (PDF `MUCLecture_2022_5217521`).
+

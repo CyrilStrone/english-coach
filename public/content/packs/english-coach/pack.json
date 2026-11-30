@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "english-coach",
-  "version": "1.0.0",
+  "version": "1.2.5",
   "title": {
     "ru-RU": "English Coach",
     "en-US": "English Coach"
@@ -15,7 +15,19 @@
     "english",
     "grammar"
   ],
-  "levels": [
+  "generation": {
+    "enabled": true,
+    "instructions": "Use clear British English. Test one rule per task. Avoid ambiguous answers.",
+    "taskTypes": [
+      "single-choice",
+      "multiple-choice",
+      "short-answer",
+      "cloze",
+      "spot-error",
+      "open-response"
+    ]
+  },
+  "groups": [
     {
       "id": "A1",
       "order": 10
@@ -33,10 +45,15 @@
       "order": 40
     }
   ],
-  "sections": [
+  "levels": [
+    "A1",
+    "A2",
+    "B1",
+    "B2"
+  ],
+  "catalog": [
     {
       "id": "present-simple",
-      "level": "A1",
       "order": 10,
       "title": {
         "ru-RU": "Present Simple",
@@ -100,10 +117,7 @@
         "ru-RU": "theory/present-simple.ru-RU.md",
         "en-US": "theory/present-simple.en-US.md"
       },
-      "testSets": [
-        "tests/present-simple.json",
-        "tests/present-simple-questions.json"
-      ],
+      "testSets": [],
       "promptNotes": [
         "For cloze, test both base forms and third-person forms.",
         "Include do/does questions and don't/doesn't negatives.",
@@ -115,11 +129,14 @@
         "cloze": {
           "optionGroups": []
         }
+      },
+      "group": "A1",
+      "prompts": {
+        "generation": "Contrast the base form and the third-person -s form in the same test."
       }
     },
     {
       "id": "subject-pronouns",
-      "level": "A1",
       "order": 20,
       "title": {
         "ru-RU": "Subject Pronouns",
@@ -199,11 +216,12 @@
         "cloze": {
           "optionGroups": []
         }
-      }
+      },
+      "group": "A1",
+      "prompts": {}
     },
     {
       "id": "object-pronouns",
-      "level": "A1",
       "order": 30,
       "title": {
         "ru-RU": "Object Pronouns",
@@ -283,11 +301,12 @@
         "cloze": {
           "optionGroups": []
         }
-      }
+      },
+      "group": "A1",
+      "prompts": {}
     },
     {
       "id": "possessive-adjectives",
-      "level": "A1",
       "order": 40,
       "title": {
         "ru-RU": "Possessive Adjectives",
@@ -367,11 +386,12 @@
         "cloze": {
           "optionGroups": []
         }
-      }
+      },
+      "group": "A1",
+      "prompts": {}
     },
     {
       "id": "this-that-these-those",
-      "level": "A1",
       "order": 50,
       "title": {
         "ru-RU": "This, That, These, Those",
@@ -451,11 +471,12 @@
         "cloze": {
           "optionGroups": []
         }
-      }
+      },
+      "group": "A1",
+      "prompts": {}
     },
     {
       "id": "plural-nouns",
-      "level": "A1",
       "order": 60,
       "title": {
         "ru-RU": "Plural Nouns",
@@ -552,11 +573,12 @@
         "cloze": {
           "optionGroups": []
         }
-      }
+      },
+      "group": "A1",
+      "prompts": {}
     },
     {
       "id": "prepositions-of-place",
-      "level": "A1",
       "order": 70,
       "title": {
         "ru-RU": "Prepositions of Place",
@@ -636,11 +658,12 @@
         "cloze": {
           "optionGroups": []
         }
-      }
+      },
+      "group": "A1",
+      "prompts": {}
     },
     {
       "id": "adverbs-of-frequency",
-      "level": "A1",
       "order": 80,
       "title": {
         "ru-RU": "Adverbs of Frequency",
@@ -722,11 +745,17 @@
         "Include one sentence with never and a positive verb.",
         "Use everyday A1 activities: get up, walk, eat, drink, watch, play, visit.",
         "Distractors must be clearly wrong for the specific frequency."
-      ]
+      ],
+      "group": "A1",
+      "prompts": {
+        "generation": "Never create an ambiguous frequency-adverb task. All frequency adverbs are grammatical in the same blank, so include a clear context cue that selects exactly one answer, or use a transform/rule/open-response task instead.",
+        "test": "Do not offer four interchangeable frequency adverbs as options.",
+        "cards": "Keep frequency-adverb cards short and make the context decisive.",
+        "theoryReview": "Check that the learner understands the scale and placement, not just word choice."
+      }
     },
     {
       "id": "present-continuous",
-      "level": "A2",
       "order": 10,
       "title": {
         "ru-RU": "Present Continuous",
@@ -842,11 +871,12 @@
         "cloze": {
           "optionGroups": []
         }
-      }
+      },
+      "group": "A2",
+      "prompts": {}
     },
     {
       "id": "past-simple",
-      "level": "A2",
       "order": 20,
       "title": {
         "ru-RU": "Past Simple",
@@ -962,11 +992,12 @@
         "cloze": {
           "optionGroups": []
         }
-      }
+      },
+      "group": "A2",
+      "prompts": {}
     },
     {
       "id": "past-continuous",
-      "level": "A2",
       "order": 30,
       "title": {
         "ru-RU": "Past Continuous",
@@ -1065,11 +1096,12 @@
         "cloze": {
           "optionGroups": []
         }
-      }
+      },
+      "group": "A2",
+      "prompts": {}
     },
     {
       "id": "have-and-have-got",
-      "level": "A2",
       "order": 40,
       "title": {
         "ru-RU": "Have and have got",
@@ -1172,11 +1204,12 @@
         "cloze": {
           "optionGroups": []
         }
-      }
+      },
+      "group": "A2",
+      "prompts": {}
     },
     {
       "id": "articles-a-an-the",
-      "level": "A2",
       "order": 50,
       "title": {
         "ru-RU": "Articles (a / an / the)",
@@ -1257,11 +1290,12 @@
         "cloze": {
           "optionGroups": []
         }
-      }
+      },
+      "group": "A2",
+      "prompts": {}
     },
     {
       "id": "present-perfect",
-      "level": "B1",
       "order": 10,
       "title": {
         "ru-RU": "Present Perfect",
@@ -1379,11 +1413,12 @@
         "cloze": {
           "optionGroups": []
         }
-      }
+      },
+      "group": "B1",
+      "prompts": {}
     },
     {
       "id": "present-perfect-continuous",
-      "level": "B1",
       "order": 20,
       "title": {
         "ru-RU": "Present Perfect Continuous",
@@ -1484,11 +1519,12 @@
         "cloze": {
           "optionGroups": []
         }
-      }
+      },
+      "group": "B1",
+      "prompts": {}
     },
     {
       "id": "past-perfect",
-      "level": "B1",
       "order": 30,
       "title": {
         "ru-RU": "Past Perfect",
@@ -1588,11 +1624,12 @@
         "cloze": {
           "optionGroups": []
         }
-      }
+      },
+      "group": "B1",
+      "prompts": {}
     },
     {
       "id": "past-perfect-continuous",
-      "level": "B1",
       "order": 40,
       "title": {
         "ru-RU": "Past Perfect Continuous",
@@ -1693,11 +1730,12 @@
         "cloze": {
           "optionGroups": []
         }
-      }
+      },
+      "group": "B1",
+      "prompts": {}
     },
     {
       "id": "used-to-do",
-      "level": "B1",
       "order": 50,
       "title": {
         "ru-RU": "Used to (do)",
@@ -1797,11 +1835,12 @@
         "cloze": {
           "optionGroups": []
         }
-      }
+      },
+      "group": "B1",
+      "prompts": {}
     },
     {
       "id": "used-to-must",
-      "level": "B1",
       "order": 60,
       "title": {
         "ru-RU": "Must",
@@ -1846,19 +1885,10 @@
         "cloze": {
           "optionGroups": []
         }
-      }
+      },
+      "group": "B1",
+      "prompts": {}
     }
   ],
-  "generation": {
-    "enabled": true,
-    "instructions": "Use clear British English. Test one rule per task. Avoid ambiguous answers.",
-    "taskTypes": [
-      "single-choice",
-      "multiple-choice",
-      "short-answer",
-      "cloze",
-      "spot-error",
-      "open-response"
-    ]
-  }
+  "prompts": {}
 }
