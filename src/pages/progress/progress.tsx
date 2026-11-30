@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@loca
 import { Input } from '@local/components/ui/input';
 import { Progress } from '@local/components/ui/progress';
 import type { TestMode } from '@local/features/packs/packs.schema';
-import { selectCurrentAttempts } from '@local/features/packs/packs.selectors';
+import { groupTitle, selectCurrentAttempts } from '@local/features/packs/packs.selectors';
 import { useStorage } from '@local/features/storage/storage.provider';
 import { useSubject } from '@local/features/subjects/subject.provider';
 import { cn, formatDate, localizedText } from '@local/lib/utils';
@@ -77,6 +77,11 @@ export function PageProgress() {
   const groupOrder = useMemo(
     () => new Map([...(activePack?.config.groups ?? [])].sort((a, b) => a.order - b.order).map((g, i) => [g.id, i])),
     [activePack],
+  );
+
+  const groupTitles = useMemo(
+    () => new Map((activePack?.config.groups ?? []).map((group) => [group.id, groupTitle(group, i18n.language)])),
+    [activePack, i18n.language],
   );
 
   const allEntries = useMemo(
@@ -252,7 +257,7 @@ export function PageProgress() {
                             <div className='min-w-0'>
                               <div className='flex flex-wrap items-center gap-2'>
                                 <p className='truncate font-medium'>{localizedText(entry.title, i18n.language)}</p>
-                                <Badge variant='outline'>{entry.group}</Badge>
+                                <Badge variant='outline'>{groupTitles.get(entry.group) ?? entry.group}</Badge>
                                 <Badge variant={STATUS_VARIANT[status]}>{t(status)}</Badge>
                               </div>
                               <p className='mt-1.5 text-xs text-muted-foreground'>

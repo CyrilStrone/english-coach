@@ -3,7 +3,7 @@ import { Badge } from '@local/components/ui/badge';
 import { Button } from '@local/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@local/components/ui/card';
 import { Input } from '@local/components/ui/input';
-import { selectCurrentAttempts } from '@local/features/packs/packs.selectors';
+import { groupTitle, selectCurrentAttempts } from '@local/features/packs/packs.selectors';
 import { useStorage } from '@local/features/storage/storage.provider';
 import { useSubject } from '@local/features/subjects/subject.provider';
 import { formatDate, localizedText } from '@local/lib/utils';
@@ -81,7 +81,7 @@ export function PageCatalog() {
               <section className='space-y-3' key={group.id}>
                 <div className='flex items-center gap-3'>
                   <LibraryBig className='size-4 text-primary' />
-                  <h2 className='text-xl font-semibold tracking-tight'>{group.id}</h2>
+                  <h2 className='text-xl font-semibold tracking-tight'>{groupTitle(group, i18n.language)}</h2>
                   <Badge variant='outline'>{groupEntries.length}</Badge>
                 </div>
 

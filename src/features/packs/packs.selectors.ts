@@ -1,4 +1,5 @@
-import type { InstalledTestSet, PackAttempt } from '@local/features/packs/packs.schema';
+import type { InstalledTestSet, PackAttempt, PackGroup } from '@local/features/packs/packs.schema';
+import { localizedText } from '@local/lib/utils';
 
 /**
  * Attempts that still belong to a test set of the installed pack.
@@ -18,4 +19,9 @@ export function selectCurrentAttempts(
   return attempts.filter(
     (attempt) => attempt.packId === packId && keys.has(attempt.testSetKey) && (!entryId || attempt.entryId === entryId),
   );
+}
+
+/** Group ids stay stable; the localized title is only for the interface. */
+export function groupTitle(group: PackGroup, language: string) {
+  return group.title ? localizedText(group.title, language) : group.id;
 }

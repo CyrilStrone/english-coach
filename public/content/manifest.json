@@ -39,7 +39,7 @@
     },
     {
       "id": "become-a-barista",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "title": {
         "ru-RU": "Стань бариста",
         "en-US": "Become a Barista"
@@ -48,7 +48,7 @@
         "ru-RU": "От зерна до чашки: виды кофе, обработка, обжарка, приготовление и дегустация.",
         "en-US": "From bean to cup: species, processing, roasting, brewing, and tasting."
       },
-      "language": "en",
+      "language": "ru",
       "tags": [
         "coffee",
         "barista",

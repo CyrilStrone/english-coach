@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "become-a-barista",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "title": {
     "ru-RU": "Стань бариста",
     "en-US": "Become a Barista"
@@ -10,7 +10,7 @@
     "ru-RU": "От зерна до чашки: виды кофе, обработка, обжарка, приготовление и дегустация.",
     "en-US": "From bean to cup: species, processing, roasting, brewing, and tasting."
   },
-  "language": "en",
+  "language": "ru",
   "tags": [
     "coffee",
     "barista",
@@ -32,18 +32,34 @@
   "groups": [
     {
       "id": "Coffee Foundations",
+      "title": {
+        "ru-RU": "Основы кофе",
+        "en-US": "Coffee Foundations"
+      },
       "order": 10
     },
     {
       "id": "From Cherry to Bean",
+      "title": {
+        "ru-RU": "От ягоды к зерну",
+        "en-US": "From Cherry to Bean"
+      },
       "order": 20
     },
     {
       "id": "Brewing",
+      "title": {
+        "ru-RU": "Приготовление",
+        "en-US": "Brewing"
+      },
       "order": 30
     },
     {
       "id": "Tasting & Setup",
+      "title": {
+        "ru-RU": "Дегустация и оборудование",
+        "en-US": "Tasting & Setup"
+      },
       "order": 40
     }
   ],
@@ -69,12 +85,6 @@
         "ru-RU": "theory/coffee-species.ru-RU.md",
         "en-US": "theory/coffee-species.en-US.md"
       },
-      "testSets": [
-        {
-          "mode": "test",
-          "path": "tests/coffee-species.json"
-        }
-      ],
       "rules": [
         {
           "id": "arabica-vs-robusta",
@@ -127,12 +137,6 @@
         "ru-RU": "theory/varieties-regions.ru-RU.md",
         "en-US": "theory/varieties-regions.en-US.md"
       },
-      "testSets": [
-        {
-          "mode": "test",
-          "path": "tests/varieties-regions.json"
-        }
-      ],
       "rules": [
         {
           "id": "variety-origin-process",
@@ -185,12 +189,6 @@
         "ru-RU": "theory/coffee-processing.ru-RU.md",
         "en-US": "theory/coffee-processing.en-US.md"
       },
-      "testSets": [
-        {
-          "mode": "test",
-          "path": "tests/coffee-processing.json"
-        }
-      ],
       "rules": [
         {
           "id": "process-flavour",
@@ -243,12 +241,6 @@
         "ru-RU": "theory/coffee-roasting.ru-RU.md",
         "en-US": "theory/coffee-roasting.en-US.md"
       },
-      "testSets": [
-        {
-          "mode": "test",
-          "path": "tests/coffee-roasting.json"
-        }
-      ],
       "rules": [
         {
           "id": "roast-development",
@@ -301,12 +293,6 @@
         "ru-RU": "theory/brewing-methods.ru-RU.md",
         "en-US": "theory/brewing-methods.en-US.md"
       },
-      "testSets": [
-        {
-          "mode": "test",
-          "path": "tests/brewing-methods.json"
-        }
-      ],
       "rules": [
         {
           "id": "method-tradeoffs",
@@ -359,12 +345,6 @@
         "ru-RU": "theory/extraction-science.ru-RU.md",
         "en-US": "theory/extraction-science.en-US.md"
       },
-      "testSets": [
-        {
-          "mode": "test",
-          "path": "tests/extraction-science.json"
-        }
-      ],
       "rules": [
         {
           "id": "extraction-balance",
@@ -417,12 +397,6 @@
         "ru-RU": "theory/coffee-tasting.ru-RU.md",
         "en-US": "theory/coffee-tasting.en-US.md"
       },
-      "testSets": [
-        {
-          "mode": "test",
-          "path": "tests/coffee-tasting.json"
-        }
-      ],
       "rules": [
         {
           "id": "sensory-vocabulary",
@@ -475,12 +449,6 @@
         "ru-RU": "theory/water-gear-storage.ru-RU.md",
         "en-US": "theory/water-gear-storage.en-US.md"
       },
-      "testSets": [
-        {
-          "mode": "test",
-          "path": "tests/water-gear-storage.json"
-        }
-      ],
       "rules": [
         {
           "id": "water-recipe",

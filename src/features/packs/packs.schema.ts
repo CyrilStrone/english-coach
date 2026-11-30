@@ -18,6 +18,7 @@ const EMPTY_PROMPTS = { generation: '', test: '', cards: '', theoryReview: '' };
 
 export const PackGroupSchema = z.object({
   id: z.string().min(1),
+  title: LocalizedTextSchema.optional(),
   order: z.number().int().min(0).default(100),
 });
 

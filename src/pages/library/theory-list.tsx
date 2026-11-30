@@ -1,6 +1,7 @@
 import { PageHeader } from '@local/components/page-header';
 import { Badge } from '@local/components/ui/badge';
 import { Card, CardDescription, CardHeader, CardTitle } from '@local/components/ui/card';
+import { groupTitle } from '@local/features/packs/packs.selectors';
 import { useSubject } from '@local/features/subjects/subject.provider';
 import { localizedText } from '@local/lib/utils';
 
@@ -41,7 +42,7 @@ export function PageTheoryList() {
         <section className='space-y-3' key={group.id}>
           <div className='flex items-center gap-3'>
             <BookOpen className='size-4 text-primary' />
-            <h2 className='text-xl font-semibold tracking-tight'>{group.id}</h2>
+            <h2 className='text-xl font-semibold tracking-tight'>{groupTitle(group, i18n.language)}</h2>
             <Badge variant='outline'>{group.entries.length}</Badge>
           </div>
 
