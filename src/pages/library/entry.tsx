@@ -538,7 +538,7 @@ export function PageEntry() {
                               to='/catalog/$entryId/tests/$testSetId'
                             >
                               <Play />
-                              {last ? t('continue') : t('start')}
+                              {last ? t('retry') : t('continue')}
                             </Link>
                           </Button>
                           <Button
