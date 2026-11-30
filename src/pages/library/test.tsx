@@ -41,15 +41,20 @@ function hasAnswer(task: TestTask, answer: AnswerValue | undefined) {
   return typeof answer === 'string' && answer.trim().length > 0;
 }
 
-/** Aligns the sticky run bar with its top offset so the task fills the screen. */
+/** Top inset the run bar sticks to, read from its CSS instead of assuming a header size. */
+function stickyInset(bar: HTMLElement) {
+  const sticky = bar.firstElementChild as HTMLElement | null;
+  return sticky ? Number.parseFloat(getComputedStyle(sticky).top) || 0 : 0;
+}
+
+/** Scrolls by the measured distance to the sticky run bar. */
 function scrollToRunBar(bar: HTMLElement | null) {
   if (!bar) return;
 
-  const sticky = bar.firstElementChild as HTMLElement | null;
-  const offset = sticky ? Number.parseFloat(getComputedStyle(sticky).top) || 0 : 0;
-  const top = bar.getBoundingClientRect().top + window.scrollY - offset;
+  const delta = bar.getBoundingClientRect().top - stickyInset(bar);
+  if (Math.abs(delta) < 1) return;
 
-  window.scrollTo({ behavior: 'instant', top: Math.max(0, Math.round(top)) });
+  window.scrollBy({ behavior: 'instant', top: Math.round(delta) });
 }
 
 export function PagePackTest() {
@@ -76,6 +81,7 @@ export function PagePackTest() {
   const [gradingError, setGradingError] = useState<AiErrorCode | null>(null);
   const [step, setStep] = useState(0);
   const [checked, setChecked] = useState(false);
+  const [runInset, setRunInset] = useState(0);
   const startedAt = useRef(new Date().toISOString());
   const resultRef = useRef<HTMLDivElement | null>(null);
   const runBarRef = useRef<HTMLDivElement | null>(null);
@@ -84,9 +90,33 @@ export function PagePackTest() {
 
   useEffect(() => {
     if (!testSet?.key) return;
-    // The title and fonts settle after the first paint, so align once they have.
-    const timer = window.setTimeout(() => scrollToRunBar(runBarRef.current), 120);
-    return () => window.clearTimeout(timer);
+    let cancelled = false;
+
+    const align = () => {
+      if (!cancelled) scrollToRunBar(runBarRef.current);
+    };
+
+    // Wait for the first layout and for webfonts, then align by the measured distance.
+    const frame = window.requestAnimationFrame(() => window.requestAnimationFrame(align));
+    void document.fonts.ready.then(align);
+
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(frame);
+    };
+  }, [testSet?.key]);
+
+  useEffect(() => {
+    if (!testSet?.key) return;
+
+    const measure = () => {
+      const bar = runBarRef.current;
+      setRunInset(bar ? stickyInset(bar) : 0);
+    };
+
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
   }, [testSet?.key]);
 
   useEffect(() => {
@@ -294,7 +324,7 @@ export function PagePackTest() {
         <RunProgress label={progressLabel} value={progressValue} />
       </div>
 
-      <div className='flex min-h-[calc(100svh-4rem)] flex-col gap-4 lg:min-h-svh'>
+      <div className='flex flex-col gap-4' style={{ minHeight: `calc(100svh - ${runInset}px)` }}>
         {gradingError && <AiErrorNotice code={gradingError} />}
 
         <div className='space-y-4'>

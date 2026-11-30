@@ -692,17 +692,17 @@ export function PageEntry() {
 
               {providerReady ? (
                 pendingSet ? (
-                  <div className='flex gap-2'>
-                    <Button className='min-w-0 flex-1' disabled={generating} onClick={startPrimary} size='lg'>
+                  <div className='grid grid-cols-2 gap-2'>
+                    <Button className='w-full' disabled={generating} onClick={startPrimary} size='lg'>
                       <Play />
                       {t('continue')}
                     </Button>
                     <Button
                       aria-label={t('regenerate')}
-                      className='h-11 w-11 shrink-0'
+                      className='w-full px-4'
                       disabled={generating}
                       onClick={() => void generate()}
-                      size='icon'
+                      size='lg'
                       title={t('regenerate')}
                       type='button'
                       variant='outline'
@@ -712,6 +712,7 @@ export function PageEntry() {
                       ) : (
                         <RefreshCw />
                       )}
+                      {t('newSet')}
                     </Button>
                   </div>
                 ) : (
@@ -733,7 +734,7 @@ export function PageEntry() {
                 />
               )}
 
-              <Button asChild className='w-full' variant='outline'>
+              <Button asChild className='w-full' size='lg' variant='outline'>
                 <Link params={{ entryId: entry.id }} to='/theory/$entryId'>
                   <BookOpen />
                   {t('theory')}
