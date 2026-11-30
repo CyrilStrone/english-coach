@@ -132,7 +132,7 @@ export function PageTheoryEntry() {
       )}
 
       <div className='grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_230px]'>
-        <Card className='p-0'>
+        <Card className='min-w-0 p-0'>
           <CardContent className='p-5 sm:p-8'>
             {markdown ? (
               <TheoryMarkdown markdown={markdown} />

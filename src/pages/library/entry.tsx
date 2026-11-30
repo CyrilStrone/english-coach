@@ -1,5 +1,15 @@
 import { AiErrorNotice } from '@local/components/ai-error-notice';
 import { PageHeader } from '@local/components/page-header';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@local/components/ui/alert-dialog';
 import { Badge } from '@local/components/ui/badge';
 import { Button } from '@local/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@local/components/ui/card';
@@ -38,6 +48,7 @@ import {
   Plus,
   Settings2,
   Sparkles,
+  Trash2,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -68,6 +79,8 @@ export function PageEntry() {
   const [addMode, setAddMode] = useState<TestMode>(mode);
   const [addUrl, setAddUrl] = useState('');
   const [adding, setAdding] = useState(false);
+  const [deleteKey, setDeleteKey] = useState<string | null>(null);
+  const [deletingKey, setDeletingKey] = useState<string | null>(null);
 
   useEffect(() => {
     const resolved = resolveModeSettings(activePack, entry, mode);
@@ -254,6 +267,24 @@ export function PageEntry() {
     }
   };
 
+  const deleteSet = async (key: string) => {
+    setDeletingKey(key);
+    try {
+      await packTestSets.delete([key]).when('settled');
+      const relatedAttempts = (attemptRows ?? []).filter((attempt) => attempt.testSetKey === key);
+      if (relatedAttempts.length > 0) {
+        await packAttempts.delete(relatedAttempts.map((attempt) => attempt.id)).when('settled');
+      }
+      toast.success(t('setDeleted'));
+    } catch (reason) {
+      toast.error(tCommon('error'), {
+        description: reason instanceof Error ? reason.message : String(reason),
+      });
+    } finally {
+      setDeletingKey(null);
+    }
+  };
+
   const primaryLabel = pendingSet ? t('continue') : t('generateAction');
   const countLabel =
     mode === 'cards' ? t('cardCount') : mode === 'theory-review' ? t('tasksPerSection') : t('taskCount');
@@ -319,7 +350,7 @@ export function PageEntry() {
       </Tabs>
 
       <div className='grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]'>
-        <div className='space-y-6'>
+        <div className='min-w-0 space-y-6'>
           <Card className='gap-4 p-5'>
             <CardHeader>
               <CardTitle className='flex items-center gap-2 text-base'>
@@ -478,18 +509,17 @@ export function PageEntry() {
                 <div className='space-y-2'>
                   {modeSets.map((set) => {
                     const last = modeAttempts.find((attempt) => attempt.testSetKey === set.key);
+                    const deleting = deletingKey === set.key;
                     return (
-                      <Link
-                        className='group flex items-start justify-between gap-3 rounded-xl border p-3 transition-colors hover:border-primary/40 hover:bg-accent/20'
+                      <div
+                        className='flex flex-col gap-3 rounded-xl border p-3 sm:flex-row sm:items-center sm:justify-between'
                         key={set.key}
-                        params={{ entryId: entry.id, testSetId: set.data.id }}
-                        to='/catalog/$entryId/tests/$testSetId'
                       >
-                        <span className='min-w-0'>
-                          <span className='block text-sm font-medium'>
+                        <div className='min-w-0'>
+                          <p className='text-sm font-medium break-words'>
                             {set.data.sectionTitle ?? localizedText(set.data.title, i18n.language)}
-                          </span>
-                          <span className='mt-1 block text-xs text-muted-foreground'>
+                          </p>
+                          <p className='mt-1 text-xs text-muted-foreground'>
                             {t('tasksCount', { count: set.data.tasks.length })}
                             {last && (
                               <>
@@ -499,10 +529,30 @@ export function PageEntry() {
                                 {formatDate(last.completedAt, i18n.language, { dateStyle: 'medium' })}
                               </>
                             )}
-                          </span>
-                        </span>
-                        <Play className='mt-0.5 size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary' />
-                      </Link>
+                          </p>
+                        </div>
+                        <div className='flex shrink-0 flex-wrap gap-2'>
+                          <Button asChild size='sm'>
+                            <Link
+                              params={{ entryId: entry.id, testSetId: set.data.id }}
+                              to='/catalog/$entryId/tests/$testSetId'
+                            >
+                              <Play />
+                              {last ? t('continue') : t('start')}
+                            </Link>
+                          </Button>
+                          <Button
+                            disabled={deleting}
+                            onClick={() => setDeleteKey(set.key)}
+                            size='sm'
+                            type='button'
+                            variant='outline'
+                          >
+                            {deleting ? <LoaderCircle className='animate-spin' /> : <Trash2 />}
+                            {t('deleteSet')}
+                          </Button>
+                        </div>
+                      </div>
                     );
                   })}
                 </div>
@@ -550,7 +600,7 @@ export function PageEntry() {
           </Card>
         </div>
 
-        <Card className='h-fit gap-4 p-5 lg:sticky lg:top-6'>
+        <Card className='h-fit min-w-0 gap-4 p-5 lg:sticky lg:top-6'>
           <CardHeader>
             <span className='mb-2 flex size-10 items-center justify-center rounded-xl border bg-muted/40 text-primary'>
               <ModeIcon className='size-5' />
@@ -626,6 +676,26 @@ export function PageEntry() {
           </CardContent>
         </Card>
       </div>
+
+      <AlertDialog onOpenChange={(open) => !open && setDeleteKey(null)} open={Boolean(deleteKey)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('deleteSetTitle')}</AlertDialogTitle>
+            <AlertDialogDescription>{t('deleteSetText')}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{tCommon('cancel')}</AlertDialogCancel>
+            <AlertDialogAction
+              className='bg-destructive text-destructive-foreground hover:bg-destructive/90'
+              onClick={() => {
+                if (deleteKey) void deleteSet(deleteKey);
+              }}
+            >
+              {t('deleteSet')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

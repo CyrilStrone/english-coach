@@ -201,7 +201,7 @@ export function PageProgress() {
       />
 
       <div className='grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]'>
-        <Card className='gap-4 p-5'>
+        <Card className='min-w-0 gap-4 p-5'>
           <CardHeader>
             <CardTitle>{t('topics')}</CardTitle>
             <CardDescription>{t('topicsHint')}</CardDescription>
@@ -331,7 +331,7 @@ export function PageProgress() {
           </CardContent>
         </Card>
 
-        <div className='space-y-6'>
+        <div className='min-w-0 space-y-6'>
           <Card className='gap-4 p-5'>
             <CardHeader>
               <CardTitle>{t('modesTitle')}</CardTitle>
