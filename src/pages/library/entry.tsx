@@ -564,10 +564,10 @@ export function PageEntry() {
                     const deleting = deletingKey === set.key;
                     return (
                       <div
-                        className='flex flex-col gap-3 rounded-xl border p-3 sm:flex-row sm:items-center sm:justify-between'
+                        className='flex flex-col gap-3 rounded-xl border p-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between'
                         key={set.key}
                       >
-                        <div className='min-w-0'>
+                        <div className='min-w-0 sm:min-w-44 sm:flex-1'>
                           <p className='text-sm font-medium break-words'>
                             {set.data.sectionTitle ?? localizedText(set.data.title, i18n.language)}
                           </p>
@@ -589,7 +589,7 @@ export function PageEntry() {
                               params={{ entryId: entry.id, testSetId: set.data.id }}
                               to='/catalog/$entryId/tests/$testSetId'
                             >
-                              <Play />
+                              {last ? <RefreshCw /> : <Play />}
                               {last ? t('retry') : t('continue')}
                             </Link>
                           </Button>
