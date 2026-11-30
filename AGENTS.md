@@ -163,6 +163,7 @@ Rules:
 - `manifest.json` is the only file the library reads first; pack files are fetched only after the user chooses a pack.
 - Pack configs, test sets, and downloaded theory are validated with Zod.
 - A pack version lives in both the manifest and `pack.json`; updates compare versions and replace bundled theory/tests without touching user-added tests or attempts.
+- Optional `appearance` (`accent` hex colour and `pattern`: `grid`, `dots`, `stripes`, `waves`) decorates the subject card; packs without it get a colour derived from their id.
 - A pack is single-language: `language` sets the task/test language, `theoryLanguage` sets theory, metadata, and AI explanations. Pack titles, descriptions, and group titles are plain strings in `theoryLanguage`.
 - Theory Markdown lives under `public/content/packs/<packId>/theory/` as one file per entry and may use GFM tables and registered `theory-*` fences.
 - A `##` theory heading ending with `<!-- review: skip -->` stays in theory and its table of contents but is left out of theory review and AI prompts.

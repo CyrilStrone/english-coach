@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "english-coach",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "title": "English Coach",
   "description": "Английская грамматика по уровням A1–B1.",
   "language": "en",
@@ -9,6 +9,10 @@
     "english",
     "grammar"
   ],
+  "appearance": {
+    "accent": "#2563eb",
+    "pattern": "grid"
+  },
   "generation": {
     "enabled": true,
     "instructions": "Use clear British English. Test one rule per task. Avoid ambiguous answers.",

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "javascript-basics",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "title": "Основы JavaScript",
   "description": "Первые шаги в JavaScript: синтаксис, типы, операторы, условия, циклы и функции.",
   "language": "ru",
@@ -10,6 +10,10 @@
     "javascript",
     "programming"
   ],
+  "appearance": {
+    "accent": "#f59e0b",
+    "pattern": "dots"
+  },
   "generation": {
     "enabled": true,
     "instructions": "Use modern JavaScript supported by current browsers. Prefer short self-contained snippets and avoid browser APIs outside alert, prompt, and confirm. Never test obsolete var quirks or engine-specific behaviour.",

@@ -138,7 +138,7 @@ export function LayoutApp() {
 
       <nav
         aria-label='Mobile navigation'
-        className='fixed inset-x-0 bottom-0 z-30 px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] lg:hidden'
+        className='fixed inset-x-0 bottom-0 z-30 px-4 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] lg:hidden'
       >
         <div className='relative mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-stretch gap-1 rounded-full border border-border/60 bg-card/75 p-1.5 shadow-[0_8px_30px_rgb(0_0_0/0.14)] backdrop-blur-2xl'>
           <span

@@ -23,6 +23,20 @@ function theoryLanguageFor(locale: 'ru-RU' | 'en-US') {
 
 export const TestModeSchema = z.enum(['test', 'cards', 'theory-review']);
 
+/**
+ * Per-pack decoration for the subject cards. The accent is a plain hex colour
+ * so packs can theme themselves without shipping images.
+ */
+export const PackAppearanceSchema = z.object({
+  accent: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/, 'Accent must be a hex colour like #2563eb')
+    .optional(),
+  pattern: z.enum(['grid', 'dots', 'stripes', 'waves']).default('grid'),
+});
+
+export type PackAppearance = z.infer<typeof PackAppearanceSchema>;
+
 export const PromptSetSchema = z.object({
   generation: z.string().default(''),
   test: z.string().default(''),
@@ -154,6 +168,7 @@ export const PackConfigSchemaV2 = z
     groups: z.array(PackGroupSchema).min(1),
     levels: z.array(z.string().min(1)).default([]),
     catalog: z.array(PackCatalogEntrySchema).min(1),
+    appearance: PackAppearanceSchema.default({ pattern: 'grid' }),
     prompts: PromptSetSchema.default(EMPTY_PROMPTS),
     generation: PackGenerationSchema.default({
       enabled: true,
@@ -233,6 +248,7 @@ const ManifestPackV2Schema = z.object({
   language: z.string().min(1),
   theoryLanguage: z.string().min(1),
   tags: z.array(z.string().min(1)).default([]),
+  appearance: PackAppearanceSchema.default({ pattern: 'grid' }),
   packUrl: z.string().min(1),
 });
 
@@ -244,6 +260,7 @@ const ManifestPackV1Schema = z
     description: PackTextSchema,
     language: z.string().min(1),
     tags: z.array(z.string().min(1)).default([]),
+    appearance: PackAppearanceSchema.default({ pattern: 'grid' }),
     packUrl: z.string().min(1),
   })
   .transform((entry) => {
@@ -272,6 +289,7 @@ export const InstalledPackSchema = z
     language: z.string().min(1),
     theoryLanguage: z.string().min(1).optional(),
     tags: z.array(z.string().min(1)),
+    appearance: PackAppearanceSchema.optional(),
     sourceUrl: z.string().min(1),
     installedAt: z.string(),
     updatedAt: z.string(),
@@ -287,6 +305,7 @@ export const InstalledPackSchema = z
       title: textFor(pack.title, locale),
       description: textFor(pack.description, locale),
       theoryLanguage,
+      appearance: pack.appearance ?? pack.config.appearance,
     };
   });
 

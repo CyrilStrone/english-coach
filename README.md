@@ -121,7 +121,7 @@ theory/*.md
 tests/*.json
 ```
 
-Add the pack to `public/content/manifest.json` with its `id`, `version`, title/description, task language, theory language, tags, and `packUrl`.
+Add the pack to `public/content/manifest.json` with its `id`, `version`, title/description, task language, theory language, tags, and `packUrl`. An optional `appearance` object (`accent` hex colour and `pattern`: `grid`, `dots`, `stripes`, or `waves`) decorates the subject card.
 
 `pack.json` declares groups, catalog entries, order, prompts, one theory path per entry, and test set references with a mode (`test`, `cards`, `theory-review`). `language` is the task/test language; `theoryLanguage` covers theory, metadata, and AI explanations. Every entry and test set is validated with Zod before it reaches storage. To update a pack, bump the version in both the manifest and `pack.json`; installed subjects then show **Update** in the library.
 

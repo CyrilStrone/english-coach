@@ -1124,7 +1124,8 @@
   "library": {
     "title": "Предметы",
     "subtitle": "Выбери предмет или добавь новый из репозитория.",
-    "languageSummary": "Теория и объяснения: {{theory}} · Задания: {{tasks}}",
+    "theoryLanguageBadge": "Теория",
+    "taskLanguageBadge": "Задания",
     "installed": "Установленные",
     "installedHint": "Курсы, доступные офлайн.",
     "available": "Доступные",
@@ -1146,7 +1147,6 @@
     "sourceLabel": "URL manifest.json",
     "sourceHint": "Публичный JSON-манифест репозитория с пакетами.",
     "applySource": "Применить",
-    "installedCount": "Установлено: {{count}}",
     "allInstalled": "Все доступные наборы установлены.",
     "select": "Выбрать",
     "activeState": "Выбран"

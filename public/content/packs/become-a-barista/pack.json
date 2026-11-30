@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "become-a-barista",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "title": "Стань бариста",
   "description": "От зерна до чашки: виды кофе, обработка, обжарка, приготовление и дегустация.",
   "language": "ru",
@@ -11,6 +11,10 @@
     "brewing",
     "tasting"
   ],
+  "appearance": {
+    "accent": "#b45309",
+    "pattern": "waves"
+  },
   "generation": {
     "enabled": true,
     "instructions": "Write for a home barista who wants to understand cause and effect. Use standard specialty-coffee terminology and explain it briefly. Prefer practical, measurable advice (dose, ratio, grind, time, temperature) over trivia. Test how one variable changes the cup, not brand names or prices. Avoid inventing origin claims or health benefits.",

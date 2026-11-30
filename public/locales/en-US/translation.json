@@ -1124,7 +1124,8 @@
   "library": {
     "title": "Subjects",
     "subtitle": "Choose a subject or add a new one from the repository.",
-    "languageSummary": "Theory and explanations: {{theory}} · Tasks: {{tasks}}",
+    "theoryLanguageBadge": "Theory",
+    "taskLanguageBadge": "Tasks",
     "installed": "Installed",
     "installedHint": "Courses available offline.",
     "available": "Available",
@@ -1146,7 +1147,6 @@
     "sourceLabel": "manifest.json URL",
     "sourceHint": "Public JSON manifest of the pack repository.",
     "applySource": "Apply",
-    "installedCount": "Installed: {{count}}",
     "allInstalled": "All available packs are installed.",
     "select": "Choose",
     "activeState": "Selected"

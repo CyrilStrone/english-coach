@@ -88,6 +88,7 @@ export async function installPack(storage: AppStorage, sourceUrl: string, entry:
   const existing = storage.packs.get(config.id);
   const now = new Date().toISOString();
   const installed: InstalledPack = {
+    appearance: config.appearance,
     config,
     description: config.description,
     id: config.id,
