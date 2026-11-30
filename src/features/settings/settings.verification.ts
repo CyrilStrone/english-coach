@@ -22,7 +22,6 @@ function optionsSignature(settings: AppSettings) {
 function preferencesSignature(settings: AppSettings) {
   return JSON.stringify({
     rememberApiKey: settings.rememberApiKey,
-    feedbackLanguage: settings.feedbackLanguage,
   });
 }
 

@@ -163,14 +163,15 @@ Rules:
 - `manifest.json` is the only file the library reads first; pack files are fetched only after the user chooses a pack.
 - Pack configs, test sets, and downloaded theory are validated with Zod.
 - A pack version lives in both the manifest and `pack.json`; updates compare versions and replace bundled theory/tests without touching user-added tests or attempts.
-- Theory Markdown lives under `public/content/packs/<packId>/theory/` and may use GFM tables and registered `theory-*` fences.
+- A pack is single-language: `language` sets the task/test language, `theoryLanguage` sets theory, metadata, and AI explanations. Pack titles, descriptions, and group titles are plain strings in `theoryLanguage`.
+- Theory Markdown lives under `public/content/packs/<packId>/theory/` as one file per entry and may use GFM tables and registered `theory-*` fences.
 - A `##` theory heading ending with `<!-- review: skip -->` stays in theory and its table of contents but is left out of theory review and AI prompts.
 - Authored test sets live under `public/content/packs/<packId>/tests/` and use generic task types: `single-choice`, `multiple-choice`, `short-answer`, `cloze`, `spot-error`, `open-response`.
 - AI generation builds extra test sets from a section's theory, rules, prompts, and pack `generation` instructions; open responses are graded by AI against the task rubric.
 - Prompts are layered: pack prompts → entry `prompts.generation` → entry mode prompt → `promptNotes`. Add entry-level prompts when a topic needs stricter ambiguity rules.
 - User can add test sets by URL; downloaded pack content must remain replaceable.
 - Catalog entries carry their own group, order, rules, prompts, and validation. Sorting is group order, then entry order, then title.
-- AI/provider and sync settings are global, not per pack.
+- AI/provider and sync settings are global. Each subject can override the generated task language in synced settings; the default is the pack `language`.
 - Do not add a pack-specific condition to a page; extend the pack schema or generic task renderer.
 
 ## UI Rules
@@ -200,8 +201,8 @@ Rules:
 
 - UI supports `ru-RU` and `en-US`, with `ru-RU` as the fallback.
 - Locale files live under `public/locales/ru-RU/` and `public/locales/en-US/`.
-- Test content is always English.
-- AI feedback language is selected in Settings → AI.
+- Pack content does not follow the UI language: theory and metadata use the pack `theoryLanguage`, tasks use the pack `language` with an optional per-subject override.
+- AI explanations and grading feedback use the pack `theoryLanguage`.
 - Add keys to both locale files.
 - Do not hardcode Russian or English UI text in components.
 

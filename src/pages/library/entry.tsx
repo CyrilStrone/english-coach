@@ -22,7 +22,7 @@ import { generatePackTestSet } from '@local/features/packs/pack-ai';
 import { CARD_TASK_TYPES, resolveModeSettings } from '@local/features/packs/packs.modes';
 import type { InstalledTestSet, TestMode, TestSet, TestTaskType } from '@local/features/packs/packs.schema';
 import { TestSetSchema } from '@local/features/packs/packs.schema';
-import { selectCurrentAttempts } from '@local/features/packs/packs.selectors';
+import { packTheory, resolveTaskLanguage, selectCurrentAttempts } from '@local/features/packs/packs.selectors';
 import { isApiKeyRequired, toProviderConfig } from '@local/features/settings/settings.utils';
 import { readApiKey } from '@local/features/storage/api-key';
 import { useStorage } from '@local/features/storage/storage.provider';
@@ -120,14 +120,8 @@ export function PageEntry() {
     );
   }
 
-  const fullTheory = stripPracticeSections(
-    activePack.theory[`${entry.id}:${i18n.language}`] ??
-      activePack.theory[`${entry.id}:en-US`] ??
-      activePack.theory[`${entry.id}:ru-RU`] ??
-      '',
-  );
-  const sections =
-    mode === 'theory-review' ? parseTheorySections(fullTheory, localizedText(entry.title, i18n.language)) : [];
+  const fullTheory = stripPracticeSections(packTheory(activePack, entry.id));
+  const sections = mode === 'theory-review' ? parseTheorySections(fullTheory, entry.title) : [];
   const modeSets = testSets.filter((set) => set.data.mode === mode).reverse();
   const ModeIcon = MODE_ICONS[mode];
   const modeAttempts = attempts.filter((attempt) => modeSets.some((set) => set.key === attempt.testSetKey));
@@ -203,12 +197,13 @@ export function PageEntry() {
       const data = await generatePackTestSet({
         apiKey,
         config: toProviderConfig(appSettings),
-        feedbackLanguage: appSettings.feedbackLanguage,
+        explanationLanguage: activePack.config.theoryLanguage,
         level: selectedLevel,
         mode,
         pack: activePack,
         section: entry,
         taskCount: Number(taskCount) || resolved.taskCount,
+        taskLanguage: resolveTaskLanguage(activePack, appSettings.taskLanguages),
         taskTypes: taskTypes.length > 0 ? taskTypes : resolved.taskTypes,
         theory: theorySection?.markdown ?? stripReviewMarkers(fullTheory),
         theorySection: theorySection ? { id: theorySection.id, title: theorySection.title } : undefined,
@@ -319,9 +314,9 @@ export function PageEntry() {
             </Link>
           </Button>
         }
-        description={localizedText(entry.description, i18n.language)}
-        eyebrow={localizedText(activePack.title, i18n.language)}
-        title={localizedText(entry.title, i18n.language)}
+        description={entry.description}
+        eyebrow={activePack.title}
+        title={entry.title}
       />
 
       <Tabs onValueChange={(value) => setMode(value as TestMode)} value={mode}>
@@ -605,8 +600,8 @@ export function PageEntry() {
             <span className='mb-2 flex size-10 items-center justify-center rounded-xl border bg-muted/40 text-primary'>
               <ModeIcon className='size-5' />
             </span>
-            <CardTitle>{localizedText(entry.title, i18n.language)}</CardTitle>
-            <CardDescription className='leading-6'>{localizedText(entry.description, i18n.language)}</CardDescription>
+            <CardTitle>{entry.title}</CardTitle>
+            <CardDescription className='leading-6'>{entry.description}</CardDescription>
           </CardHeader>
           <CardContent className='space-y-4'>
             <div className='grid grid-cols-2 gap-3'>

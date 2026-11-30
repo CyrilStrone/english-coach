@@ -265,12 +265,6 @@
       "changed": "Settings changed — re-check the API and model.",
       "latency": "Responded in {{ms}} ms"
     },
-    "feedback": {
-      "title": "Feedback language",
-      "description": "Tasks are always in English. AI feedback is written in the selected language.",
-      "currentRu": "Feedback will currently be written in Russian.",
-      "currentEn": "Feedback will currently be written in English."
-    },
     "data": {
       "title": "Data",
       "description": "Packs, tests, and results are stored locally in this browser.",
@@ -1124,6 +1118,10 @@
   "library": {
     "title": "Subjects",
     "subtitle": "Choose a subject or add a new one from the repository.",
+    "languageSummary": "Theory and explanations: {{theory}} · Tasks: {{tasks}}",
+    "taskLanguage": "Task language",
+    "taskLanguageDefault": "Pack default ({{language}})",
+    "taskLanguageHint": "Applies only to newly generated AI sets.",
     "installed": "Installed",
     "installedHint": "Courses available offline.",
     "available": "Available",

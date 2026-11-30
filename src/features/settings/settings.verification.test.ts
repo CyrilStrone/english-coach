@@ -78,7 +78,7 @@ describe('settings verification', () => {
   });
 
   it('saves preferences only when the saved provider is verified', () => {
-    const changed = { ...verified, feedbackLanguage: 'en-US' as const };
+    const changed = { ...verified, rememberApiKey: !verified.rememberApiKey };
 
     expect(resolve({ form: changed, live: verified }).canSave).toBe(true);
     expect(resolve({ form: changed, live: { ...verified, lastVerifiedAt: null } }).canSave).toBe(false);

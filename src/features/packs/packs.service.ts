@@ -54,11 +54,11 @@ export async function installPack(storage: AppStorage, sourceUrl: string, entry:
 
   const theory: Record<string, string> = {};
   await Promise.all(
-    config.catalog.flatMap((item) =>
-      Object.entries(item.theory).map(async ([locale, path]) => {
-        theory[`${item.id}:${locale}`] = await fetchText(resolveUrl(packUrl, path));
+    config.catalog
+      .filter((item) => item.theory)
+      .map(async (item) => {
+        theory[item.id] = await fetchText(resolveUrl(packUrl, item.theory));
       }),
-    ),
   );
 
   const testSets: InstalledTestSet[] = await Promise.all(
@@ -96,6 +96,7 @@ export async function installPack(storage: AppStorage, sourceUrl: string, entry:
     sourceUrl,
     tags: config.tags,
     theory,
+    theoryLanguage: config.theoryLanguage,
     title: config.title,
     updatedAt: now,
     version: config.version,

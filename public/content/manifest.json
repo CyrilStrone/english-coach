@@ -1,53 +1,37 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "packs": [
     {
       "id": "english-coach",
-      "version": "1.2.5",
-      "title": {
-        "ru-RU": "English Coach",
-        "en-US": "English Coach"
-      },
-      "description": {
-        "ru-RU": "Английская грамматика по уровням A1–B1.",
-        "en-US": "English grammar across levels A1–B1."
-      },
+      "version": "1.3.0",
+      "title": "English Coach",
+      "description": "Английская грамматика по уровням A1–B1.",
       "language": "en",
       "tags": [
         "english",
         "grammar"
       ],
-      "packUrl": "packs/english-coach/pack.json"
+      "packUrl": "packs/english-coach/pack.json",
+      "theoryLanguage": "ru"
     },
     {
       "id": "python-basics",
-      "version": "1.1.3",
-      "title": {
-        "ru-RU": "Python Basics",
-        "en-US": "Python Basics"
-      },
-      "description": {
-        "ru-RU": "Переменные, типы данных и условия в Python.",
-        "en-US": "Variables, data types, and conditions in Python."
-      },
+      "version": "1.2.0",
+      "title": "Python Basics",
+      "description": "Переменные, типы данных и условия в Python.",
       "language": "ru",
       "tags": [
         "python",
         "programming"
       ],
-      "packUrl": "packs/python-basics/pack.json"
+      "packUrl": "packs/python-basics/pack.json",
+      "theoryLanguage": "ru"
     },
     {
       "id": "become-a-barista",
-      "version": "1.0.1",
-      "title": {
-        "ru-RU": "Стань бариста",
-        "en-US": "Become a Barista"
-      },
-      "description": {
-        "ru-RU": "От зерна до чашки: виды кофе, обработка, обжарка, приготовление и дегустация.",
-        "en-US": "From bean to cup: species, processing, roasting, brewing, and tasting."
-      },
+      "version": "1.1.0",
+      "title": "Стань бариста",
+      "description": "От зерна до чашки: виды кофе, обработка, обжарка, приготовление и дегустация.",
       "language": "ru",
       "tags": [
         "coffee",
@@ -55,7 +39,8 @@
         "brewing",
         "tasting"
       ],
-      "packUrl": "packs/become-a-barista/pack.json"
+      "packUrl": "packs/become-a-barista/pack.json",
+      "theoryLanguage": "ru"
     }
   ]
 }

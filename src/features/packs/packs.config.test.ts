@@ -20,8 +20,10 @@ describe('pack content', () => {
       expect(pack.id).toBe(entry.id);
 
       for (const item of pack.catalog) {
-        for (const path of Object.values(item.theory)) {
-          expect(existsSync(join(contentDir, entry.packUrl, '..', path)), `${item.id}: ${path}`).toBe(true);
+        if (item.theory) {
+          expect(existsSync(join(contentDir, entry.packUrl, '..', item.theory)), `${item.id}: ${item.theory}`).toBe(
+            true,
+          );
         }
 
         for (const ref of item.testSets) {

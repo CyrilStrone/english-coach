@@ -2,6 +2,7 @@ import { PageHeader } from '@local/components/page-header';
 import { Button } from '@local/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@local/components/ui/card';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@local/components/ui/collapsible';
+import { packTheory } from '@local/features/packs/packs.selectors';
 import { useSubject } from '@local/features/subjects/subject.provider';
 import { TheoryMarkdown } from '@local/features/theory/theory-markdown';
 import {
@@ -9,7 +10,7 @@ import {
   stripPracticeSections,
   stripReviewMarkers,
 } from '@local/features/theory/theory-sections';
-import { cn, localizedText } from '@local/lib/utils';
+import { cn } from '@local/lib/utils';
 
 import { Link, useParams } from '@tanstack/react-router';
 import { ArrowLeft, ArrowRight, BookOpen, ChevronDown } from 'lucide-react';
@@ -18,18 +19,12 @@ import { useTranslation } from 'react-i18next';
 
 export function PageTheoryEntry() {
   const { entryId } = useParams({ strict: false }) as { entryId?: string };
-  const { t, i18n } = useTranslation('translation', { keyPrefix: 'theory' });
+  const { t } = useTranslation('translation', { keyPrefix: 'theory' });
   const { t: tCommon } = useTranslation('translation', { keyPrefix: 'common' });
   const { activePack } = useSubject();
 
   const entry = activePack?.config.catalog.find((item) => item.id === entryId);
-  const rawMarkdown =
-    activePack && entry
-      ? (activePack.theory[`${entry.id}:${i18n.language}`] ??
-        activePack.theory[`${entry.id}:en-US`] ??
-        activePack.theory[`${entry.id}:ru-RU`] ??
-        '')
-      : '';
+  const rawMarkdown = activePack && entry ? packTheory(activePack, entry.id) : '';
   const markdown = useMemo(() => stripReviewMarkers(stripPracticeSections(rawMarkdown)), [rawMarkdown]);
   const headings = useMemo(() => extractTheoryHeadings(markdown), [markdown]);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -108,9 +103,9 @@ export function PageTheoryEntry() {
             </Link>
           </Button>
         }
-        description={localizedText(entry.description, i18n.language)}
-        eyebrow={localizedText(activePack.title, i18n.language)}
-        title={localizedText(entry.title, i18n.language)}
+        description={entry.description}
+        eyebrow={activePack.title}
+        title={entry.title}
       />
 
       {headings.length > 0 && (

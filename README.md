@@ -121,9 +121,9 @@ theory/*.md
 tests/*.json
 ```
 
-Add the pack to `public/content/manifest.json` with its `id`, `version`, localized title/description, language, tags, and `packUrl`.
+Add the pack to `public/content/manifest.json` with its `id`, `version`, title/description, task language, theory language, tags, and `packUrl`.
 
-`pack.json` declares groups, catalog entries, order, prompts, theory file paths, and test set references with a mode (`test`, `cards`, `theory-review`). Every entry and test set is validated with Zod before it reaches storage. To update a pack, bump the version in both the manifest and `pack.json`; installed subjects then show **Update** in the library.
+`pack.json` declares groups, catalog entries, order, prompts, one theory path per entry, and test set references with a mode (`test`, `cards`, `theory-review`). `language` is the task/test language; `theoryLanguage` covers theory, metadata, and AI explanations. Every entry and test set is validated with Zod before it reaches storage. To update a pack, bump the version in both the manifest and `pack.json`; installed subjects then show **Update** in the library.
 
 Theory Markdown supports GFM tables, nested lists, blockquotes, and code blocks. Test sets support `single-choice`, `multiple-choice`, `short-answer`, `cloze`, `spot-error`, and `open-response` tasks. Open responses are graded by AI against the task rubric.
 
@@ -188,7 +188,7 @@ public/locales/ru-RU/translation.json
 public/locales/en-US/translation.json
 ```
 
-Topic definitions use the same `ru-RU` / `en-US` keys for localized labels.
+Pack content is single-language: theory and metadata use `theoryLanguage`, tasks use `language`, and the learner can override the generated task language per subject in the synced settings.
 
 ## Scoring
 

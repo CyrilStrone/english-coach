@@ -1,15 +1,9 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "english-coach",
-  "version": "1.2.5",
-  "title": {
-    "ru-RU": "English Coach",
-    "en-US": "English Coach"
-  },
-  "description": {
-    "ru-RU": "Английская грамматика по уровням A1–B1.",
-    "en-US": "English grammar across levels A1–B1."
-  },
+  "version": "1.3.0",
+  "title": "English Coach",
+  "description": "Английская грамматика по уровням A1–B1.",
   "language": "en",
   "tags": [
     "english",
@@ -55,14 +49,8 @@
     {
       "id": "present-simple",
       "order": 10,
-      "title": {
-        "ru-RU": "Present Simple",
-        "en-US": "Present Simple"
-      },
-      "description": {
-        "ru-RU": "Регулярные действия, привычки, факты и расписания.",
-        "en-US": "Regular actions, habits, facts, and timetables."
-      },
+      "title": "Present Simple",
+      "description": "Регулярные действия, привычки, факты и расписания.",
       "rules": [
         {
           "id": "present-simple-forms",
@@ -113,10 +101,7 @@
           ]
         }
       ],
-      "theory": {
-        "ru-RU": "theory/present-simple.ru-RU.md",
-        "en-US": "theory/present-simple.en-US.md"
-      },
+      "theory": "theory/present-simple.ru-RU.md",
       "testSets": [],
       "promptNotes": [
         "For cloze, test both base forms and third-person forms.",
@@ -138,14 +123,8 @@
     {
       "id": "subject-pronouns",
       "order": 20,
-      "title": {
-        "ru-RU": "Subject Pronouns",
-        "en-US": "Subject Pronouns"
-      },
-      "description": {
-        "ru-RU": "I, you, he, she, it, we, they — кто выполняет действие и где стоит местоимение.",
-        "en-US": "I, you, he, she, it, we, they: who does the action and where the pronoun goes."
-      },
+      "title": "Subject Pronouns",
+      "description": "I, you, he, she, it, we, they — кто выполняет действие и где стоит местоимение.",
       "rules": [
         {
           "id": "subject-pronouns-set",
@@ -199,10 +178,7 @@
           ]
         }
       ],
-      "theory": {
-        "ru-RU": "theory/subject-pronouns.ru-RU.md",
-        "en-US": "theory/subject-pronouns.en-US.md"
-      },
+      "theory": "theory/subject-pronouns.ru-RU.md",
       "testSets": [],
       "promptNotes": [
         "Cloze blanks must ask for a subject pronoun only, not for a possessive or object pronoun.",
@@ -223,14 +199,8 @@
     {
       "id": "object-pronouns",
       "order": 30,
-      "title": {
-        "ru-RU": "Object Pronouns",
-        "en-US": "Object Pronouns"
-      },
-      "description": {
-        "ru-RU": "me, you, him, her, it, us, them — после глагола и предлога.",
-        "en-US": "me, you, him, her, it, us, them: after a verb and after a preposition."
-      },
+      "title": "Object Pronouns",
+      "description": "me, you, him, her, it, us, them — после глагола и предлога.",
       "rules": [
         {
           "id": "object-pronouns-set",
@@ -284,10 +254,7 @@
           ]
         }
       ],
-      "theory": {
-        "ru-RU": "theory/object-pronouns.ru-RU.md",
-        "en-US": "theory/object-pronouns.en-US.md"
-      },
+      "theory": "theory/object-pronouns.ru-RU.md",
       "testSets": [],
       "promptNotes": [
         "Cloze blanks must ask for an object pronoun only.",
@@ -308,14 +275,8 @@
     {
       "id": "possessive-adjectives",
       "order": 40,
-      "title": {
-        "ru-RU": "Possessive Adjectives",
-        "en-US": "Possessive Adjectives"
-      },
-      "description": {
-        "ru-RU": "my, your, his, her, its, our, their — чей это предмет или человек.",
-        "en-US": "my, your, his, her, its, our, their: whose thing or person it is."
-      },
+      "title": "Possessive Adjectives",
+      "description": "my, your, his, her, its, our, their — чей это предмет или человек.",
       "rules": [
         {
           "id": "possessive-adjectives-forms",
@@ -369,10 +330,7 @@
           ]
         }
       ],
-      "theory": {
-        "ru-RU": "theory/possessive-adjectives.ru-RU.md",
-        "en-US": "theory/possessive-adjectives.en-US.md"
-      },
+      "theory": "theory/possessive-adjectives.ru-RU.md",
       "testSets": [],
       "promptNotes": [
         "Cloze blanks must ask for a possessive adjective only.",
@@ -393,14 +351,8 @@
     {
       "id": "this-that-these-those",
       "order": 50,
-      "title": {
-        "ru-RU": "This, That, These, Those",
-        "en-US": "This, That, These, Those"
-      },
-      "description": {
-        "ru-RU": "Рядом или далеко, один предмет или несколько: this, that, these, those.",
-        "en-US": "Near or far, one thing or many: this, that, these, those."
-      },
+      "title": "This, That, These, Those",
+      "description": "Рядом или далеко, один предмет или несколько: this, that, these, those.",
       "rules": [
         {
           "id": "demonstratives-singular",
@@ -454,10 +406,7 @@
           ]
         }
       ],
-      "theory": {
-        "ru-RU": "theory/this-that-these-those.ru-RU.md",
-        "en-US": "theory/this-that-these-those.en-US.md"
-      },
+      "theory": "theory/this-that-these-those.ru-RU.md",
       "testSets": [],
       "promptNotes": [
         "Cloze blanks must ask for a demonstrative only.",
@@ -478,14 +427,8 @@
     {
       "id": "plural-nouns",
       "order": 60,
-      "title": {
-        "ru-RU": "Plural Nouns",
-        "en-US": "Plural Nouns"
-      },
-      "description": {
-        "ru-RU": "Как образуется множественное число: -s, -es, -ies и особые формы.",
-        "en-US": "How plurals are formed: -s, -es, -ies, and irregular forms."
-      },
+      "title": "Plural Nouns",
+      "description": "Как образуется множественное число: -s, -es, -ies и особые формы.",
       "rules": [
         {
           "id": "plural-s",
@@ -556,10 +499,7 @@
           ]
         }
       ],
-      "theory": {
-        "ru-RU": "theory/plural-nouns.ru-RU.md",
-        "en-US": "theory/plural-nouns.en-US.md"
-      },
+      "theory": "theory/plural-nouns.ru-RU.md",
       "testSets": [],
       "promptNotes": [
         "Cloze blanks must ask for a plural noun only.",
@@ -580,14 +520,8 @@
     {
       "id": "prepositions-of-place",
       "order": 70,
-      "title": {
-        "ru-RU": "Prepositions of Place",
-        "en-US": "Prepositions of Place"
-      },
-      "description": {
-        "ru-RU": "in, on, at, under, next to, between и другие предлоги: где находится предмет.",
-        "en-US": "in, on, at, under, next to, between, and more: where something is."
-      },
+      "title": "Prepositions of Place",
+      "description": "in, on, at, under, next to, between и другие предлоги: где находится предмет.",
       "rules": [
         {
           "id": "place-in-on-at",
@@ -641,10 +575,7 @@
           ]
         }
       ],
-      "theory": {
-        "ru-RU": "theory/prepositions-of-place.ru-RU.md",
-        "en-US": "theory/prepositions-of-place.en-US.md"
-      },
+      "theory": "theory/prepositions-of-place.ru-RU.md",
       "testSets": [],
       "promptNotes": [
         "Cloze blanks must ask for a preposition of place only.",
@@ -665,14 +596,8 @@
     {
       "id": "adverbs-of-frequency",
       "order": 80,
-      "title": {
-        "ru-RU": "Adverbs of Frequency",
-        "en-US": "Adverbs of Frequency"
-      },
-      "description": {
-        "ru-RU": "always, usually, often, sometimes, rarely, never: как часто и где ставить наречие.",
-        "en-US": "always, usually, often, sometimes, rarely, never: how often and where to put them."
-      },
+      "title": "Adverbs of Frequency",
+      "description": "always, usually, often, sometimes, rarely, never: как часто и где ставить наречие.",
       "rules": [
         {
           "id": "frequency-scale",
@@ -733,10 +658,7 @@
           "optionGroups": []
         }
       },
-      "theory": {
-        "ru-RU": "theory/adverbs-of-frequency.ru-RU.md",
-        "en-US": "theory/adverbs-of-frequency.en-US.md"
-      },
+      "theory": "theory/adverbs-of-frequency.ru-RU.md",
       "testSets": [],
       "promptNotes": [
         "Cloze blanks must ask for a frequency adverb only.",
@@ -757,14 +679,8 @@
     {
       "id": "present-continuous",
       "order": 10,
-      "title": {
-        "ru-RU": "Present Continuous",
-        "en-US": "Present Continuous"
-      },
-      "description": {
-        "ru-RU": "Действие в процессе: сейчас, вокруг сейчас, временная ситуация или договорённость на будущее.",
-        "en-US": "An action in progress: now, around now, a temporary situation, or a future arrangement."
-      },
+      "title": "Present Continuous",
+      "description": "Действие в процессе: сейчас, вокруг сейчас, временная ситуация или договорённость на будущее.",
       "rules": [
         {
           "id": "present-continuous-forms",
@@ -852,10 +768,7 @@
           ]
         }
       ],
-      "theory": {
-        "ru-RU": "theory/present-continuous.ru-RU.md",
-        "en-US": "theory/present-continuous.en-US.md"
-      },
+      "theory": "theory/present-continuous.ru-RU.md",
       "testSets": [],
       "promptNotes": [
         "Test the form am/is/are + -ing, not just the auxiliary: include full verb forms such as is working and are playing.",
@@ -878,14 +791,8 @@
     {
       "id": "past-simple",
       "order": 20,
-      "title": {
-        "ru-RU": "Past Simple",
-        "en-US": "Past Simple"
-      },
-      "description": {
-        "ru-RU": "Завершённые действия и состояния в прошлом: правильные и неправильные глаголы, вопросы, отрицания и отличия от других времён.",
-        "en-US": "Finished actions and states in the past: regular and irregular verbs, questions, negatives, and contrasts with other tenses."
-      },
+      "title": "Past Simple",
+      "description": "Завершённые действия и состояния в прошлом: правильные и неправильные глаголы, вопросы, отрицания и отличия от других времён.",
       "rules": [
         {
           "id": "past-simple-forms",
@@ -973,10 +880,7 @@
           ]
         }
       ],
-      "theory": {
-        "ru-RU": "theory/past-simple.ru-RU.md",
-        "en-US": "theory/past-simple.en-US.md"
-      },
+      "theory": "theory/past-simple.ru-RU.md",
       "testSets": [],
       "promptNotes": [
         "Use clear finished-time markers: yesterday, last week, in 2010, two days ago, when I was a child.",
@@ -999,14 +903,8 @@
     {
       "id": "past-continuous",
       "order": 30,
-      "title": {
-        "ru-RU": "Past Continuous",
-        "en-US": "Past Continuous"
-      },
-      "description": {
-        "ru-RU": "Действие в процессе в прошлом: фон, временная ситуация, прерванное действие и параллельные процессы.",
-        "en-US": "An action in progress in the past: background, temporary situations, interrupted actions, and parallel processes."
-      },
+      "title": "Past Continuous",
+      "description": "Действие в процессе в прошлом: фон, временная ситуация, прерванное действие и параллельные процессы.",
       "rules": [
         {
           "id": "past-continuous-forms",
@@ -1077,10 +975,7 @@
           ]
         }
       ],
-      "theory": {
-        "ru-RU": "theory/past-continuous.ru-RU.md",
-        "en-US": "theory/past-continuous.en-US.md"
-      },
+      "theory": "theory/past-continuous.ru-RU.md",
       "testSets": [],
       "promptNotes": [
         "Use the past continuous for an action in progress at a particular past moment: at 8 o'clock yesterday, at that moment, this time last year.",
@@ -1103,14 +998,8 @@
     {
       "id": "have-and-have-got",
       "order": 40,
-      "title": {
-        "ru-RU": "Have and have got",
-        "en-US": "Have and have got"
-      },
-      "description": {
-        "ru-RU": "Владение, отношения, состояния и действия: когда нужен have, когда have got и чем они различаются.",
-        "en-US": "Possession, relationships, states, and actions: when to use have, when to use have got, and how they differ."
-      },
+      "title": "Have and have got",
+      "description": "Владение, отношения, состояния и действия: когда нужен have, когда have got и чем они различаются.",
       "rules": [
         {
           "id": "have-got",
@@ -1181,10 +1070,7 @@
           ]
         }
       ],
-      "theory": {
-        "ru-RU": "theory/have-and-have-got.ru-RU.md",
-        "en-US": "theory/have-and-have-got.en-US.md"
-      },
+      "theory": "theory/have-and-have-got.ru-RU.md",
       "testSets": [],
       "promptNotes": [
         "Use have got only for possession, relationships, characteristics, illnesses, and appointments.",
@@ -1211,14 +1097,8 @@
     {
       "id": "articles-a-an-the",
       "order": 50,
-      "title": {
-        "ru-RU": "Articles (a / an / the)",
-        "en-US": "Articles (a / an / the)"
-      },
-      "description": {
-        "ru-RU": "Неопределённый, определённый и нулевой артикль: правила, исключения и ловушки.",
-        "en-US": "Indefinite, definite, and zero article: rules, exceptions, and traps."
-      },
+      "title": "Articles (a / an / the)",
+      "description": "Неопределённый, определённый и нулевой артикль: правила, исключения и ловушки.",
       "rules": [
         {
           "id": "a-an",
@@ -1271,10 +1151,7 @@
           ]
         }
       ],
-      "theory": {
-        "ru-RU": "theory/articles-a-an-the.ru-RU.md",
-        "en-US": "theory/articles-a-an-the.en-US.md"
-      },
+      "theory": "theory/articles-a-an-the.ru-RU.md",
       "testSets": [],
       "promptNotes": [
         "Use the symbol ∅ as a valid answer for the zero article.",
@@ -1297,14 +1174,8 @@
     {
       "id": "present-perfect",
       "order": 10,
-      "title": {
-        "ru-RU": "Present Perfect",
-        "en-US": "Present Perfect"
-      },
-      "description": {
-        "ru-RU": "Прошлое действие с результатом сейчас, опыт, незаконченный период и for/since — и чем это отличается от Past Simple.",
-        "en-US": "A past action with a result now, experience, an unfinished period, and for/since — and how it differs from the past simple."
-      },
+      "title": "Present Perfect",
+      "description": "Прошлое действие с результатом сейчас, опыт, незаконченный период и for/since — и чем это отличается от Past Simple.",
       "rules": [
         {
           "id": "present-perfect-forms",
@@ -1392,10 +1263,7 @@
           ]
         }
       ],
-      "theory": {
-        "ru-RU": "theory/present-perfect.ru-RU.md",
-        "en-US": "theory/present-perfect.en-US.md"
-      },
+      "theory": "theory/present-perfect.ru-RU.md",
       "testSets": [],
       "promptNotes": [
         "Use have/has + past participle and test both regular and irregular participles: finished, seen, written, been, gone.",
@@ -1420,14 +1288,8 @@
     {
       "id": "present-perfect-continuous",
       "order": 20,
-      "title": {
-        "ru-RU": "Present Perfect Continuous",
-        "en-US": "Present Perfect Continuous"
-      },
-      "description": {
-        "ru-RU": "Процесс от прошлого до сейчас: недавно закончился, всё ещё продолжается или повторяется — и чем он отличается от Present Perfect Simple.",
-        "en-US": "A process from the past until now: recently stopped, still continuing, or repeated — and how it differs from the present perfect simple."
-      },
+      "title": "Present Perfect Continuous",
+      "description": "Процесс от прошлого до сейчас: недавно закончился, всё ещё продолжается или повторяется — и чем он отличается от Present Perfect Simple.",
       "rules": [
         {
           "id": "present-perfect-continuous-forms",
@@ -1498,10 +1360,7 @@
           ]
         }
       ],
-      "theory": {
-        "ru-RU": "theory/present-perfect-continuous.ru-RU.md",
-        "en-US": "theory/present-perfect-continuous.en-US.md"
-      },
+      "theory": "theory/present-perfect-continuous.ru-RU.md",
       "testSets": [],
       "promptNotes": [
         "Test the full form have/has been + -ing, including contractions and questions: Have you been working?",
@@ -1526,14 +1385,8 @@
     {
       "id": "past-perfect",
       "order": 30,
-      "title": {
-        "ru-RU": "Past Perfect",
-        "en-US": "Past Perfect"
-      },
-      "description": {
-        "ru-RU": "Действие, которое произошло раньше другого прошлого: had + V3, already/just/never, by the time и порядок событий.",
-        "en-US": "An action that happened before another past moment: had + V3, already/just/never, by the time, and the order of events."
-      },
+      "title": "Past Perfect",
+      "description": "Действие, которое произошло раньше другого прошлого: had + V3, already/just/never, by the time и порядок событий.",
       "rules": [
         {
           "id": "past-perfect-forms",
@@ -1604,10 +1457,7 @@
           ]
         }
       ],
-      "theory": {
-        "ru-RU": "theory/past-perfect.ru-RU.md",
-        "en-US": "theory/past-perfect.en-US.md"
-      },
+      "theory": "theory/past-perfect.ru-RU.md",
       "testSets": [],
       "promptNotes": [
         "Use had + past participle for all persons and test irregular participles: gone, seen, written, done, been.",
@@ -1631,14 +1481,8 @@
     {
       "id": "past-perfect-continuous",
       "order": 40,
-      "title": {
-        "ru-RU": "Past Perfect Continuous",
-        "en-US": "Past Perfect Continuous"
-      },
-      "description": {
-        "ru-RU": "Длительный процесс до другого прошлого события: had been + V-ing, длительность, видимый результат и отличия от Past Continuous.",
-        "en-US": "A longer process before another past event: had been + V-ing, duration, visible results, and contrasts with the past continuous."
-      },
+      "title": "Past Perfect Continuous",
+      "description": "Длительный процесс до другого прошлого события: had been + V-ing, длительность, видимый результат и отличия от Past Continuous.",
       "rules": [
         {
           "id": "past-perfect-continuous-forms",
@@ -1709,10 +1553,7 @@
           ]
         }
       ],
-      "theory": {
-        "ru-RU": "theory/past-perfect-continuous.ru-RU.md",
-        "en-US": "theory/past-perfect-continuous.en-US.md"
-      },
+      "theory": "theory/past-perfect-continuous.ru-RU.md",
       "testSets": [],
       "promptNotes": [
         "Use had been + V-ing for every person and test both full and contracted forms: I had been waiting / I'd been waiting.",
@@ -1737,14 +1578,8 @@
     {
       "id": "used-to-do",
       "order": 50,
-      "title": {
-        "ru-RU": "Used to (do)",
-        "en-US": "Used to (do)"
-      },
-      "description": {
-        "ru-RU": "Прошлые привычки и состояния, которых больше нет: used to + V1, вопросы и отрицания, would и be used to.",
-        "en-US": "Past habits and states that are no longer true: used to + V1, questions and negatives, would, and be used to."
-      },
+      "title": "Used to (do)",
+      "description": "Прошлые привычки и состояния, которых больше нет: used to + V1, вопросы и отрицания, would и be used to.",
       "rules": [
         {
           "id": "used-to",
@@ -1815,10 +1650,7 @@
           ]
         }
       ],
-      "theory": {
-        "ru-RU": "theory/used-to-do.ru-RU.md",
-        "en-US": "theory/used-to-do.en-US.md"
-      },
+      "theory": "theory/used-to-do.ru-RU.md",
       "testSets": [],
       "promptNotes": [
         "Use used to + base verb for past habits and states that are no longer true: I used to play tennis, I used to live there.",
@@ -1842,14 +1674,8 @@
     {
       "id": "used-to-must",
       "order": 60,
-      "title": {
-        "ru-RU": "Must",
-        "en-US": "Must"
-      },
-      "description": {
-        "ru-RU": "Сильные обязанности, запреты и уверенные выводы: must, mustn't, must be и разница с have to.",
-        "en-US": "Strong obligations, prohibitions, and confident deductions: must, mustn't, must be, and the difference from have to."
-      },
+      "title": "Must",
+      "description": "Сильные обязанности, запреты и уверенные выводы: must, mustn't, must be и разница с have to.",
       "rules": [
         {
           "id": "must",
@@ -1869,10 +1695,7 @@
           ]
         }
       ],
-      "theory": {
-        "ru-RU": "theory/used-to-must.ru-RU.md",
-        "en-US": "theory/used-to-must.en-US.md"
-      },
+      "theory": "theory/used-to-must.ru-RU.md",
       "testSets": [],
       "promptNotes": [
         "Test must for strong obligation and rules: You must wear a seatbelt.",
@@ -1890,5 +1713,6 @@
       "prompts": {}
     }
   ],
-  "prompts": {}
+  "prompts": {},
+  "theoryLanguage": "ru"
 }

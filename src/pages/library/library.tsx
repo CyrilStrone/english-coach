@@ -15,11 +15,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@loca
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@local/components/ui/collapsible';
 import { Input } from '@local/components/ui/input';
 import { Label } from '@local/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@local/components/ui/select';
 import { usePacks } from '@local/features/packs/packs.provider';
-import type { ManifestPack } from '@local/features/packs/packs.schema';
+import type { InstalledPack, ManifestPack } from '@local/features/packs/packs.schema';
 import { useStorage } from '@local/features/storage/storage.provider';
 import { useSubject } from '@local/features/subjects/subject.provider';
-import { cn, formatDate, localizedText } from '@local/lib/utils';
+import { cn, formatDate } from '@local/lib/utils';
 
 import { useLiveQuery } from '@tanstack/react-db';
 import { useNavigate } from '@tanstack/react-router';
@@ -40,60 +41,105 @@ function isNewer(remote: string, local: string) {
   return false;
 }
 
+function languageLabel(code: string, locale: string) {
+  try {
+    const label = new Intl.DisplayNames([locale], { type: 'language' }).of(code) ?? code;
+    return label.charAt(0).toUpperCase() + label.slice(1);
+  } catch {
+    return code;
+  }
+}
+
 function PackCard({
   active = false,
-  installed,
+  busy,
+  installedPack,
   onInstall,
   onRemove,
   onSelect,
+  onTaskLanguageChange,
   onUpdate,
   pack,
-  busy,
+  taskLanguages,
 }: {
   active?: boolean;
-  installed?: { updatedAt: string; version: string };
+  busy: boolean;
+  installedPack?: InstalledPack;
   onInstall?: () => void;
   onRemove?: () => void;
   onSelect?: () => void;
+  onTaskLanguageChange?: (language: string | null) => void;
   onUpdate?: () => void;
   pack: ManifestPack;
-  busy: boolean;
+  taskLanguages: Record<string, string>;
 }) {
   const { t, i18n } = useTranslation('translation', { keyPrefix: 'library' });
+  const taskLanguage = taskLanguages[pack.id] ?? pack.language;
+  const theoryLanguage = installedPack?.theoryLanguage ?? pack.theoryLanguage;
 
   return (
     <Card className={cn('flex flex-col', active && 'border-primary/50 bg-accent/20')}>
       <CardHeader>
         <div className='flex items-start justify-between gap-3'>
           <div className='min-w-0 space-y-1.5'>
-            <CardTitle className='text-lg'>{localizedText(pack.title, i18n.language)}</CardTitle>
-            <CardDescription className='line-clamp-3 leading-6'>
-              {localizedText(pack.description, i18n.language)}
-            </CardDescription>
+            <CardTitle className='text-lg'>{pack.title}</CardTitle>
+            <CardDescription className='line-clamp-3 leading-6'>{pack.description}</CardDescription>
           </div>
-          <Badge variant={active ? 'default' : installed ? 'secondary' : 'outline'}>
-            {active ? t('activeState') : installed ? t('installedState') : pack.language.toUpperCase()}
+          <Badge variant={active ? 'default' : installedPack ? 'secondary' : 'outline'}>
+            {active ? t('activeState') : installedPack ? t('installedState') : pack.language.toUpperCase()}
           </Badge>
         </div>
       </CardHeader>
       <CardContent className='mt-auto space-y-3'>
         <div className='flex flex-wrap items-center gap-2 text-xs text-muted-foreground'>
           <Badge variant='outline'>v{pack.version}</Badge>
-          {installed && <span>{t('installedVersion', { version: installed.version })}</span>}
-          {installed && (
+          {installedPack && <span>{t('installedVersion', { version: installedPack.version })}</span>}
+          {installedPack && (
             <span>
-              {t('updatedAt', { date: formatDate(installed.updatedAt, i18n.language, { dateStyle: 'medium' }) })}
+              {t('updatedAt', {
+                date: formatDate(installedPack.updatedAt, i18n.language, { dateStyle: 'medium' }),
+              })}
             </span>
           )}
         </div>
+
+        <p className='text-xs leading-5 text-muted-foreground'>
+          {t('languageSummary', {
+            theory: languageLabel(theoryLanguage, i18n.language),
+            tasks: languageLabel(taskLanguage, i18n.language),
+          })}
+        </p>
+
+        {installedPack && onTaskLanguageChange && (
+          <div className='space-y-2'>
+            <Label htmlFor={`task-language-${pack.id}`}>{t('taskLanguage')}</Label>
+            <Select
+              onValueChange={(value) => onTaskLanguageChange(value === 'default' ? null : value)}
+              value={taskLanguages[pack.id] ?? 'default'}
+            >
+              <SelectTrigger id={`task-language-${pack.id}`}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value='default'>
+                  {t('taskLanguageDefault', { language: languageLabel(pack.language, i18n.language) })}
+                </SelectItem>
+                <SelectItem value='ru'>{languageLabel('ru', i18n.language)}</SelectItem>
+                <SelectItem value='en'>{languageLabel('en', i18n.language)}</SelectItem>
+              </SelectContent>
+            </Select>
+            <p className='text-xs leading-5 text-muted-foreground'>{t('taskLanguageHint')}</p>
+          </div>
+        )}
+
         <div className='flex flex-wrap gap-2'>
-          {installed ? (
+          {installedPack ? (
             <>
               <Button disabled={busy} onClick={onSelect} size='sm'>
                 <BookOpenCheck />
                 {active ? t('open') : t('select')}
               </Button>
-              {isNewer(pack.version, installed.version) && (
+              {isNewer(pack.version, installedPack.version) && (
                 <Button disabled={busy} onClick={onUpdate} size='sm' variant='outline'>
                   {busy ? <LoaderCircle className='animate-spin' /> : <RefreshCw />}
                   {t('update')}
@@ -119,8 +165,9 @@ function PackCard({
 export function PageLibrary() {
   const { t } = useTranslation('translation', { keyPrefix: 'library' });
   const { t: tCommon } = useTranslation('translation', { keyPrefix: 'common' });
-  const { packs } = useStorage();
+  const { packs, settings } = useStorage();
   const { data: installedRows } = useLiveQuery((q) => q.from({ pack: packs }));
+  const { data: settingsRows } = useLiveQuery((q) => q.from({ settings }));
   const { activeId, clearSubject, selectSubject } = useSubject();
   const { error, install, installingId, loading, manifest, refresh, remove, setSource, sourceUrl } = usePacks();
   const [source, setSourceValue] = useState(sourceUrl);
@@ -137,6 +184,19 @@ export function PageLibrary() {
   const installed = new Map((installedRows ?? []).map((row) => [row.id, row]));
   const available = manifest?.packs ?? [];
   const unpacked = available.filter((pack) => !installed.has(pack.id));
+  const appSettings = (settingsRows ?? []).find((row) => row.id === 'app');
+
+  const updateTaskLanguage = (packId: string, language: string | null) => {
+    void settings
+      .update('app', (draft) => {
+        const taskLanguages = { ...(draft.taskLanguages ?? {}) };
+        if (language) taskLanguages[packId] = language;
+        else delete taskLanguages[packId];
+        draft.taskLanguages = taskLanguages;
+        draft.updatedAt = new Date().toISOString();
+      })
+      .when('settled');
+  };
 
   const choose = (packId: string) => {
     selectSubject(packId);
@@ -182,12 +242,14 @@ export function PageLibrary() {
                   <PackCard
                     active={activeId === pack.id}
                     busy={installingId === pack.id}
-                    installed={{ updatedAt: pack.updatedAt, version: pack.version }}
+                    installedPack={pack}
                     key={pack.id}
                     onRemove={() => setRemoveId(pack.id)}
                     onSelect={() => choose(pack.id)}
+                    onTaskLanguageChange={(language) => updateTaskLanguage(pack.id, language)}
                     onUpdate={() => remote && void install(remote)}
                     pack={remote ?? { ...pack, packUrl: '' }}
+                    taskLanguages={appSettings?.taskLanguages ?? {}}
                   />
                 );
               })}
@@ -221,6 +283,7 @@ export function PageLibrary() {
                   key={pack.id}
                   onInstall={() => void install(pack)}
                   pack={pack}
+                  taskLanguages={appSettings?.taskLanguages ?? {}}
                 />
               ))}
             </div>

@@ -9,6 +9,7 @@ import { type AiErrorCode, AiServiceError, asAiErrorCode } from '@local/features
 import { evaluateOpenTask } from '@local/features/packs/pack-ai';
 import { taskScore } from '@local/features/packs/packs.grading';
 import type { TaskAnswer, TestTask } from '@local/features/packs/packs.schema';
+import { packTheory } from '@local/features/packs/packs.selectors';
 import { TaskView } from '@local/features/packs/task-views';
 import type { AnswerValue } from '@local/features/packs/task-views/types';
 import { isApiKeyRequired, toProviderConfig } from '@local/features/settings/settings.utils';
@@ -67,13 +68,7 @@ export function PagePackTest() {
   useRunActivity(!submitted);
   const sequential = testSet ? testSet.data.mode !== 'test' : false;
 
-  const theory =
-    pack && testSet
-      ? (pack.theory[`${testSet.entryId}:${i18n.language}`] ??
-        pack.theory[`${testSet.entryId}:en-US`] ??
-        pack.theory[`${testSet.entryId}:ru-RU`] ??
-        '')
-      : '';
+  const theory = pack && testSet ? packTheory(pack, testSet.entryId) : '';
 
   const result = useMemo(() => {
     if (!testSet) return null;
@@ -149,7 +144,7 @@ export function PagePackTest() {
             answer,
             apiKey,
             config: toProviderConfig(appSettings),
-            feedbackLanguage: appSettings.feedbackLanguage,
+            explanationLanguage: pack.config.theoryLanguage,
             task,
             theory,
           });
@@ -259,8 +254,10 @@ export function PagePackTest() {
             )}
           </div>
         }
-        description={localizedText(testSet.data.description ?? pack.description, i18n.language)}
-        eyebrow={localizedText(pack.title, i18n.language)}
+        description={
+          testSet.data.description ? localizedText(testSet.data.description, i18n.language) : pack.description
+        }
+        eyebrow={pack.title}
         title={localizedText(testSet.data.title, i18n.language)}
       />
 

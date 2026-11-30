@@ -269,6 +269,8 @@ export function PageSettings() {
         ...form,
         baseUrl: form.baseUrl.trim().replace(/\/+$/, ''),
         model: form.model.trim(),
+        // Task language overrides are edited on the subjects page, not here.
+        taskLanguages: liveSettings?.taskLanguages ?? form.taskLanguages,
         lastVerifiedAt: connectionDirty ? now : (liveSettings?.lastVerifiedAt ?? now),
         updatedAt: now,
       };
@@ -669,35 +671,6 @@ export function PageSettings() {
                       </span>
                     )}
                     <span className='ml-auto text-xs text-muted-foreground'>{preset.label}</span>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle>{t('feedback.title')}</CardTitle>
-                  <CardDescription>{t('feedback.description')}</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className='max-w-xs space-y-2'>
-                    <Label htmlFor='feedback-language'>{t('feedback.title')}</Label>
-                    <Select
-                      onValueChange={(value) =>
-                        patchPreferences({ feedbackLanguage: value as AppSettings['feedbackLanguage'] })
-                      }
-                      value={form.feedbackLanguage}
-                    >
-                      <SelectTrigger id='feedback-language'>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value='ru-RU'>Русский</SelectItem>
-                        <SelectItem value='en-US'>English</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <p className='text-xs text-muted-foreground'>
-                      {form.feedbackLanguage === 'ru-RU' ? t('feedback.currentRu') : t('feedback.currentEn')}
-                    </p>
                   </div>
                 </CardContent>
               </Card>

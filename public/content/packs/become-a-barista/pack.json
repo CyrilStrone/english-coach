@@ -1,15 +1,9 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "become-a-barista",
-  "version": "1.0.1",
-  "title": {
-    "ru-RU": "Стань бариста",
-    "en-US": "Become a Barista"
-  },
-  "description": {
-    "ru-RU": "От зерна до чашки: виды кофе, обработка, обжарка, приготовление и дегустация.",
-    "en-US": "From bean to cup: species, processing, roasting, brewing, and tasting."
-  },
+  "version": "1.1.0",
+  "title": "Стань бариста",
+  "description": "От зерна до чашки: виды кофе, обработка, обжарка, приготовление и дегустация.",
   "language": "ru",
   "tags": [
     "coffee",
@@ -32,59 +26,38 @@
   "groups": [
     {
       "id": "Coffee Foundations",
-      "title": {
-        "ru-RU": "Основы кофе",
-        "en-US": "Coffee Foundations"
-      },
+      "title": "Основы кофе",
       "order": 10
     },
     {
       "id": "From Cherry to Bean",
-      "title": {
-        "ru-RU": "От ягоды к зерну",
-        "en-US": "From Cherry to Bean"
-      },
+      "title": "От ягоды к зерну",
       "order": 20
     },
     {
       "id": "Brewing",
-      "title": {
-        "ru-RU": "Приготовление",
-        "en-US": "Brewing"
-      },
+      "title": "Приготовление",
       "order": 30
     },
     {
       "id": "Tasting & Setup",
-      "title": {
-        "ru-RU": "Дегустация и оборудование",
-        "en-US": "Tasting & Setup"
-      },
+      "title": "Дегустация и оборудование",
       "order": 40
     }
   ],
   "levels": [
-    "Beginner",
-    "Intermediate"
+    "Начальный",
+    "Средний"
   ],
   "catalog": [
     {
       "id": "coffee-species",
       "order": 10,
       "group": "Coffee Foundations",
-      "level": "Beginner",
-      "title": {
-        "ru-RU": "Виды кофе: Arabica, Robusta, Liberica",
-        "en-US": "Coffee species: Arabica, Robusta, Liberica"
-      },
-      "description": {
-        "ru-RU": "Чем виды кофейных растений отличаются по вкусу, кофеину и условиям роста.",
-        "en-US": "How coffee species differ in flavour, caffeine, and growing conditions."
-      },
-      "theory": {
-        "ru-RU": "theory/coffee-species.ru-RU.md",
-        "en-US": "theory/coffee-species.en-US.md"
-      },
+      "level": "Начальный",
+      "title": "Виды кофе: Arabica, Robusta, Liberica",
+      "description": "Чем виды кофейных растений отличаются по вкусу, кофеину и условиям роста.",
+      "theory": "theory/coffee-species.ru-RU.md",
       "rules": [
         {
           "id": "arabica-vs-robusta",
@@ -124,19 +97,10 @@
       "id": "varieties-regions",
       "order": 20,
       "group": "Coffee Foundations",
-      "level": "Beginner",
-      "title": {
-        "ru-RU": "Сорта, разновидности и регионы выращивания",
-        "en-US": "Varieties and growing regions"
-      },
-      "description": {
-        "ru-RU": "Что такое разновидность, сорт и terroir и как читать происхождение на упаковке.",
-        "en-US": "What variety and terroir mean and how to read origin on a bag."
-      },
-      "theory": {
-        "ru-RU": "theory/varieties-regions.ru-RU.md",
-        "en-US": "theory/varieties-regions.en-US.md"
-      },
+      "level": "Начальный",
+      "title": "Сорта, разновидности и регионы выращивания",
+      "description": "Что такое разновидность, сорт и terroir и как читать происхождение на упаковке.",
+      "theory": "theory/varieties-regions.ru-RU.md",
       "rules": [
         {
           "id": "variety-origin-process",
@@ -176,19 +140,10 @@
       "id": "coffee-processing",
       "order": 30,
       "group": "From Cherry to Bean",
-      "level": "Beginner",
-      "title": {
-        "ru-RU": "Обработка: washed, natural, honey, анаэробная ферментация",
-        "en-US": "Processing: washed, natural, honey, anaerobic"
-      },
-      "description": {
-        "ru-RU": "Как способ сушки ягоды меняет чистоту, фруктовость и тело чашки.",
-        "en-US": "How drying the cherry changes clarity, fruitiness, and body."
-      },
-      "theory": {
-        "ru-RU": "theory/coffee-processing.ru-RU.md",
-        "en-US": "theory/coffee-processing.en-US.md"
-      },
+      "level": "Начальный",
+      "title": "Обработка: washed, natural, honey, анаэробная ферментация",
+      "description": "Как способ сушки ягоды меняет чистоту, фруктовость и тело чашки.",
+      "theory": "theory/coffee-processing.ru-RU.md",
       "rules": [
         {
           "id": "process-flavour",
@@ -228,19 +183,10 @@
       "id": "coffee-roasting",
       "order": 40,
       "group": "From Cherry to Bean",
-      "level": "Beginner",
-      "title": {
-        "ru-RU": "Обжарка: светлая, средняя, тёмная",
-        "en-US": "Roasting: light, medium, dark"
-      },
-      "description": {
-        "ru-RU": "Этапы обжарки, first crack и развитие вкуса от кислотности до горечи.",
-        "en-US": "Roast stages, first crack, and flavour development from acidity to bitterness."
-      },
-      "theory": {
-        "ru-RU": "theory/coffee-roasting.ru-RU.md",
-        "en-US": "theory/coffee-roasting.en-US.md"
-      },
+      "level": "Начальный",
+      "title": "Обжарка: светлая, средняя, тёмная",
+      "description": "Этапы обжарки, first crack и развитие вкуса от кислотности до горечи.",
+      "theory": "theory/coffee-roasting.ru-RU.md",
       "rules": [
         {
           "id": "roast-development",
@@ -280,19 +226,10 @@
       "id": "brewing-methods",
       "order": 50,
       "group": "Brewing",
-      "level": "Beginner",
-      "title": {
-        "ru-RU": "Приготовление: фильтр, эспрессо, турка, френч-пресс, AeroPress",
-        "en-US": "Brewing: filter, espresso, cezve, French press, AeroPress"
-      },
-      "description": {
-        "ru-RU": "Пять способов приготовления и что каждый из них подчёркивает во вкусе.",
-        "en-US": "Five brewing methods and what each one emphasises in the cup."
-      },
-      "theory": {
-        "ru-RU": "theory/brewing-methods.ru-RU.md",
-        "en-US": "theory/brewing-methods.en-US.md"
-      },
+      "level": "Начальный",
+      "title": "Приготовление: фильтр, эспрессо, турка, френч-пресс, AeroPress",
+      "description": "Пять способов приготовления и что каждый из них подчёркивает во вкусе.",
+      "theory": "theory/brewing-methods.ru-RU.md",
       "rules": [
         {
           "id": "method-tradeoffs",
@@ -332,19 +269,10 @@
       "id": "extraction-science",
       "order": 60,
       "group": "Brewing",
-      "level": "Intermediate",
-      "title": {
-        "ru-RU": "Экстракция, помол, температура, пропорции",
-        "en-US": "Extraction, grind, temperature, ratios"
-      },
-      "description": {
-        "ru-RU": "Как помол, вода и время превращают зерно в сбалансированный напиток.",
-        "en-US": "How grind, water, and time turn a bean into a balanced cup."
-      },
-      "theory": {
-        "ru-RU": "theory/extraction-science.ru-RU.md",
-        "en-US": "theory/extraction-science.en-US.md"
-      },
+      "level": "Средний",
+      "title": "Экстракция, помол, температура, пропорции",
+      "description": "Как помол, вода и время превращают зерно в сбалансированный напиток.",
+      "theory": "theory/extraction-science.ru-RU.md",
       "rules": [
         {
           "id": "extraction-balance",
@@ -384,19 +312,10 @@
       "id": "coffee-tasting",
       "order": 70,
       "group": "Tasting & Setup",
-      "level": "Intermediate",
-      "title": {
-        "ru-RU": "Дегустация: кислотность, сладость, горечь, тело, аромат",
-        "en-US": "Tasting: acidity, sweetness, bitterness, body, aroma"
-      },
-      "description": {
-        "ru-RU": "Как описывать вкус и проводить каппинг без путаницы в терминах.",
-        "en-US": "How to describe flavour and run a cupping without confusing the terms."
-      },
-      "theory": {
-        "ru-RU": "theory/coffee-tasting.ru-RU.md",
-        "en-US": "theory/coffee-tasting.en-US.md"
-      },
+      "level": "Средний",
+      "title": "Дегустация: кислотность, сладость, горечь, тело, аромат",
+      "description": "Как описывать вкус и проводить каппинг без путаницы в терминах.",
+      "theory": "theory/coffee-tasting.ru-RU.md",
       "rules": [
         {
           "id": "sensory-vocabulary",
@@ -436,19 +355,10 @@
       "id": "water-gear-storage",
       "order": 80,
       "group": "Tasting & Setup",
-      "level": "Intermediate",
-      "title": {
-        "ru-RU": "Вода, оборудование и хранение зерна",
-        "en-US": "Water, equipment, and bean storage"
-      },
-      "description": {
-        "ru-RU": "Почему вода решает вкус, какое оборудование нужно и как сохранить свежесть.",
-        "en-US": "Why water decides flavour, which gear matters, and how to keep beans fresh."
-      },
-      "theory": {
-        "ru-RU": "theory/water-gear-storage.ru-RU.md",
-        "en-US": "theory/water-gear-storage.en-US.md"
-      },
+      "level": "Средний",
+      "title": "Вода, оборудование и хранение зерна",
+      "description": "Почему вода решает вкус, какое оборудование нужно и как сохранить свежесть.",
+      "theory": "theory/water-gear-storage.ru-RU.md",
       "rules": [
         {
           "id": "water-recipe",
@@ -485,5 +395,6 @@
       "prompts": {}
     }
   ],
-  "prompts": {}
+  "prompts": {},
+  "theoryLanguage": "ru"
 }

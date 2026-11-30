@@ -9,7 +9,7 @@ import type { TestMode } from '@local/features/packs/packs.schema';
 import { groupTitle, selectCurrentAttempts } from '@local/features/packs/packs.selectors';
 import { useStorage } from '@local/features/storage/storage.provider';
 import { useSubject } from '@local/features/subjects/subject.provider';
-import { cn, formatDate, localizedText } from '@local/lib/utils';
+import { cn, formatDate } from '@local/lib/utils';
 
 import { useLiveQuery } from '@tanstack/react-db';
 import { Link } from '@tanstack/react-router';
@@ -80,8 +80,8 @@ export function PageProgress() {
   );
 
   const groupTitles = useMemo(
-    () => new Map((activePack?.config.groups ?? []).map((group) => [group.id, groupTitle(group, i18n.language)])),
-    [activePack, i18n.language],
+    () => new Map((activePack?.config.groups ?? []).map((group) => [group.id, groupTitle(group)])),
+    [activePack],
   );
 
   const allEntries = useMemo(
@@ -112,9 +112,7 @@ export function PageProgress() {
           if (aMastery !== bMastery) return aMastery - bMastery;
 
           const group = (groupOrder.get(a.entry.group) ?? 0) - (groupOrder.get(b.entry.group) ?? 0);
-          return (
-            group || a.entry.order - b.entry.order || a.entry.title['en-US'].localeCompare(b.entry.title['en-US'], 'en')
-          );
+          return group || a.entry.order - b.entry.order || a.entry.title.localeCompare(b.entry.title, 'ru');
         }),
     [activePack, attempts, groupOrder, testSetRowsList],
   );
@@ -125,11 +123,11 @@ export function PageProgress() {
 
     return allEntries.filter(
       ({ entry }) =>
-        localizedText(entry.title, i18n.language).toLowerCase().includes(normalized) ||
-        localizedText(entry.description, i18n.language).toLowerCase().includes(normalized) ||
+        entry.title.toLowerCase().includes(normalized) ||
+        entry.description.toLowerCase().includes(normalized) ||
         entry.id.toLowerCase().includes(normalized),
     );
-  }, [allEntries, i18n.language, query]);
+  }, [allEntries, query]);
 
   const studied = allEntries.filter((item) => item.mastery !== null);
   const average =
@@ -159,16 +157,12 @@ export function PageProgress() {
 
   const entryTitle = (entryId: string) => {
     const entry = activePack.config.catalog.find((item) => item.id === entryId);
-    return entry ? localizedText(entry.title, i18n.language) : entryId;
+    return entry ? entry.title : entryId;
   };
 
   return (
     <div className='space-y-6'>
-      <PageHeader
-        description={t('subtitle')}
-        eyebrow={localizedText(activePack.title, i18n.language)}
-        title={t('title')}
-      />
+      <PageHeader description={t('subtitle')} eyebrow={activePack.title} title={t('title')} />
 
       <StatGrid
         items={[
@@ -256,7 +250,7 @@ export function PageProgress() {
                           <div className='flex items-start justify-between gap-4'>
                             <div className='min-w-0'>
                               <div className='flex flex-wrap items-center gap-2'>
-                                <p className='truncate font-medium'>{localizedText(entry.title, i18n.language)}</p>
+                                <p className='truncate font-medium'>{entry.title}</p>
                                 <Badge variant='outline'>{groupTitles.get(entry.group) ?? entry.group}</Badge>
                                 <Badge variant={STATUS_VARIANT[status]}>{t(status)}</Badge>
                               </div>
@@ -289,9 +283,7 @@ export function PageProgress() {
 
                         {active && (
                           <div className='space-y-3 border-t p-4'>
-                            <p className='text-sm leading-6 text-muted-foreground'>
-                              {localizedText(entry.description, i18n.language)}
-                            </p>
+                            <p className='text-sm leading-6 text-muted-foreground'>{entry.description}</p>
                             <div className='flex flex-wrap gap-2'>
                               {MODES.map((mode) => {
                                 const Icon = MODE_ICONS[mode];

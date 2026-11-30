@@ -1,15 +1,9 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "python-basics",
-  "version": "1.1.3",
-  "title": {
-    "ru-RU": "Python Basics",
-    "en-US": "Python Basics"
-  },
-  "description": {
-    "ru-RU": "Переменные, типы данных и условия в Python.",
-    "en-US": "Variables, data types, and conditions in Python."
-  },
+  "version": "1.2.0",
+  "title": "Python Basics",
+  "description": "Переменные, типы данных и условия в Python.",
   "language": "ru",
   "tags": [
     "python",
@@ -30,28 +24,20 @@
   "groups": [
     {
       "id": "Beginner",
+      "title": "Начальный",
       "order": 10
     }
   ],
   "levels": [
-    "Beginner"
+    "Начальный"
   ],
   "catalog": [
     {
       "id": "variables",
       "order": 10,
-      "title": {
-        "ru-RU": "Переменные и типы",
-        "en-US": "Variables and types"
-      },
-      "description": {
-        "ru-RU": "Как хранить значения и какие типы бывают.",
-        "en-US": "How values are stored and which types exist."
-      },
-      "theory": {
-        "ru-RU": "theory/variables.ru-RU.md",
-        "en-US": "theory/variables.en-US.md"
-      },
+      "title": "Переменные и типы",
+      "description": "Как хранить значения и какие типы бывают.",
+      "theory": "theory/variables.ru-RU.md",
       "testSets": [],
       "group": "Beginner",
       "prompts": {}
@@ -59,22 +45,14 @@
     {
       "id": "conditions",
       "order": 20,
-      "title": {
-        "ru-RU": "Условия",
-        "en-US": "Conditions"
-      },
-      "description": {
-        "ru-RU": "if, elif и else.",
-        "en-US": "if, elif, and else."
-      },
-      "theory": {
-        "ru-RU": "theory/conditions.ru-RU.md",
-        "en-US": "theory/conditions.en-US.md"
-      },
+      "title": "Условия",
+      "description": "if, elif и else.",
+      "theory": "theory/conditions.ru-RU.md",
       "testSets": [],
       "group": "Beginner",
       "prompts": {}
     }
   ],
-  "prompts": {}
+  "prompts": {},
+  "theoryLanguage": "ru"
 }

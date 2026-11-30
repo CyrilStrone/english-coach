@@ -6,7 +6,7 @@ import { Input } from '@local/components/ui/input';
 import { groupTitle, selectCurrentAttempts } from '@local/features/packs/packs.selectors';
 import { useStorage } from '@local/features/storage/storage.provider';
 import { useSubject } from '@local/features/subjects/subject.provider';
-import { formatDate, localizedText } from '@local/lib/utils';
+import { formatDate } from '@local/lib/utils';
 
 import { useLiveQuery } from '@tanstack/react-db';
 import { Link } from '@tanstack/react-router';
@@ -32,16 +32,16 @@ export function PageCatalog() {
       .filter((entry) => {
         if (!normalized) return true;
         return (
-          localizedText(entry.title, i18n.language).toLowerCase().includes(normalized) ||
-          localizedText(entry.description, i18n.language).toLowerCase().includes(normalized) ||
+          entry.title.toLowerCase().includes(normalized) ||
+          entry.description.toLowerCase().includes(normalized) ||
           entry.id.toLowerCase().includes(normalized)
         );
       })
       .sort((a, b) => {
         const group = groups.findIndex((item) => item.id === a.group) - groups.findIndex((item) => item.id === b.group);
-        return group || a.order - b.order || a.title['en-US'].localeCompare(b.title['en-US'], 'en');
+        return group || a.order - b.order || a.title.localeCompare(b.title, 'ru');
       });
-  }, [activePack, groups, i18n.language, query]);
+  }, [activePack, groups, query]);
 
   if (!activePack) {
     return null;
@@ -51,11 +51,7 @@ export function PageCatalog() {
 
   return (
     <div className='space-y-6'>
-      <PageHeader
-        description={localizedText(activePack.description, i18n.language)}
-        eyebrow={t('subject')}
-        title={t('title')}
-      />
+      <PageHeader description={activePack.description} eyebrow={t('subject')} title={t('title')} />
 
       <div className='relative'>
         <Search className='pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground' />
@@ -81,7 +77,7 @@ export function PageCatalog() {
               <section className='space-y-3' key={group.id}>
                 <div className='flex items-center gap-3'>
                   <LibraryBig className='size-4 text-primary' />
-                  <h2 className='text-xl font-semibold tracking-tight'>{groupTitle(group, i18n.language)}</h2>
+                  <h2 className='text-xl font-semibold tracking-tight'>{groupTitle(group)}</h2>
                   <Badge variant='outline'>{groupEntries.length}</Badge>
                 </div>
 
@@ -105,10 +101,8 @@ export function PageCatalog() {
                     return (
                       <Card className='flex flex-col gap-3 p-5' key={entry.id}>
                         <CardHeader>
-                          <CardTitle className='text-lg'>{localizedText(entry.title, i18n.language)}</CardTitle>
-                          <CardDescription className='line-clamp-2 leading-6'>
-                            {localizedText(entry.description, i18n.language)}
-                          </CardDescription>
+                          <CardTitle className='text-lg'>{entry.title}</CardTitle>
+                          <CardDescription className='line-clamp-2 leading-6'>{entry.description}</CardDescription>
                         </CardHeader>
 
                         <CardContent className='mt-auto space-y-3'>

@@ -5,6 +5,22 @@ export const LocalizedTextSchema = z.object({
   'en-US': z.string().min(1),
 });
 
+/** Packs v1 stored metadata in both UI languages; v2 stores one string. */
+const PackTextSchema = z.union([z.string().min(1), LocalizedTextSchema]);
+type PackText = z.infer<typeof PackTextSchema>;
+
+function textFor(value: PackText, locale: 'ru-RU' | 'en-US') {
+  return typeof value === 'string' ? value : value[locale];
+}
+
+function localeFor(language: string): 'ru-RU' | 'en-US' {
+  return language.toLowerCase().startsWith('en') ? 'en-US' : 'ru-RU';
+}
+
+function theoryLanguageFor(locale: 'ru-RU' | 'en-US') {
+  return locale === 'en-US' ? 'en' : 'ru';
+}
+
 export const TestModeSchema = z.enum(['test', 'cards', 'theory-review']);
 
 export const PromptSetSchema = z.object({
@@ -18,7 +34,13 @@ const EMPTY_PROMPTS = { generation: '', test: '', cards: '', theoryReview: '' };
 
 export const PackGroupSchema = z.object({
   id: z.string().min(1),
-  title: LocalizedTextSchema.optional(),
+  title: z.string().min(1).optional(),
+  order: z.number().int().min(0).default(100),
+});
+
+const PackGroupV1Schema = z.object({
+  id: z.string().min(1),
+  title: PackTextSchema.optional(),
   order: z.number().int().min(0).default(100),
 });
 
@@ -78,30 +100,44 @@ export const PackValidationSchema = z.object({
     .default({ optionGroups: [] }),
 });
 
-export const PackCatalogEntrySchema = z.object({
+const catalogEntryCommon = {
   id: z.string().min(1),
   group: z.string().min(1),
   level: z.string().min(1).optional(),
   order: z.number().int().min(0).default(100),
-  title: LocalizedTextSchema,
-  description: LocalizedTextSchema,
-  theory: z.record(z.string(), z.string()).default({}),
   testSets: z.array(PackTestSetRefSchema).default([]),
   rules: z.array(PackRuleSchema).default([]),
   promptNotes: z.array(z.string().min(1)).default([]),
   prompts: PromptSetSchema.default(EMPTY_PROMPTS),
   validation: PackValidationSchema.default({ cloze: { optionGroups: [] } }),
   modeSettings: PackModeSettingsSchema.optional(),
+};
+
+export const PackCatalogEntrySchema = z.object({
+  ...catalogEntryCommon,
+  title: z.string().min(1),
+  description: z.string().min(1),
+  theory: z.string().default(''),
 });
 
-export const PackConfigSchema = z
+const PackCatalogEntryV1Schema = z.object({
+  ...catalogEntryCommon,
+  title: PackTextSchema,
+  description: PackTextSchema,
+  theory: z.record(z.string(), z.string()).default({}),
+});
+
+export const PackConfigSchemaV2 = z
   .object({
-    schemaVersion: z.literal(1),
+    schemaVersion: z.literal(2),
     id: z.string().min(1),
     version: z.string().min(1),
-    title: LocalizedTextSchema,
-    description: LocalizedTextSchema,
+    title: z.string().min(1),
+    description: z.string().min(1),
+    /** Language of generated tasks and authored tests. */
     language: z.string().min(1),
+    /** Single language of theory, metadata, and AI explanations. */
+    theoryLanguage: z.string().min(1),
     tags: z.array(z.string().min(1)).default([]),
     groups: z.array(PackGroupSchema).min(1),
     levels: z.array(z.string().min(1)).default([]),
@@ -131,34 +167,116 @@ export const PackConfigSchema = z
     }
   });
 
-export const ManifestPackSchema = z.object({
+const PackConfigSchemaV1 = z
+  .object({
+    schemaVersion: z.literal(1),
+    id: z.string().min(1),
+    version: z.string().min(1),
+    title: PackTextSchema,
+    description: PackTextSchema,
+    language: z.string().min(1),
+    tags: z.array(z.string().min(1)).default([]),
+    groups: z.array(PackGroupV1Schema).min(1),
+    levels: z.array(z.string().min(1)).default([]),
+    catalog: z.array(PackCatalogEntryV1Schema).min(1),
+    prompts: PromptSetSchema.default(EMPTY_PROMPTS),
+    generation: PackGenerationSchema.default({
+      enabled: true,
+      instructions: '',
+      taskTypes: [...TestTaskTypeSchema.options],
+    }),
+    modeSettings: PackModeSettingsSchema.optional(),
+  })
+  .transform((pack) => {
+    const locales = new Set(pack.catalog.flatMap((entry) => Object.keys(entry.theory)));
+    const locale = locales.has('ru-RU') ? 'ru-RU' : locales.has('en-US') ? 'en-US' : 'ru-RU';
+
+    return PackConfigSchemaV2.parse({
+      ...pack,
+      schemaVersion: 2 as const,
+      title: textFor(pack.title, locale),
+      description: textFor(pack.description, locale),
+      theoryLanguage: theoryLanguageFor(locale),
+      groups: pack.groups.map((group) => ({
+        id: group.id,
+        title: group.title ? textFor(group.title, locale) : undefined,
+        order: group.order,
+      })),
+      catalog: pack.catalog.map((entry) => ({
+        ...entry,
+        title: textFor(entry.title, locale),
+        description: textFor(entry.description, locale),
+        theory: entry.theory[locale] ?? Object.values(entry.theory)[0] ?? '',
+      })),
+    });
+  });
+
+export const PackConfigSchema = z.union([PackConfigSchemaV2, PackConfigSchemaV1]);
+
+const ManifestPackV2Schema = z.object({
   id: z.string().min(1),
   version: z.string().min(1),
-  title: LocalizedTextSchema,
-  description: LocalizedTextSchema,
+  title: z.string().min(1),
+  description: z.string().min(1),
   language: z.string().min(1),
+  theoryLanguage: z.string().min(1),
   tags: z.array(z.string().min(1)).default([]),
   packUrl: z.string().min(1),
 });
 
+const ManifestPackV1Schema = z
+  .object({
+    id: z.string().min(1),
+    version: z.string().min(1),
+    title: PackTextSchema,
+    description: PackTextSchema,
+    language: z.string().min(1),
+    tags: z.array(z.string().min(1)).default([]),
+    packUrl: z.string().min(1),
+  })
+  .transform((entry) => {
+    const locale = localeFor(entry.language);
+    return {
+      ...entry,
+      title: textFor(entry.title, locale),
+      description: textFor(entry.description, locale),
+      theoryLanguage: entry.language,
+    };
+  });
+
+export const ManifestPackSchema = z.union([ManifestPackV2Schema, ManifestPackV1Schema]);
+
 export const ManifestSchema = z.object({
-  schemaVersion: z.literal(1),
+  schemaVersion: z.union([z.literal(1), z.literal(2)]),
   packs: z.array(ManifestPackSchema),
 });
 
-export const InstalledPackSchema = z.object({
-  id: z.string().min(1),
-  version: z.string().min(1),
-  title: LocalizedTextSchema,
-  description: LocalizedTextSchema,
-  language: z.string().min(1),
-  tags: z.array(z.string().min(1)),
-  sourceUrl: z.string().min(1),
-  installedAt: z.string(),
-  updatedAt: z.string(),
-  config: PackConfigSchema,
-  theory: z.record(z.string(), z.string()),
-});
+export const InstalledPackSchema = z
+  .object({
+    id: z.string().min(1),
+    version: z.string().min(1),
+    title: PackTextSchema,
+    description: PackTextSchema,
+    language: z.string().min(1),
+    theoryLanguage: z.string().min(1).optional(),
+    tags: z.array(z.string().min(1)),
+    sourceUrl: z.string().min(1),
+    installedAt: z.string(),
+    updatedAt: z.string(),
+    config: PackConfigSchema,
+    theory: z.record(z.string(), z.string()),
+  })
+  .transform((pack) => {
+    const theoryLanguage = pack.theoryLanguage ?? pack.config.theoryLanguage;
+    const locale = localeFor(theoryLanguage);
+
+    return {
+      ...pack,
+      title: textFor(pack.title, locale),
+      description: textFor(pack.description, locale),
+      theoryLanguage,
+    };
+  });
 
 export const TestOptionSchema = z.object({
   id: z.string().min(1),
