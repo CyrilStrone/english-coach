@@ -90,6 +90,16 @@ const components: Components = {
     </td>
   ),
   hr: (props) => <hr className='my-10 border-border' {...props} />,
+  img: ({ alt, ...props }) => (
+    <img
+      alt={alt ?? ''}
+      className='mx-auto my-6 max-h-[480px] max-w-full rounded-xl border object-contain'
+      decoding='async'
+      loading='lazy'
+      referrerPolicy='no-referrer'
+      {...props}
+    />
+  ),
   a: ({ href, children, ...props }) => (
     <a
       className='font-medium text-primary underline decoration-primary/30 underline-offset-4 hover:decoration-primary'

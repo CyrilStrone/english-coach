@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "id": "barista-coffee-processing",
+  "version": "1.0.0",
+  "mode": "test",
+  "title": {
+    "ru-RU": "Обработка кофе",
+    "en-US": "Coffee processing"
+  },
+  "description": {
+    "ru-RU": "Washed, natural, honey и анаэробная ферментация.",
+    "en-US": "Washed, natural, honey, and anaerobic fermentation."
+  },
+  "tasks": [
+    {
+      "id": "process-whole-cherry",
+      "type": "single-choice",
+      "prompt": "Which process dries the whole cherry around the bean?",
+      "options": [
+        {
+          "id": "washed",
+          "text": "Washed"
+        },
+        {
+          "id": "natural",
+          "text": "Natural"
+        },
+        {
+          "id": "honey",
+          "text": "Honey"
+        },
+        {
+          "id": "decaf",
+          "text": "Decaffeination"
+        }
+      ],
+      "answer": "natural",
+      "explanation": "In natural processing the whole cherry dries around the bean, feeding it fruit sugars."
+    },
+    {
+      "id": "process-washed-traits",
+      "type": "multiple-choice",
+      "prompt": "Which statements about washed processing are true?",
+      "options": [
+        {
+          "id": "fruit",
+          "text": "The fruit is removed before drying."
+        },
+        {
+          "id": "clean",
+          "text": "It usually gives a cleaner cup."
+        },
+        {
+          "id": "water",
+          "text": "It uses a significant amount of water."
+        },
+        {
+          "id": "fruitier",
+          "text": "It always tastes fruitier than natural coffee."
+        }
+      ],
+      "answers": [
+        "fruit",
+        "clean",
+        "water"
+      ],
+      "explanation": "Washed coffee removes the fruit, uses water, and tends to be clean and bright. Natural coffee is usually the fruitier one."
+    },
+    {
+      "id": "process-honey",
+      "type": "short-answer",
+      "prompt": "Name the process where the mucilage stays on the bean and dries with it.",
+      "accepted": [
+        "honey",
+        "honey process"
+      ],
+      "explanation": "Honey processing leaves some or all of the mucilage on the bean during drying."
+    },
+    {
+      "id": "process-anaerobic",
+      "type": "single-choice",
+      "prompt": "Anaerobic fermentation means fermentation…",
+      "options": [
+        {
+          "id": "oxygen",
+          "text": "with plenty of oxygen"
+        },
+        {
+          "id": "no-oxygen",
+          "text": "with little or no oxygen"
+        },
+        {
+          "id": "heat",
+          "text": "at roasting temperature"
+        },
+        {
+          "id": "water",
+          "text": "only in running water"
+        }
+      ],
+      "answer": "no-oxygen",
+      "explanation": "Anaerobic means the tank is sealed or flushed so fermentation happens with little or no oxygen."
+    },
+    {
+      "id": "process-natural-flavour",
+      "type": "single-choice",
+      "prompt": "A natural Ethiopian coffee most likely tastes…",
+      "options": [
+        {
+          "id": "fruity",
+          "text": "fruity and heavy"
+        },
+        {
+          "id": "flat",
+          "text": "flat and papery"
+        },
+        {
+          "id": "salty",
+          "text": "salty and thin"
+        },
+        {
+          "id": "metallic",
+          "text": "metallic and ashy"
+        }
+      ],
+      "answer": "fruity",
+      "explanation": "Natural processing often produces berry, tropical fruit, and syrupy body, especially in Ethiopian lots."
+    }
+  ]
+}

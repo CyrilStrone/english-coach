@@ -36,6 +36,26 @@
         "programming"
       ],
       "packUrl": "packs/python-basics/pack.json"
+    },
+    {
+      "id": "become-a-barista",
+      "version": "1.0.0",
+      "title": {
+        "ru-RU": "Стань бариста",
+        "en-US": "Become a Barista"
+      },
+      "description": {
+        "ru-RU": "От зерна до чашки: виды кофе, обработка, обжарка, приготовление и дегустация.",
+        "en-US": "From bean to cup: species, processing, roasting, brewing, and tasting."
+      },
+      "language": "en",
+      "tags": [
+        "coffee",
+        "barista",
+        "brewing",
+        "tasting"
+      ],
+      "packUrl": "packs/become-a-barista/pack.json"
     }
   ]
 }

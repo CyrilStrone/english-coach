@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "id": "barista-water-gear-storage",
+  "version": "1.0.0",
+  "mode": "test",
+  "title": {
+    "ru-RU": "Вода, оборудование и хранение",
+    "en-US": "Water, gear, and storage"
+  },
+  "description": {
+    "ru-RU": "Минералы, техника, свежесть и уход за оборудованием.",
+    "en-US": "Minerals, equipment, freshness, and maintenance."
+  },
+  "tasks": [
+    {
+      "id": "water-share",
+      "type": "single-choice",
+      "prompt": "A brewed cup of coffee is about how much water?",
+      "options": [
+        {
+          "id": "half",
+          "text": "50%"
+        },
+        {
+          "id": "eighty",
+          "text": "80%"
+        },
+        {
+          "id": "ninetyeight",
+          "text": "98%"
+        },
+        {
+          "id": "hundred",
+          "text": "100%"
+        }
+      ],
+      "answer": "ninetyeight",
+      "explanation": "Coffee is roughly 98% water, which is why water quality is so important."
+    },
+    {
+      "id": "water-good",
+      "type": "multiple-choice",
+      "prompt": "Good brewing water should…",
+      "options": [
+        {
+          "id": "fresh",
+          "text": "be fresh and odourless"
+        },
+        {
+          "id": "minerals",
+          "text": "contain some calcium and magnesium"
+        },
+        {
+          "id": "chlorine",
+          "text": "be free of chlorine"
+        },
+        {
+          "id": "distilled",
+          "text": "be distilled"
+        }
+      ],
+      "answers": [
+        "fresh",
+        "minerals",
+        "chlorine"
+      ],
+      "explanation": "Good water is fresh, mineralised, and chlorine-free. Distilled water tastes flat because it lacks minerals."
+    },
+    {
+      "id": "water-tds",
+      "type": "short-answer",
+      "prompt": "What does TDS stand for?",
+      "accepted": [
+        "total dissolved solids",
+        "total dissolved solid"
+      ],
+      "explanation": "TDS measures the concentration of dissolved minerals and other solids in water or coffee."
+    },
+    {
+      "id": "storage-best",
+      "type": "single-choice",
+      "prompt": "What is the best way to store roasted beans?",
+      "options": [
+        {
+          "id": "sealed",
+          "text": "Sealed, dark, cool, and dry"
+        },
+        {
+          "id": "fridge",
+          "text": "Open in the fridge"
+        },
+        {
+          "id": "freezer",
+          "text": "In the freezer, opened and closed daily"
+        },
+        {
+          "id": "sun",
+          "text": "In sunlight to keep them dry"
+        }
+      ],
+      "answer": "sealed",
+      "explanation": "Air, light, heat, and moisture speed staling. A sealed container in a cool, dark, dry place is the simplest solution."
+    },
+    {
+      "id": "storage-ground",
+      "type": "single-choice",
+      "prompt": "Why does ground coffee stale faster than whole beans?",
+      "options": [
+        {
+          "id": "area",
+          "text": "It has much more surface area exposed to air"
+        },
+        {
+          "id": "caffeine",
+          "text": "Grinding adds caffeine"
+        },
+        {
+          "id": "water",
+          "text": "It contains more water"
+        },
+        {
+          "id": "roast",
+          "text": "It is always darker roasted"
+        }
+      ],
+      "answer": "area",
+      "explanation": "Grinding exposes far more surface area, so oxygen and moisture reach the coffee much faster."
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "id": "barista-varieties-regions",
+  "version": "1.0.0",
+  "mode": "test",
+  "title": {
+    "ru-RU": "Сорта и регионы",
+    "en-US": "Varieties and regions"
+  },
+  "description": {
+    "ru-RU": "Разновидности, происхождение и terroir.",
+    "en-US": "Varieties, origin, and terroir."
+  },
+  "tasks": [
+    {
+      "id": "variety-geisha",
+      "type": "single-choice",
+      "prompt": "Geisha is a…",
+      "options": [
+        {
+          "id": "species",
+          "text": "species"
+        },
+        {
+          "id": "variety",
+          "text": "variety of Arabica"
+        },
+        {
+          "id": "process",
+          "text": "processing method"
+        },
+        {
+          "id": "roast",
+          "text": "roast level"
+        }
+      ],
+      "answer": "variety",
+      "explanation": "Geisha is an Arabica variety, not a species or a process."
+    },
+    {
+      "id": "terroir-factors",
+      "type": "multiple-choice",
+      "prompt": "Which factors belong to terroir?",
+      "options": [
+        {
+          "id": "altitude",
+          "text": "Altitude"
+        },
+        {
+          "id": "soil",
+          "text": "Soil"
+        },
+        {
+          "id": "shade",
+          "text": "Shade"
+        },
+        {
+          "id": "roast",
+          "text": "Roast level"
+        }
+      ],
+      "answers": [
+        "altitude",
+        "soil",
+        "shade"
+      ],
+      "explanation": "Terroir covers the growing place. Roast level is a production choice made after harvest."
+    },
+    {
+      "id": "origin-ethiopia",
+      "type": "short-answer",
+      "prompt": "Which country is the birthplace of Arabica?",
+      "accepted": [
+        "ethiopia",
+        "ethiopian"
+      ],
+      "explanation": "Coffea arabica originated in the Ethiopian highlands."
+    },
+    {
+      "id": "label-variety",
+      "type": "single-choice",
+      "prompt": "A bag says “Colombia, Huila, washed, Caturra”. Which part is the variety?",
+      "options": [
+        {
+          "id": "colombia",
+          "text": "Colombia"
+        },
+        {
+          "id": "huila",
+          "text": "Huila"
+        },
+        {
+          "id": "washed",
+          "text": "Washed"
+        },
+        {
+          "id": "caturra",
+          "text": "Caturra"
+        }
+      ],
+      "answer": "caturra",
+      "explanation": "Colombia is the country, Huila is the region, washed is the process, and Caturra is the variety."
+    },
+    {
+      "id": "altitude-effect",
+      "type": "single-choice",
+      "prompt": "What does higher altitude usually do to Arabica?",
+      "options": [
+        {
+          "id": "faster",
+          "text": "It speeds up cherry ripening and lowers acidity."
+        },
+        {
+          "id": "slower",
+          "text": "It slows ripening and can raise acidity and sweetness."
+        },
+        {
+          "id": "caffeine",
+          "text": "It removes caffeine from the bean."
+        },
+        {
+          "id": "roast",
+          "text": "It turns the bean into a dark roast."
+        }
+      ],
+      "answer": "slower",
+      "explanation": "Cooler high-altitude conditions slow maturation, which usually produces denser beans and brighter acidity."
+    }
+  ]
+}

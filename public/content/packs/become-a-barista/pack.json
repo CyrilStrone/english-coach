@@ -1,0 +1,521 @@
+{
+  "schemaVersion": 1,
+  "id": "become-a-barista",
+  "version": "1.0.0",
+  "title": {
+    "ru-RU": "Стань бариста",
+    "en-US": "Become a Barista"
+  },
+  "description": {
+    "ru-RU": "От зерна до чашки: виды кофе, обработка, обжарка, приготовление и дегустация.",
+    "en-US": "From bean to cup: species, processing, roasting, brewing, and tasting."
+  },
+  "language": "en",
+  "tags": [
+    "coffee",
+    "barista",
+    "brewing",
+    "tasting"
+  ],
+  "generation": {
+    "enabled": true,
+    "instructions": "Write for a home barista who wants to understand cause and effect. Use standard specialty-coffee terminology and explain it briefly. Prefer practical, measurable advice (dose, ratio, grind, time, temperature) over trivia. Test how one variable changes the cup, not brand names or prices. Avoid inventing origin claims or health benefits.",
+    "taskTypes": [
+      "single-choice",
+      "multiple-choice",
+      "short-answer",
+      "cloze",
+      "spot-error",
+      "open-response"
+    ]
+  },
+  "groups": [
+    {
+      "id": "Coffee Foundations",
+      "order": 10
+    },
+    {
+      "id": "From Cherry to Bean",
+      "order": 20
+    },
+    {
+      "id": "Brewing",
+      "order": 30
+    },
+    {
+      "id": "Tasting & Setup",
+      "order": 40
+    }
+  ],
+  "levels": [
+    "Beginner",
+    "Intermediate"
+  ],
+  "catalog": [
+    {
+      "id": "coffee-species",
+      "order": 10,
+      "group": "Coffee Foundations",
+      "level": "Beginner",
+      "title": {
+        "ru-RU": "Виды кофе: Arabica, Robusta, Liberica",
+        "en-US": "Coffee species: Arabica, Robusta, Liberica"
+      },
+      "description": {
+        "ru-RU": "Чем виды кофейных растений отличаются по вкусу, кофеину и условиям роста.",
+        "en-US": "How coffee species differ in flavour, caffeine, and growing conditions."
+      },
+      "theory": {
+        "ru-RU": "theory/coffee-species.ru-RU.md",
+        "en-US": "theory/coffee-species.en-US.md"
+      },
+      "testSets": [
+        {
+          "mode": "test",
+          "path": "tests/coffee-species.json"
+        }
+      ],
+      "rules": [
+        {
+          "id": "arabica-vs-robusta",
+          "name": "Arabica vs Robusta",
+          "summary": "Arabica is aromatic and acidic; Robusta is stronger, heavier, and higher in caffeine.",
+          "keyPoints": [
+            "Arabica grows at higher altitudes and usually tastes cleaner and more acidic",
+            "Robusta has roughly twice the caffeine and more body and bitterness",
+            "Liberica is rare, with large beans and a woody, smoky profile"
+          ],
+          "examples": [
+            "An Ethiopian washed Arabica tastes floral and citric.",
+            "A Vietnamese Robusta gives dark chocolate, wood, and a heavy body."
+          ]
+        },
+        {
+          "id": "species-not-variety",
+          "name": "Species, variety, and label",
+          "summary": "Species, variety, origin, and brand are different levels of naming.",
+          "keyPoints": [
+            "Species: Arabica, Robusta, Liberica",
+            "Variety: Bourbon, Typica, Geisha, Caturra",
+            "Origin and process are separate from the variety"
+          ],
+          "examples": [
+            "Geisha is an Arabica variety, not a species.",
+            "Colombia is an origin; Caturra is the variety."
+          ]
+        }
+      ],
+      "promptNotes": [
+        "Keep the species comparison focused on altitude, caffeine, acidity, body, and typical flavour."
+      ],
+      "prompts": {}
+    },
+    {
+      "id": "varieties-regions",
+      "order": 20,
+      "group": "Coffee Foundations",
+      "level": "Beginner",
+      "title": {
+        "ru-RU": "Сорта, разновидности и регионы выращивания",
+        "en-US": "Varieties and growing regions"
+      },
+      "description": {
+        "ru-RU": "Что такое разновидность, сорт и terroir и как читать происхождение на упаковке.",
+        "en-US": "What variety and terroir mean and how to read origin on a bag."
+      },
+      "theory": {
+        "ru-RU": "theory/varieties-regions.ru-RU.md",
+        "en-US": "theory/varieties-regions.en-US.md"
+      },
+      "testSets": [
+        {
+          "mode": "test",
+          "path": "tests/varieties-regions.json"
+        }
+      ],
+      "rules": [
+        {
+          "id": "variety-origin-process",
+          "name": "Variety, origin, process",
+          "summary": "A variety is the plant, origin is where it grew, and process is how the fruit was dried.",
+          "keyPoints": [
+            "Variety names describe the plant: Bourbon, Typica, Geisha, Caturra",
+            "Origin names describe the country, region, or farm",
+            "Process names describe washed, natural, honey, or fermented preparation"
+          ],
+          "examples": [
+            "Kenya, Nyeri, washed, SL28: origin, region, process, variety.",
+            "Geisha is the variety, Panama is the origin, washed is the process."
+          ]
+        },
+        {
+          "id": "terroir-effect",
+          "name": "Terroir",
+          "summary": "Altitude, temperature, soil, shade, and rainfall shift acidity, sweetness, and aroma.",
+          "keyPoints": [
+            "Higher altitude slows cherry maturation and often raises acidity",
+            "Shade and cloud cover change ripening speed and sugar development",
+            "The same variety can taste different in two regions"
+          ],
+          "examples": [
+            "Ethiopian highland coffees often show floral and citric notes.",
+            "Brazilian lower-altitude coffees often show nut and chocolate notes."
+          ]
+        }
+      ],
+      "promptNotes": [
+        "Do not present a variety as a guaranteed flavour. Emphasize that origin, process, and roast also matter."
+      ],
+      "prompts": {}
+    },
+    {
+      "id": "coffee-processing",
+      "order": 30,
+      "group": "From Cherry to Bean",
+      "level": "Beginner",
+      "title": {
+        "ru-RU": "Обработка: washed, natural, honey, анаэробная ферментация",
+        "en-US": "Processing: washed, natural, honey, anaerobic"
+      },
+      "description": {
+        "ru-RU": "Как способ сушки ягоды меняет чистоту, фруктовость и тело чашки.",
+        "en-US": "How drying the cherry changes clarity, fruitiness, and body."
+      },
+      "theory": {
+        "ru-RU": "theory/coffee-processing.ru-RU.md",
+        "en-US": "theory/coffee-processing.en-US.md"
+      },
+      "testSets": [
+        {
+          "mode": "test",
+          "path": "tests/coffee-processing.json"
+        }
+      ],
+      "rules": [
+        {
+          "id": "process-flavour",
+          "name": "Process and flavour",
+          "summary": "Washed coffees are clean and bright; natural coffees are fruitier and heavier; honey sits between.",
+          "keyPoints": [
+            "Washed: fruit removed before drying, clean and consistent",
+            "Natural: whole cherry dried, fruitier and heavier",
+            "Honey: mucilage left on the bean, sweetness and body between washed and natural"
+          ],
+          "examples": [
+            "A washed Kenyan coffee tastes like blackcurrant and citrus.",
+            "A natural Ethiopian coffee tastes like strawberry and blueberry."
+          ]
+        },
+        {
+          "id": "fermentation-control",
+          "name": "Fermentation control",
+          "summary": "Long fermentation adds complexity but risks off-flavours when time and temperature are uncontrolled.",
+          "keyPoints": [
+            "Anaerobic means fermentation with little or no oxygen",
+            "Temperature and duration drive the result",
+            "Over-fermentation can produce vinegar, alcohol, or medicinal notes"
+          ],
+          "examples": [
+            "A controlled anaerobic lot can taste like tropical fruit and spice.",
+            "An uncontrolled ferment can taste like nail polish or rotten fruit."
+          ]
+        }
+      ],
+      "promptNotes": [
+        "Describe processing as a spectrum of flavour outcomes, not as a ranking of quality."
+      ],
+      "prompts": {}
+    },
+    {
+      "id": "coffee-roasting",
+      "order": 40,
+      "group": "From Cherry to Bean",
+      "level": "Beginner",
+      "title": {
+        "ru-RU": "Обжарка: светлая, средняя, тёмная",
+        "en-US": "Roasting: light, medium, dark"
+      },
+      "description": {
+        "ru-RU": "Этапы обжарки, first crack и развитие вкуса от кислотности до горечи.",
+        "en-US": "Roast stages, first crack, and flavour development from acidity to bitterness."
+      },
+      "theory": {
+        "ru-RU": "theory/coffee-roasting.ru-RU.md",
+        "en-US": "theory/coffee-roasting.en-US.md"
+      },
+      "testSets": [
+        {
+          "mode": "test",
+          "path": "tests/coffee-roasting.json"
+        }
+      ],
+      "rules": [
+        {
+          "id": "roast-development",
+          "name": "Roast development",
+          "summary": "Roast level changes acidity, sweetness, body, and how much origin character survives.",
+          "keyPoints": [
+            "Light roast: higher acidity, more origin character, less body",
+            "Medium roast: balanced acidity and sweetness",
+            "Dark roast: lower acidity, more body, bitter and smoky notes"
+          ],
+          "examples": [
+            "A light Ethiopian roast keeps jasmine and bergamot.",
+            "A dark roast turns those notes into dark chocolate and smoke."
+          ]
+        },
+        {
+          "id": "first-crack",
+          "name": "First crack",
+          "summary": "First crack is the audible start of rapid bean expansion, and roast level is judged from there.",
+          "keyPoints": [
+            "First crack happens roughly at 196–205 °C",
+            "Beans expand and moisture escapes with a popping sound",
+            "Development time after first crack shapes sweetness and body"
+          ],
+          "examples": [
+            "A light roast is dropped shortly after first crack.",
+            "A dark roast continues well past first crack into second crack."
+          ]
+        }
+      ],
+      "promptNotes": [
+        "Use bean temperature ranges as approximations, not exact universal rules."
+      ],
+      "prompts": {}
+    },
+    {
+      "id": "brewing-methods",
+      "order": 50,
+      "group": "Brewing",
+      "level": "Beginner",
+      "title": {
+        "ru-RU": "Приготовление: фильтр, эспрессо, турка, френч-пресс, AeroPress",
+        "en-US": "Brewing: filter, espresso, cezve, French press, AeroPress"
+      },
+      "description": {
+        "ru-RU": "Пять способов приготовления и что каждый из них подчёркивает во вкусе.",
+        "en-US": "Five brewing methods and what each one emphasises in the cup."
+      },
+      "theory": {
+        "ru-RU": "theory/brewing-methods.ru-RU.md",
+        "en-US": "theory/brewing-methods.en-US.md"
+      },
+      "testSets": [
+        {
+          "mode": "test",
+          "path": "tests/brewing-methods.json"
+        }
+      ],
+      "rules": [
+        {
+          "id": "method-tradeoffs",
+          "name": "Method trade-offs",
+          "summary": "Filter brewing highlights clarity and acidity; pressure brewing concentrates body and sweetness.",
+          "keyPoints": [
+            "Filter: medium grind, gravity, clean cup",
+            "Espresso: fine grind, pressure, concentrated and syrupy",
+            "Immersion: French press and AeroPress steep the grounds before separating them"
+          ],
+          "examples": [
+            "A V60 shows the floral side of a light roast.",
+            "An espresso turns the same coffee into a sweet, heavy shot."
+          ]
+        },
+        {
+          "id": "recipe-basics",
+          "name": "Recipe basics",
+          "summary": "Every method balances dose, grind, water temperature, and contact time.",
+          "keyPoints": [
+            "A recipe is a starting point, then adjust one variable at a time",
+            "Turkish coffee uses an extra-fine grind",
+            "Espresso needs a fine, consistent grind and fresh beans"
+          ],
+          "examples": [
+            "If a filter brew is sour, grind finer or raise the water temperature.",
+            "If an espresso shot runs too fast, grind finer or increase the dose."
+          ]
+        }
+      ],
+      "promptNotes": [
+        "Compare methods by grind, contact time, pressure, and filtration, not by which is best."
+      ],
+      "prompts": {}
+    },
+    {
+      "id": "extraction-science",
+      "order": 60,
+      "group": "Brewing",
+      "level": "Intermediate",
+      "title": {
+        "ru-RU": "Экстракция, помол, температура, пропорции",
+        "en-US": "Extraction, grind, temperature, ratios"
+      },
+      "description": {
+        "ru-RU": "Как помол, вода и время превращают зерно в сбалансированный напиток.",
+        "en-US": "How grind, water, and time turn a bean into a balanced cup."
+      },
+      "theory": {
+        "ru-RU": "theory/extraction-science.ru-RU.md",
+        "en-US": "theory/extraction-science.en-US.md"
+      },
+      "testSets": [
+        {
+          "mode": "test",
+          "path": "tests/extraction-science.json"
+        }
+      ],
+      "rules": [
+        {
+          "id": "extraction-balance",
+          "name": "Extraction balance",
+          "summary": "Sour and thin means under-extracted; bitter and dry means over-extracted.",
+          "keyPoints": [
+            "Under-extracted: sour, salty, thin, hollow",
+            "Over-extracted: bitter, dry, ashy, astringent",
+            "Balanced: sweet, juicy, clear finish"
+          ],
+          "examples": [
+            "A 20-second espresso shot often tastes sour and thin.",
+            "A 40-second espresso shot often tastes bitter and dry."
+          ]
+        },
+        {
+          "id": "grind-control",
+          "name": "Grind control",
+          "summary": "Finer grind increases extraction; coarser grind slows it down.",
+          "keyPoints": [
+            "Finer particles expose more surface area",
+            "Grind must match the brew method",
+            "A consistent grind matters more than an expensive grinder"
+          ],
+          "examples": [
+            "Turkish coffee needs an extra-fine grind.",
+            "A French press needs a coarse grind."
+          ]
+        }
+      ],
+      "promptNotes": [
+        "Frame extraction as a balance of variables. Avoid claiming one exact recipe works for every coffee."
+      ],
+      "prompts": {}
+    },
+    {
+      "id": "coffee-tasting",
+      "order": 70,
+      "group": "Tasting & Setup",
+      "level": "Intermediate",
+      "title": {
+        "ru-RU": "Дегустация: кислотность, сладость, горечь, тело, аромат",
+        "en-US": "Tasting: acidity, sweetness, bitterness, body, aroma"
+      },
+      "description": {
+        "ru-RU": "Как описывать вкус и проводить каппинг без путаницы в терминах.",
+        "en-US": "How to describe flavour and run a cupping without confusing the terms."
+      },
+      "theory": {
+        "ru-RU": "theory/coffee-tasting.ru-RU.md",
+        "en-US": "theory/coffee-tasting.en-US.md"
+      },
+      "testSets": [
+        {
+          "mode": "test",
+          "path": "tests/coffee-tasting.json"
+        }
+      ],
+      "rules": [
+        {
+          "id": "sensory-vocabulary",
+          "name": "Sensory vocabulary",
+          "summary": "Acidity, sweetness, bitterness, body, and aroma describe separate dimensions.",
+          "keyPoints": [
+            "Acidity is brightness, not sourness or spoilage",
+            "Body is tactile weight, not strength",
+            "Aroma and aftertaste carry most of the perceived flavour"
+          ],
+          "examples": [
+            "A washed Kenyan coffee can be juicy and acidic without being sour.",
+            "A French press coffee can feel heavy without tasting stronger."
+          ]
+        },
+        {
+          "id": "cupping-protocol",
+          "name": "Cupping protocol",
+          "summary": "Cupping compares coffees with the same dose, grind, water, and temperature.",
+          "keyPoints": [
+            "Use the same recipe for every sample",
+            "Slurp to spread the coffee across the palate",
+            "Score aroma, flavour, acidity, sweetness, body, and aftertaste"
+          ],
+          "examples": [
+            "Two washed coffees are cupped side by side at the same strength.",
+            "A defective sample is compared with a clean one to learn the difference."
+          ]
+        }
+      ],
+      "promptNotes": [
+        "Keep tasting vocabulary plain and practical. Distinguish taste, aroma, and mouthfeel."
+      ],
+      "prompts": {}
+    },
+    {
+      "id": "water-gear-storage",
+      "order": 80,
+      "group": "Tasting & Setup",
+      "level": "Intermediate",
+      "title": {
+        "ru-RU": "Вода, оборудование и хранение зерна",
+        "en-US": "Water, equipment, and bean storage"
+      },
+      "description": {
+        "ru-RU": "Почему вода решает вкус, какое оборудование нужно и как сохранить свежесть.",
+        "en-US": "Why water decides flavour, which gear matters, and how to keep beans fresh."
+      },
+      "theory": {
+        "ru-RU": "theory/water-gear-storage.ru-RU.md",
+        "en-US": "theory/water-gear-storage.en-US.md"
+      },
+      "testSets": [
+        {
+          "mode": "test",
+          "path": "tests/water-gear-storage.json"
+        }
+      ],
+      "rules": [
+        {
+          "id": "water-recipe",
+          "name": "Water recipe",
+          "summary": "Coffee is mostly water; hardness, alkalinity, and chlorine change extraction and flavour.",
+          "keyPoints": [
+            "Use fresh, chlorine-free water",
+            "Some calcium and magnesium help extraction",
+            "Very hard water mutes acidity and can taste chalky"
+          ],
+          "examples": [
+            "Distilled water makes a flat, hollow cup.",
+            "Chlorinated tap water makes coffee taste like a swimming pool."
+          ]
+        },
+        {
+          "id": "bean-storage",
+          "name": "Bean storage",
+          "summary": "Store beans sealed, cool, dark, and dry; grind right before brewing.",
+          "keyPoints": [
+            "Air, light, heat, and moisture speed staling",
+            "Whole beans stay fresh longer than ground coffee",
+            "A sealed container is enough for a few weeks"
+          ],
+          "examples": [
+            "A bag with a one-way valve keeps beans fresher than an open jar.",
+            "Pre-ground coffee loses aroma within days."
+          ]
+        }
+      ],
+      "promptNotes": [
+        "Avoid brand recommendations and precise water recipes unless they are generic examples."
+      ],
+      "prompts": {}
+    }
+  ],
+  "prompts": {}
+}

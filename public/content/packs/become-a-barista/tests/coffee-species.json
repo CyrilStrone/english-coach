@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "id": "barista-coffee-species",
+  "version": "1.0.0",
+  "mode": "test",
+  "title": {
+    "ru-RU": "Виды кофе",
+    "en-US": "Coffee species"
+  },
+  "description": {
+    "ru-RU": "Arabica, Robusta и Liberica: caffeine, кислотность, тело и типичные вкусы.",
+    "en-US": "Arabica, Robusta, and Liberica: caffeine, acidity, body, and typical flavours."
+  },
+  "tasks": [
+    {
+      "id": "species-caffeine",
+      "type": "single-choice",
+      "prompt": "Which species usually contains the most caffeine?",
+      "options": [
+        {
+          "id": "arabica",
+          "text": "Arabica"
+        },
+        {
+          "id": "robusta",
+          "text": "Robusta"
+        },
+        {
+          "id": "liberica",
+          "text": "Liberica"
+        },
+        {
+          "id": "geisha",
+          "text": "Geisha"
+        }
+      ],
+      "answer": "robusta",
+      "explanation": "Robusta (Coffea canephora) typically has about 1.7–4% caffeine, roughly twice as much as Arabica."
+    },
+    {
+      "id": "species-arabica-traits",
+      "type": "multiple-choice",
+      "prompt": "Which statements about Arabica are true?",
+      "options": [
+        {
+          "id": "altitude",
+          "text": "It usually grows at higher altitudes than Robusta."
+        },
+        {
+          "id": "caffeine",
+          "text": "It contains more caffeine than Robusta."
+        },
+        {
+          "id": "aroma",
+          "text": "It is valued for acidity and aroma."
+        },
+        {
+          "id": "specialty",
+          "text": "It makes up most specialty coffee."
+        }
+      ],
+      "answers": [
+        "altitude",
+        "aroma",
+        "specialty"
+      ],
+      "explanation": "Arabica grows higher, tastes more acidic and aromatic, and dominates specialty coffee. Its caffeine content is lower than Robusta's."
+    },
+    {
+      "id": "species-liberica",
+      "type": "short-answer",
+      "prompt": "Which species is known for very large beans and a woody, smoky profile?",
+      "accepted": [
+        "liberica",
+        "coffea liberica"
+      ],
+      "explanation": "Liberica is rare and has large, asymmetric beans with a woody, smoky, spicy profile."
+    },
+    {
+      "id": "species-heavy-cup",
+      "type": "single-choice",
+      "prompt": "A coffee tastes heavy, bitter, and low in acidity. Which species is the most likely base?",
+      "options": [
+        {
+          "id": "arabica",
+          "text": "Arabica"
+        },
+        {
+          "id": "robusta",
+          "text": "Robusta"
+        },
+        {
+          "id": "liberica",
+          "text": "Liberica"
+        },
+        {
+          "id": "geisha",
+          "text": "Geisha"
+        }
+      ],
+      "answer": "robusta",
+      "explanation": "Robusta is associated with low acidity, heavy body, and bitter, nutty, or chocolatey notes."
+    },
+    {
+      "id": "species-production",
+      "type": "short-answer",
+      "prompt": "Which species accounts for roughly 60–70% of world coffee production?",
+      "accepted": [
+        "arabica",
+        "coffea arabica"
+      ],
+      "explanation": "Arabica is the most widely produced species, though Robusta is a large and growing part of the market."
+    }
+  ]
+}
