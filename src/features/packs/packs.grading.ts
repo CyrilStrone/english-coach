@@ -19,7 +19,31 @@ function normalize(value: string) {
     .trim()
     .toLowerCase()
     .replace(/\s+/g, ' ')
+    .replace(/\s+([,.;:!?])/g, '$1')
     .replace(/[.!?…]+$/, '');
+}
+
+/**
+ * Short answers often show a sentence with a blank but accept only the missing
+ * fragment. Learners may submit the whole sentence, so rebuild that variant
+ * from the prompt when the prompt can be split around the blank.
+ */
+function completionTemplate(prompt: string) {
+  const match = prompt.match(/_{2,}/);
+  if (!match || match.index === undefined) return null;
+
+  const before = prompt.slice(0, match.index);
+  const after = prompt.slice(match.index + match[0].length);
+  const boundary = Math.max(
+    before.lastIndexOf('. '),
+    before.lastIndexOf('? '),
+    before.lastIndexOf('! '),
+    before.lastIndexOf(': '),
+  );
+  const prefix = (boundary >= 0 ? before.slice(boundary + 2) : before).trim();
+  const suffix = after.replace(/\([^)]*\)/g, '').trim();
+
+  return prefix || suffix ? { prefix, suffix } : null;
 }
 
 export function taskScore(task: TestTask, answer: AnswerValue, evaluation?: Pick<TaskEvaluation, 'score'>) {
@@ -35,7 +59,15 @@ export function taskScore(task: TestTask, answer: AnswerValue, evaluation?: Pick
 
   if (task.type === 'short-answer') {
     const given = typeof answer === 'string' ? normalize(answer) : '';
-    return task.accepted.some((item) => normalize(item) === given) ? 100 : 0;
+    if (task.accepted.some((item) => normalize(item) === given)) return 100;
+
+    const template = completionTemplate(task.prompt);
+    if (template) {
+      const fullSentence = (item: string) => normalize(`${template.prefix} ${item} ${template.suffix}`);
+      return task.accepted.some((item) => fullSentence(item) === given) ? 100 : 0;
+    }
+
+    return 0;
   }
 
   if (task.type === 'cloze') {

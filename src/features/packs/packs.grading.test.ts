@@ -43,6 +43,13 @@ const shortAnswer: TestTask = {
   type: 'short-answer',
 };
 
+const completion: TestTask = {
+  accepted: ["doesn't know", 'does not know'],
+  id: 't8',
+  prompt: 'Complete the sentence with the correct negative form: She ___ (not / know) the answer.',
+  type: 'short-answer',
+};
+
 const spot: TestTask = {
   id: 't4',
   prompt: 'Find the error.',
@@ -85,6 +92,14 @@ describe('taskScore', () => {
     expect(taskScore(task, { b1: 'doesn’t' })).toBe(100);
     expect(taskScore(task, { b1: 'Doesn’t' })).toBe(100);
     expect(taskScore(task, { b1: 'does' })).toBe(0);
+  });
+
+  it('accepts the completed sentence when the task expects only the blank', () => {
+    expect(taskScore(completion, 'She doesn’t know the answer')).toBe(100);
+    expect(taskScore(completion, 'She does not know the answer.')).toBe(100);
+    expect(taskScore(completion, "doesn't know")).toBe(100);
+    expect(taskScore(completion, 'She know the answer')).toBe(0);
+    expect(taskScore(completion, 'She knows the answer')).toBe(0);
   });
 
   it('uses the AI evaluation for open responses', () => {
