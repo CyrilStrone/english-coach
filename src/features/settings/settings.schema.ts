@@ -39,8 +39,6 @@ export const AppSettingsSchema = z.object({
   maxOutputTokens: z.number().int().min(256).max(32000).default(12000),
   supportsStructuredOutputs: z.boolean().default(true),
   rememberApiKey: z.boolean().default(false),
-  /** Per-pack overrides for the language of generated tasks. Empty means the pack default. */
-  taskLanguages: z.record(z.string(), z.string()).default({}),
   lastVerifiedAt: z.string().nullable().default(null),
   createdAt: z.string(),
   updatedAt: z.string(),
@@ -59,7 +57,6 @@ export function createDefaultSettings(now = new Date().toISOString()): AppSettin
     maxOutputTokens: 12000,
     supportsStructuredOutputs: true,
     rememberApiKey: false,
-    taskLanguages: {},
     lastVerifiedAt: null,
     createdAt: now,
     updatedAt: now,

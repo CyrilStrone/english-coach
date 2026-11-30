@@ -22,7 +22,7 @@ import { generatePackTestSet } from '@local/features/packs/pack-ai';
 import { CARD_TASK_TYPES, resolveModeSettings } from '@local/features/packs/packs.modes';
 import type { InstalledTestSet, TestMode, TestSet, TestTaskType } from '@local/features/packs/packs.schema';
 import { TestSetSchema } from '@local/features/packs/packs.schema';
-import { packTheory, resolveTaskLanguage, selectCurrentAttempts } from '@local/features/packs/packs.selectors';
+import { packTheory, selectCurrentAttempts } from '@local/features/packs/packs.selectors';
 import { isApiKeyRequired, toProviderConfig } from '@local/features/settings/settings.utils';
 import { readApiKey } from '@local/features/storage/api-key';
 import { useStorage } from '@local/features/storage/storage.provider';
@@ -203,7 +203,7 @@ export function PageEntry() {
         pack: activePack,
         section: entry,
         taskCount: Number(taskCount) || resolved.taskCount,
-        taskLanguage: resolveTaskLanguage(activePack, appSettings.taskLanguages),
+        taskLanguage: activePack.config.language,
         taskTypes: taskTypes.length > 0 ? taskTypes : resolved.taskTypes,
         theory: theorySection?.markdown ?? stripReviewMarkers(fullTheory),
         theorySection: theorySection ? { id: theorySection.id, title: theorySection.title } : undefined,

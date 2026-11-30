@@ -171,7 +171,7 @@ Rules:
 - Prompts are layered: pack prompts → entry `prompts.generation` → entry mode prompt → `promptNotes`. Add entry-level prompts when a topic needs stricter ambiguity rules.
 - User can add test sets by URL; downloaded pack content must remain replaceable.
 - Catalog entries carry their own group, order, rules, prompts, and validation. Sorting is group order, then entry order, then title.
-- AI/provider and sync settings are global. Each subject can override the generated task language in synced settings; the default is the pack `language`.
+- AI/provider and sync settings are global. Pack language is content, not a user setting: tasks use `language`, explanations and theory use `theoryLanguage`.
 - Do not add a pack-specific condition to a page; extend the pack schema or generic task renderer.
 
 ## UI Rules
@@ -201,7 +201,7 @@ Rules:
 
 - UI supports `ru-RU` and `en-US`, with `ru-RU` as the fallback.
 - Locale files live under `public/locales/ru-RU/` and `public/locales/en-US/`.
-- Pack content does not follow the UI language: theory and metadata use the pack `theoryLanguage`, tasks use the pack `language` with an optional per-subject override.
+- Pack content does not follow the UI language: theory and metadata use the pack `theoryLanguage`, tasks use the pack `language`.
 - AI explanations and grading feedback use the pack `theoryLanguage`.
 - Add keys to both locale files.
 - Do not hardcode Russian or English UI text in components.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { InstalledPackSchema, PackConfigSchema } from './packs.schema';
-import { packTheory, resolveTaskLanguage } from './packs.selectors';
+import { packTheory } from './packs.selectors';
 
 const v1Entry = {
   id: 'entry',
@@ -63,12 +63,5 @@ describe('pack schema v2', () => {
     expect(pack.title).toBe('Пакет');
     expect(pack.theoryLanguage).toBe('ru');
     expect(packTheory(pack, 'entry')).toBe('Русская теория');
-  });
-
-  it('uses the pack task language until the learner overrides it', () => {
-    const pack = installedV1();
-
-    expect(resolveTaskLanguage(pack, {})).toBe('en');
-    expect(resolveTaskLanguage(pack, { pack: 'ru' })).toBe('ru');
   });
 });

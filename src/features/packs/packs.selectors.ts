@@ -36,8 +36,3 @@ export function packTheory(pack: InstalledPack, entryId: string) {
     ''
   );
 }
-
-/** Pack default unless the learner overrides the task language for this subject. */
-export function resolveTaskLanguage(pack: InstalledPack, overrides: Record<string, string> | undefined) {
-  return overrides?.[pack.id] ?? pack.language;
-}

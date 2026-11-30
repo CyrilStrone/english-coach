@@ -269,8 +269,6 @@ export function PageSettings() {
         ...form,
         baseUrl: form.baseUrl.trim().replace(/\/+$/, ''),
         model: form.model.trim(),
-        // Task language overrides are edited on the subjects page, not here.
-        taskLanguages: liveSettings?.taskLanguages ?? form.taskLanguages,
         lastVerifiedAt: connectionDirty ? now : (liveSettings?.lastVerifiedAt ?? now),
         updatedAt: now,
       };

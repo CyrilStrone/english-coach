@@ -188,7 +188,7 @@ public/locales/ru-RU/translation.json
 public/locales/en-US/translation.json
 ```
 
-Pack content is single-language: theory and metadata use `theoryLanguage`, tasks use `language`, and the learner can override the generated task language per subject in the synced settings.
+Pack content is single-language: theory and metadata use `theoryLanguage`, tasks use `language`. Pack language is content, not a user setting.
 
 ## Scoring
 
