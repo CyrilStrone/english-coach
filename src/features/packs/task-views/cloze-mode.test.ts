@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { clozeBankOptions } from './cloze-mode';
+import { clozeBankOptions, placeClozeWord } from './cloze-mode';
 import type { ClozeTask } from './types';
 
 function task(optionSets: string[][]): ClozeTask {
@@ -52,5 +52,29 @@ describe('clozeBankOptions', () => {
         ]),
       ),
     ).toEqual(['work', 'works']);
+  });
+});
+
+describe('placeClozeWord', () => {
+  it('keeps the same word in other blanks when pickers are independent', () => {
+    const values = { b1: 'works', b2: 'starts' };
+
+    expect(placeClozeWord(values, 'b3', 'works', false)).toEqual({
+      b1: 'works',
+      b2: 'starts',
+      b3: 'works',
+    });
+    expect(values).toEqual({ b1: 'works', b2: 'starts' });
+  });
+
+  it('moves a shared-bank word out of the blank that used it', () => {
+    expect(placeClozeWord({ b1: 'works', b2: 'starts' }, 'b3', 'works', true)).toEqual({
+      b2: 'starts',
+      b3: 'works',
+    });
+  });
+
+  it('replaces the previous value in the same blank', () => {
+    expect(placeClozeWord({ b1: 'work' }, 'b1', 'works', false)).toEqual({ b1: 'works' });
   });
 });

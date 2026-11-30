@@ -17,7 +17,7 @@ import { ChevronDown, GripVertical, RotateCcw, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { clozeBankOptions } from './cloze-mode';
+import { clozeBankOptions, placeClozeWord } from './cloze-mode';
 import type { BaseTaskViewProps, ClozeTask } from './types';
 
 type Values = Record<string, string>;
@@ -234,12 +234,7 @@ export function ClozeTaskView({
     const blank = blankById.get(blankId);
     if (!blank || disabled || !blank.options.includes(word)) return;
 
-    const next = { ...values };
-    for (const [id, value] of Object.entries(next)) {
-      if (value === word) delete next[id];
-    }
-    next[blankId] = word;
-    onChange(next);
+    onChange(placeClozeWord(values, blankId, word, Boolean(bank)));
     setSelectedWord(null);
     setAnnouncement(t('placed', { word }));
   };
