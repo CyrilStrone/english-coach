@@ -14,6 +14,8 @@ export function CodeTaskView({ answer, disabled, large, onChange, task }: BaseTa
 
   return (
     <div className='space-y-3'>
+      <p className='text-xs leading-5 text-muted-foreground'>{multiline ? t('codeBlockHint') : t('codeLineHint')}</p>
+
       {task.snippet && <CodeBlock code={task.snippet} language={task.language} />}
 
       {multiline ? (
@@ -43,7 +45,7 @@ export function CodeTaskView({ answer, disabled, large, onChange, task }: BaseTa
           autoCapitalize='off'
           autoComplete='off'
           autoCorrect='off'
-          className={cn('font-mono', large ? 'max-w-2xl text-lg' : 'max-w-xl')}
+          className={cn('font-mono', large && 'text-lg')}
           disabled={disabled}
           onChange={(event) => onChange(event.target.value)}
           placeholder={t('codePlaceholder')}

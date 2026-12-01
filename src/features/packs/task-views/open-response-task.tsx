@@ -17,6 +17,7 @@ export function OpenResponseTaskView({
 
   return (
     <div className='space-y-2'>
+      <p className='text-xs leading-5 text-muted-foreground'>{t('openResponseHint')}</p>
       <Textarea
         className={large ? 'min-h-40 text-base' : undefined}
         disabled={disabled}
@@ -25,13 +26,13 @@ export function OpenResponseTaskView({
         rows={5}
         value={value}
       />
-      <div className='flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground'>
-        <p>{task.rubric}</p>
-        <p className='shrink-0 tabular-nums'>
-          {words}
-          {task.minWords > 0 ? ` / ${task.minWords}` : ''} {t('words')}
-        </p>
-      </div>
+      <p className='text-right text-xs text-muted-foreground tabular-nums'>
+        {words}
+        {task.minWords > 0 ? ` / ${task.minWords}` : ''} {t('words')}
+      </p>
+      <p className='text-xs leading-5 text-muted-foreground'>
+        {t('openResponseGrading')} {t('rubric')}: {task.rubric}
+      </p>
     </div>
   );
 }

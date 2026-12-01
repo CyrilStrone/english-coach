@@ -7,6 +7,7 @@ export const ALL_TASK_TYPES: TestTaskType[] = [
   'cloze',
   'spot-error',
   'open-response',
+  'word-order',
   'code-line',
   'code-block',
 ];

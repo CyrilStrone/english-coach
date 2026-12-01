@@ -73,6 +73,7 @@ export const TestTaskTypeSchema = z.enum([
   'cloze',
   'spot-error',
   'open-response',
+  'word-order',
   'code-line',
   'code-block',
 ]);
@@ -391,6 +392,16 @@ export const SpotErrorTaskSchema = z.object({
   explanation: z.string().optional(),
 });
 
+export const WordOrderTaskSchema = z.object({
+  id: z.string().min(1),
+  type: z.literal('word-order'),
+  prompt: z.string().min(1),
+  /** Shuffled tokens shown in the word bank; multi-word tokens are split by the view. */
+  words: z.array(z.string().min(1)).min(2),
+  accepted: z.array(z.string().min(1)).min(1),
+  explanation: z.string().optional(),
+});
+
 export const OpenResponseTaskSchema = z.object({
   id: z.string().min(1),
   type: z.literal('open-response'),
@@ -406,6 +417,7 @@ export const TestTaskSchema = z.discriminatedUnion('type', [
   ShortAnswerTaskSchema,
   ClozeTaskSchema,
   SpotErrorTaskSchema,
+  WordOrderTaskSchema,
   OpenResponseTaskSchema,
   CodeLineTaskSchema,
   CodeBlockTaskSchema,

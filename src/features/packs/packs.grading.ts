@@ -93,6 +93,12 @@ export function taskScore(task: TestTask, answer: AnswerValue, evaluation?: Pick
     return 0;
   }
 
+  if (task.type === 'word-order') {
+    const given = Array.isArray(answer) ? normalize(answer.join(' ')) : '';
+    if (!given) return 0;
+    return task.accepted.some((item) => normalize(item) === given) ? 100 : 0;
+  }
+
   if (task.type === 'cloze') {
     if (!answer || Array.isArray(answer) || typeof answer === 'string') return 0;
     return task.blanks.every((blank) => normalize(answer[blank.id] ?? '') === normalize(blank.answer)) ? 100 : 0;

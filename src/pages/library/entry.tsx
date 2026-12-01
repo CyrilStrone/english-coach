@@ -141,7 +141,14 @@ export function PageEntry() {
 
   const sectionStats = new Map<
     string,
-    { attempts: number; best: number | null; completed: boolean; pending: InstalledTestSet | undefined; sets: number }
+    {
+      attempts: number;
+      best: number | null;
+      completed: boolean;
+      latest: InstalledTestSet | undefined;
+      pending: InstalledTestSet | undefined;
+      sets: number;
+    }
   >();
   for (const section of sections) {
     const sectionSets = modeSets.filter((set) => set.data.sectionId === section.id);
@@ -151,6 +158,7 @@ export function PageEntry() {
       attempts: sectionAttempts.length,
       best: sectionAttempts.length > 0 ? Math.max(...sectionAttempts.map((attempt) => attempt.score)) : null,
       completed: sectionAttempts.length > 0,
+      latest: sectionSets[0],
       pending,
       sets: sectionSets.length,
     });
@@ -472,32 +480,25 @@ export function PageEntry() {
                           </div>
                           <div className='flex shrink-0 items-center gap-1'>
                             {stats?.pending ? (
-                              <>
-                                <Button asChild size='sm' variant='outline'>
-                                  <Link
-                                    params={{ entryId: entry.id, testSetId: stats.pending.data.id }}
-                                    to='/catalog/$entryId/tests/$testSetId'
-                                  >
-                                    <Play />
-                                    {t('continue')}
-                                  </Link>
-                                </Button>
-                                <Button
-                                  aria-label={t('regenerate')}
-                                  disabled={!providerReady || generating}
-                                  onClick={() => void generate(section)}
-                                  size='icon-sm'
-                                  title={t('regenerate')}
-                                  type='button'
-                                  variant='ghost'
+                              <Button asChild size='sm' variant='outline'>
+                                <Link
+                                  params={{ entryId: entry.id, testSetId: stats.pending.data.id }}
+                                  to='/catalog/$entryId/tests/$testSetId'
                                 >
-                                  {generatingSectionId === section.id ? (
-                                    <LoaderCircle className='animate-spin' />
-                                  ) : (
-                                    <RefreshCw />
-                                  )}
-                                </Button>
-                              </>
+                                  <Play />
+                                  {t('continue')}
+                                </Link>
+                              </Button>
+                            ) : stats?.latest ? (
+                              <Button asChild size='sm' variant='outline'>
+                                <Link
+                                  params={{ entryId: entry.id, testSetId: stats.latest.data.id }}
+                                  to='/catalog/$entryId/tests/$testSetId'
+                                >
+                                  <Play />
+                                  {t('retry')}
+                                </Link>
+                              </Button>
                             ) : (
                               <Button
                                 disabled={!providerReady || generating}
@@ -508,12 +509,27 @@ export function PageEntry() {
                               >
                                 {generatingSectionId === section.id ? (
                                   <LoaderCircle className='animate-spin' />
-                                ) : stats?.completed ? (
-                                  <RefreshCw />
                                 ) : (
                                   <Sparkles />
                                 )}
-                                {stats?.completed ? t('retry') : t('start')}
+                                {t('start')}
+                              </Button>
+                            )}
+                            {Boolean(stats?.sets) && (
+                              <Button
+                                aria-label={t('regenerate')}
+                                disabled={!providerReady || generating}
+                                onClick={() => void generate(section)}
+                                size='icon-sm'
+                                title={t('regenerate')}
+                                type='button'
+                                variant='ghost'
+                              >
+                                {generatingSectionId === section.id ? (
+                                  <LoaderCircle className='animate-spin' />
+                                ) : (
+                                  <RefreshCw />
+                                )}
                               </Button>
                             )}
                             {Boolean(stats?.sets) && (
@@ -589,7 +605,7 @@ export function PageEntry() {
                               params={{ entryId: entry.id, testSetId: set.data.id }}
                               to='/catalog/$entryId/tests/$testSetId'
                             >
-                              {last ? <RefreshCw /> : <Play />}
+                              <Play />
                               {last ? t('retry') : t('continue')}
                             </Link>
                           </Button>

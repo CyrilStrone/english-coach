@@ -13,13 +13,16 @@ export function ShortAnswerTaskView({
   const { t } = useTranslation('translation', { keyPrefix: 'packTest' });
 
   return (
-    <Input
-      autoComplete='off'
-      className={large ? 'max-w-2xl text-lg' : 'max-w-xl'}
-      disabled={disabled}
-      onChange={(event) => onChange(event.target.value)}
-      placeholder={t('answerPlaceholder')}
-      value={typeof answer === 'string' ? answer : ''}
-    />
+    <div className='space-y-2'>
+      <p className='text-xs leading-5 text-muted-foreground'>{t('shortAnswerHint')}</p>
+      <Input
+        autoComplete='off'
+        className={large ? 'text-lg' : undefined}
+        disabled={disabled}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={t('answerPlaceholder')}
+        value={typeof answer === 'string' ? answer : ''}
+      />
+    </div>
   );
 }

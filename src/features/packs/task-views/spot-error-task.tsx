@@ -26,6 +26,7 @@ export function SpotErrorTaskView({
 }: BaseTaskViewProps & { task: SpotErrorTask }) {
   const { t } = useTranslation('translation', { keyPrefix: 'packTest' });
   const selectedIds = Array.isArray(answer) ? answer : [];
+  const singleError = task.segments.filter((segment) => segment.error).length === 1;
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -40,10 +41,10 @@ export function SpotErrorTaskView({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [onEnter]);
 
-  const enterHint = onEnter ? (showResult ? t('enterNext') : t('enterCheck')) : null;
-
   return (
     <div className='space-y-3'>
+      <p className='text-xs leading-5 text-muted-foreground'>{singleError ? t('spotHint') : t('spotHintMultiple')}</p>
+
       <div
         className={cn(
           'whitespace-normal',
@@ -54,6 +55,10 @@ export function SpotErrorTaskView({
           const selected = selectedIds.includes(segment.id);
           const toggle = () => {
             if (disabled) return;
+            if (singleError) {
+              onChange(selected ? [] : [segment.id]);
+              return;
+            }
             onChange(selected ? selectedIds.filter((id) => id !== segment.id) : [...selectedIds, segment.id]);
           };
 
@@ -64,7 +69,7 @@ export function SpotErrorTaskView({
                 aria-disabled={disabled || undefined}
                 aria-pressed={selected}
                 className={cn(
-                  'inline -mx-0.5 cursor-pointer rounded-md border-b-2 px-0.5 text-start font-medium transition-colors [box-decoration-break:clone] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                  'inline -mx-0.5 cursor-pointer rounded-md border-b-2 px-0.5 text-start font-medium transition-colors [box-decoration-break:clone] active:bg-accent/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                   !disabled && 'border-transparent hover:border-primary/40 hover:bg-accent/50',
                   selected && 'border-primary bg-accent/60',
                   showResult && segment.error && 'border-success bg-success/10 text-success',
@@ -88,10 +93,6 @@ export function SpotErrorTaskView({
           );
         })}
       </div>
-      <p className='text-xs text-muted-foreground'>
-        {t('spotHint')}
-        {enterHint ? ` · ${enterHint}` : ''}
-      </p>
     </div>
   );
 }

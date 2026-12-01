@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "english-coach",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "title": "English Coach",
   "description": "Английская грамматика по уровням A1–B1.",
   "language": "en",
@@ -22,7 +22,8 @@
       "short-answer",
       "cloze",
       "spot-error",
-      "open-response"
+      "open-response",
+      "word-order"
     ]
   },
   "groups": [

@@ -12,6 +12,7 @@ export function ChoiceTaskView({
   large,
   onChange,
   onEnter,
+  shortcuts = true,
   showResult,
   task,
 }: BaseTaskViewProps & { task: ChoiceTask }) {
@@ -48,6 +49,11 @@ export function ChoiceTaskView({
 
       if (disabled) return;
 
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
+      if (!shortcuts) return;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+
       const index = Number.parseInt(event.key, 10) - 1;
       const option = options[index];
       if (!option) return;
@@ -64,15 +70,14 @@ export function ChoiceTaskView({
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [disabled, multiple, onChange, onEnter, options, selectedIds]);
+  }, [disabled, multiple, onChange, onEnter, options, selectedIds, shortcuts]);
 
-  const hint = multiple
-    ? t('choiceHintMultiple', { count: options.length })
-    : t('choiceHint', { count: options.length });
-  const enterHint = onEnter ? (showResult ? t('enterNext') : t('enterCheck')) : null;
+  const hint = multiple ? t('chooseAll') : t('chooseOne');
 
   return (
     <div className='space-y-3'>
+      <p className='text-xs leading-5 text-muted-foreground'>{hint}</p>
+
       <div className='grid gap-2 sm:grid-cols-2'>
         {options.map((option, index) => {
           const selected = selectedIds.includes(option.id);
@@ -81,7 +86,7 @@ export function ChoiceTaskView({
           return (
             <button
               className={cn(
-                'flex items-center gap-3 rounded-2xl border bg-card px-4 py-3 text-left text-sm font-medium transition-colors',
+                'flex items-center gap-3 rounded-2xl border bg-card px-4 py-3 text-left text-sm font-medium transition-[color,background-color,border-color,transform] active:scale-[0.99]',
                 large && 'py-4 text-base',
                 !disabled && 'hover:border-primary/40 hover:bg-accent/40',
                 selected && 'border-primary bg-accent/50',
@@ -107,10 +112,6 @@ export function ChoiceTaskView({
           );
         })}
       </div>
-      <p className='text-xs text-muted-foreground'>
-        {hint}
-        {enterHint ? ` · ${enterHint}` : ''}
-      </p>
     </div>
   );
 }

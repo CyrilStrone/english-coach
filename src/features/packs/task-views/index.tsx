@@ -7,6 +7,7 @@ import { OpenResponseTaskView } from './open-response-task';
 import { ShortAnswerTaskView } from './short-answer-task';
 import { SpotErrorTaskView } from './spot-error-task';
 import type { BaseTaskViewProps } from './types';
+import { WordOrderTaskView } from './word-order-task';
 
 export function TaskView({ task, ...props }: BaseTaskViewProps & { task: TestTask }) {
   switch (task.type) {
@@ -17,6 +18,8 @@ export function TaskView({ task, ...props }: BaseTaskViewProps & { task: TestTas
       return <ClozeTaskView {...props} task={task} />;
     case 'spot-error':
       return <SpotErrorTaskView {...props} task={task} />;
+    case 'word-order':
+      return <WordOrderTaskView {...props} task={task} />;
     case 'code-line':
     case 'code-block':
       return <CodeTaskView {...props} task={task} />;

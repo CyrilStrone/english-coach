@@ -31,7 +31,10 @@ function normalize(value: string) {
 const TASK_RULES: Record<TestTask['type'], string> = {
   'single-choice': 'one prompt, 2-5 options, exactly one correct option id in "answer".',
   'multiple-choice': 'one prompt, 2-6 options, one or more correct option ids in "answers".',
-  'short-answer': 'one prompt, 1-4 accepted written answers.',
+  'short-answer':
+    'one prompt and 1-4 accepted written answers. Use it for written transformations such as making a sentence negative or a question, or writing a short sentence; never use it for reordering words.',
+  'word-order':
+    'a prompt asking to put words in the correct order, a shuffled "words" array of tokens, and 1-3 accepted full sentences. The words must be shuffled, not in the answer order.',
   'code-line':
     'one prompt, an optional single-line "snippet" shown as code, a "language" id (python, javascript, bash, sql, ...), and 1-3 accepted answers on one line.',
   'code-block':
@@ -39,7 +42,7 @@ const TASK_RULES: Record<TestTask['type'], string> = {
   cloze:
     'a sentence/text with {{blankId}} placeholders and matching blanks; every blank has its own options and exactly one correct answer. Fill every blank mentally and re-read the completed sentence: the form must agree with its subject in context. The explanation must describe the same form as the answer.',
   'spot-error':
-    'split a short sentence into 3-6 consecutive segments of 1-6 words each, in reading order, keeping punctuation inside segments; mark at least one segment as an error and at least one as correct.',
+    'split a short sentence into 3-6 consecutive segments of 1-6 words each, in reading order, keeping punctuation inside segments; mark exactly one segment as an error and the rest as correct.',
   'open-response': 'one prompt and a clear rubric for grading; no expected answer.',
 };
 
@@ -72,6 +75,10 @@ function validateTask(task: TestTask, section: PackSection) {
 
   if (task.type === 'short-answer') {
     assert(new Set(task.accepted.map(normalize)).size === task.accepted.length, 'Accepted answers must be unique.');
+  }
+
+  if (task.type === 'word-order') {
+    assert(new Set(task.accepted.map(normalize)).size === task.accepted.length, 'Accepted sentences must be unique.');
   }
 
   if (task.type === 'code-line' || task.type === 'code-block') {
@@ -192,6 +199,7 @@ ${input.taskTypes.map((type) => `- "${type}": ${TASK_RULES[type]}`).join('\n')}
 - Do not repeat a task.
 - Keep task ids unique.
 - Rubrics for open-response tasks are in ${languageName(input.explanationLanguage)}.
+- In explanations, refer to options by their 1-based position in the options list (1, 2, 3, ...), never by ids or letters.
 - Explanations are short and in ${languageName(input.explanationLanguage)}.
 `;
 

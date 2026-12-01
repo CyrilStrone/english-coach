@@ -67,6 +67,14 @@ const codeBlock: TestTask = {
   type: 'code-block',
 };
 
+const wordOrder: TestTask = {
+  accepted: ['She usually gets up at seven.', 'Usually she gets up at seven.'],
+  id: 't11',
+  prompt: 'Put the words in the correct order.',
+  type: 'word-order',
+  words: ['usually', 'she', 'at seven', 'gets up'],
+};
+
 const spot: TestTask = {
   id: 't4',
   prompt: 'Find the error.',
@@ -142,5 +150,12 @@ describe('taskScore', () => {
     expect(taskScore(codeBlock, 'def double(x):\n  return x * 2')).toBe(0);
     expect(taskScore(codeBlock, 'def double(x):\nreturn x * 2')).toBe(0);
     expect(taskScore(codeBlock, '')).toBe(0);
+  });
+
+  it('grades word order by the assembled sentence', () => {
+    expect(taskScore(wordOrder, ['She', 'usually', 'gets', 'up', 'at', 'seven'])).toBe(100);
+    expect(taskScore(wordOrder, ['Usually', 'she', 'gets', 'up', 'at', 'seven'])).toBe(100);
+    expect(taskScore(wordOrder, ['She', 'gets', 'up', 'usually', 'at', 'seven'])).toBe(0);
+    expect(taskScore(wordOrder, [])).toBe(0);
   });
 });

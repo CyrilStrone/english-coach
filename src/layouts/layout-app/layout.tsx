@@ -40,7 +40,7 @@ export function LayoutApp() {
 
   useEffect(() => {
     if (!ready || activePack) return;
-    if (pathname === '/subjects' || pathname === '/settings') return;
+    if (pathname === '/subjects' || pathname === '/settings' || pathname === '/task-types') return;
     void navigate({ replace: true, to: '/subjects' });
   }, [activePack, navigate, pathname, ready]);
 

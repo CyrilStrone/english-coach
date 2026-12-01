@@ -40,6 +40,7 @@ import { SyncSettings } from '@local/features/sync/sync-settings';
 import { formatBytes, formatDate } from '@local/lib/utils';
 
 import { useLiveQuery } from '@tanstack/react-db';
+import { Link } from '@tanstack/react-router';
 import {
   CheckCircle2,
   ChevronDown,
@@ -49,6 +50,7 @@ import {
   Eye,
   EyeOff,
   KeyRound,
+  ListChecks,
   LoaderCircle,
   LockKeyhole,
   RefreshCw,
@@ -724,6 +726,13 @@ export function PageSettings() {
                   {tPwa('resetCache')}
                 </Button>
               </div>
+
+              <Button asChild className='w-full justify-start' variant='outline'>
+                <Link to='/task-types'>
+                  <ListChecks />
+                  {t('data.taskTypes')}
+                </Link>
+              </Button>
 
               <AlertDialog>
                 <AlertDialogTrigger asChild>

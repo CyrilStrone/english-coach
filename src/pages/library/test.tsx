@@ -170,7 +170,7 @@ export function PagePackTest() {
   const currentTask = testSet.data.tasks[step];
   const currentAnswered = hasAnswer(currentTask, answers[currentTask.id]);
   const lastStep = step === testSet.data.tasks.length - 1;
-  const large = testSet.data.mode === 'cards';
+  const large = testSet.data.mode !== 'test';
   const progressLabel = sequential
     ? testSet.data.mode === 'cards'
       ? tCards('progress', { current: step + 1, total: testSet.data.tasks.length })
@@ -227,7 +227,11 @@ export function PagePackTest() {
         type: task.type,
         value:
           answers[task.id] ??
-          (task.type === 'cloze' ? {} : task.type === 'multiple-choice' || task.type === 'spot-error' ? [] : ''),
+          (task.type === 'cloze'
+            ? {}
+            : task.type === 'multiple-choice' || task.type === 'spot-error' || task.type === 'word-order'
+              ? []
+              : ''),
       }));
 
       await packAttempts
@@ -336,9 +340,7 @@ export function PagePackTest() {
 
               return (
                 <Card className={cn('relative overflow-hidden', large && 'shadow-sm')} key={task.id}>
-                  {large && (
-                    <div aria-hidden className='surface-grid pointer-events-none absolute inset-0 opacity-40' />
-                  )}
+                  <div aria-hidden className='surface-grid pointer-events-none absolute inset-0 opacity-40' />
                   <CardHeader className='relative'>
                     <CardTitle className={cn('text-base leading-7', large && 'text-lg')}>
                       {large
@@ -353,6 +355,7 @@ export function PagePackTest() {
                       large={large}
                       onChange={(value) => setAnswer(task.id, value)}
                       onEnter={sequential ? primaryAction : undefined}
+                      shortcuts={sequential}
                       showResult={show}
                       task={task}
                     />
@@ -364,16 +367,16 @@ export function PagePackTest() {
                     {show && (
                       <div
                         className={cn(
-                          'flex items-start gap-2 rounded-xl border p-3 text-sm',
+                          'rounded-xl border p-3 text-sm',
                           score >= 60 ? 'border-success/30 bg-success/5' : 'border-destructive/30 bg-destructive/5',
                         )}
                       >
-                        {score >= 60 ? (
-                          <CheckCircle2 className='mt-0.5 size-4 shrink-0 text-success' />
-                        ) : (
-                          <XCircle className='mt-0.5 size-4 shrink-0 text-destructive' />
-                        )}
-                        <div className='min-w-0'>
+                        <div className='flex items-center gap-2'>
+                          {score >= 60 ? (
+                            <CheckCircle2 className='size-4 shrink-0 text-success' />
+                          ) : (
+                            <XCircle className='size-4 shrink-0 text-destructive' />
+                          )}
                           <p className='font-medium'>
                             {task.type === 'open-response'
                               ? t('aiScore', { value: score })
@@ -381,22 +384,22 @@ export function PagePackTest() {
                                 ? t('correct')
                                 : t('incorrect')}
                           </p>
-                          {evaluation?.comment && <p className='mt-1 text-muted-foreground'>{evaluation.comment}</p>}
-                          {task.explanation && <p className='mt-1 text-muted-foreground'>{task.explanation}</p>}
-                          {score < 60 && task.type === 'short-answer' && (
-                            <p className='mt-1 text-muted-foreground'>
-                              {t('accepted', { answers: task.accepted.join(' / ') })}
-                            </p>
-                          )}
-                          {score < 60 && (task.type === 'code-line' || task.type === 'code-block') && (
-                            <div className='mt-2 space-y-2'>
-                              <p className='text-muted-foreground'>{t('acceptedCode')}</p>
-                              {task.accepted.slice(0, 1).map((snippet) => (
-                                <CodeBlock code={snippet} key={snippet} language={task.language} />
-                              ))}
-                            </div>
-                          )}
                         </div>
+                        {evaluation?.comment && <p className='mt-1 text-muted-foreground'>{evaluation.comment}</p>}
+                        {task.explanation && <p className='mt-1 text-muted-foreground'>{task.explanation}</p>}
+                        {score < 60 && task.type === 'short-answer' && (
+                          <p className='mt-1 text-muted-foreground'>
+                            {t('accepted', { answers: task.accepted.join(' / ') })}
+                          </p>
+                        )}
+                        {score < 60 && (task.type === 'code-line' || task.type === 'code-block') && (
+                          <div className='mt-2 space-y-2'>
+                            <p className='text-muted-foreground'>{t('acceptedCode')}</p>
+                            {task.accepted.slice(0, 1).map((snippet) => (
+                              <CodeBlock code={snippet} key={snippet} language={task.language} />
+                            ))}
+                          </div>
+                        )}
                       </div>
                     )}
                   </CardContent>

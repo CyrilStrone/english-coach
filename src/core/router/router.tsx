@@ -77,6 +77,12 @@ export const PageRouteSettings = createRoute({
   path: '/settings',
 });
 
+export const PageRouteTaskTypes = createRoute({
+  getParentRoute: () => LayoutRouteRoot,
+  component: lazyRouteComponent(() => import('@local/pages/task-types'), 'PageTaskTypes'),
+  path: '/task-types',
+});
+
 const LegacyLibraryRoute = createRoute({
   getParentRoute: () => LayoutRouteRoot,
   path: '/library',
@@ -168,6 +174,7 @@ const routeTree = LayoutRouteRoot.addChildren({
   PageRoutePackTest,
   PageRouteProgress,
   PageRouteSettings,
+  PageRouteTaskTypes,
   LegacyTestsRoute,
   LegacyTestRoute,
   LegacyPracticeRoute,

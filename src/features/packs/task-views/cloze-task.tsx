@@ -1,5 +1,3 @@
-import { Badge } from '@local/components/ui/badge';
-import { Button } from '@local/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@local/components/ui/popover';
 import { cn } from '@local/lib/utils';
 
@@ -14,7 +12,7 @@ import {
   useSensor,
   useSensors,
 } from '@dnd-kit/core';
-import { ChevronDown, GripVertical, RotateCcw, X } from 'lucide-react';
+import { ChevronDown, GripVertical, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -258,12 +256,6 @@ export function ClozeTaskView({
     setAnnouncement(t('removed'));
   };
 
-  const reset = () => {
-    onChange({});
-    setSelectedWord(null);
-    setAnnouncement('');
-  };
-
   const onDragEnd = (event: DragEndEvent) => {
     setActiveWord(null);
     const overId = event.over?.id;
@@ -315,23 +307,7 @@ export function ClozeTaskView({
 
   return (
     <div className='space-y-4'>
-      <div className='flex flex-wrap items-center justify-between gap-3'>
-        <div className='flex min-w-0 flex-wrap items-center gap-2'>
-          <Badge variant='outline'>{t('title')}</Badge>
-          <span className='text-xs text-muted-foreground'>{bank ? t('hint') : t('pickHint')}</span>
-        </div>
-        <Button
-          className='shrink-0'
-          disabled={disabled || Object.keys(values).length === 0}
-          onClick={reset}
-          size='sm'
-          type='button'
-          variant='ghost'
-        >
-          <RotateCcw />
-          {t('reset')}
-        </Button>
-      </div>
+      <p className='text-xs leading-5 text-muted-foreground'>{bank ? t('hint') : t('pickHint')}</p>
 
       <DndContext
         onDragCancel={() => setActiveWord(null)}
