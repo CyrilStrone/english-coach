@@ -84,7 +84,7 @@ export function taskScore(task: TestTask, answer: AnswerValue, evaluation?: Pick
     const given = typeof answer === 'string' ? normalize(answer) : '';
     if (task.accepted.some((item) => normalize(item) === given)) return 100;
 
-    const template = completionTemplate(task.prompt);
+    const template = completionTemplate(task.sentence ?? task.prompt);
     if (template) {
       const fullSentence = (item: string) => normalize(`${template.prefix} ${item} ${template.suffix}`);
       return task.accepted.some((item) => fullSentence(item) === given) ? 100 : 0;

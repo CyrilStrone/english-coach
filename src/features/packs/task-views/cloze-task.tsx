@@ -56,7 +56,9 @@ function DraggableWord({
         isDragging && 'opacity-40',
         disabled && 'cursor-default opacity-50',
       )}
-      onClick={onSelect}
+      onClick={() => {
+        if (!disabled) onSelect();
+      }}
       ref={setNodeRef}
       type='button'
     >
@@ -253,6 +255,8 @@ export function ClozeTaskView({
   };
 
   const remove = (blankId: string) => {
+    if (disabled) return;
+
     if (selectedWord) {
       place(blankId, selectedWord.word);
       return;

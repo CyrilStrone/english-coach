@@ -9,6 +9,8 @@ import { SpotErrorTaskView } from './spot-error-task';
 import type { BaseTaskViewProps } from './types';
 import { WordOrderTaskView } from './word-order-task';
 
+export { TaskSentence } from './task-sentence';
+
 export function TaskView({ task, ...props }: BaseTaskViewProps & { task: TestTask }) {
   switch (task.type) {
     case 'single-choice':

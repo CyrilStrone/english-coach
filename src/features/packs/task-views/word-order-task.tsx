@@ -207,6 +207,7 @@ export function WordOrderTaskView({
   const bankById = new Map(bank.map((item) => [item.id, item.word]));
 
   const commit = (next: Token[]) => {
+    if (disabled) return;
     setTokens(next);
     onChange(next.map((token) => token.word));
   };

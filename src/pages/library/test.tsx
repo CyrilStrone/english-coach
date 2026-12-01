@@ -11,7 +11,7 @@ import { evaluateOpenTask } from '@local/features/packs/pack-ai';
 import { taskScore } from '@local/features/packs/packs.grading';
 import type { TaskAnswer, TestTask } from '@local/features/packs/packs.schema';
 import { packTheory } from '@local/features/packs/packs.selectors';
-import { TaskView } from '@local/features/packs/task-views';
+import { TaskSentence, TaskView } from '@local/features/packs/task-views';
 import type { AnswerValue } from '@local/features/packs/task-views/types';
 import { isApiKeyRequired, toProviderConfig } from '@local/features/settings/settings.utils';
 import { readApiKey } from '@local/features/storage/api-key';
@@ -179,6 +179,8 @@ export function PagePackTest() {
   const progressValue = sequential ? Math.round(((step + 1) / testSet.data.tasks.length) * 100) : progress;
 
   const setAnswer = (taskId: string, value: AnswerValue) => {
+    // Controls stay visible after checking or finishing; never let them change a graded answer.
+    if (submitted || (sequential && checked)) return;
     setAnswers((current) => ({ ...current, [taskId]: value }));
   };
 
@@ -349,6 +351,7 @@ export function PagePackTest() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent className='relative space-y-3'>
+                    <TaskSentence large={large} task={task} />
                     <TaskView
                       answer={answer}
                       disabled={submitted || (sequential && checked)}

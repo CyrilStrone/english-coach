@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@local/components/ui/c
 import { Tabs, TabsList, TabsTrigger } from '@local/components/ui/tabs';
 import { taskScore } from '@local/features/packs/packs.grading';
 import type { TestTask } from '@local/features/packs/packs.schema';
-import { TaskView } from '@local/features/packs/task-views';
+import { TaskSentence, TaskView } from '@local/features/packs/task-views';
 import type { AnswerValue } from '@local/features/packs/task-views/types';
 import { cn } from '@local/lib/utils';
 
@@ -30,15 +30,18 @@ import { useTranslation } from 'react-i18next';
 
 const SAMPLES: TestTask[] = [
   {
-    answer: 'b',
-    explanation: 'He, she, it → глагол + -s: she goes.',
+    answer: 'a',
+    explanation:
+      'You (1) используется и для одного человека, и для группы — здесь мы обращаемся к одному учителю. They и We — для нескольких лиц, а с He нужна форма is, поэтому варианты 2, 3 и 4 неверны.',
     id: 'demo-single',
     options: [
-      { id: 'a', text: 'go' },
-      { id: 'b', text: 'goes' },
-      { id: 'c', text: 'going' },
+      { id: 'a', text: 'You' },
+      { id: 'b', text: 'They' },
+      { id: 'c', text: 'We' },
+      { id: 'd', text: 'He' },
     ],
-    prompt: 'She ___ to work every day.',
+    prompt: 'Choose the correct pronoun.',
+    sentence: 'Mrs Brown, ___ are a very good teacher!',
     type: 'single-choice',
   },
   {
@@ -59,7 +62,8 @@ const SAMPLES: TestTask[] = [
     accepted: ["He doesn't drive to work.", 'He does not drive to work.'],
     explanation: 'Отрицание: do/does not + базовая форма.',
     id: 'demo-short',
-    prompt: "Сделай предложение отрицательным: 'He drives to work.'",
+    prompt: 'Сделай предложение отрицательным.',
+    sentence: 'He drives to work.',
     type: 'short-answer',
   },
   {
@@ -155,6 +159,7 @@ function SampleCard({ large, number, task }: { large: boolean; number: number; t
           </CardTitle>
         </CardHeader>
         <CardContent className='relative space-y-3'>
+          <TaskSentence large={large} task={task} />
           <TaskView
             answer={answer}
             disabled={checked}

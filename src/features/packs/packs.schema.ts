@@ -319,6 +319,8 @@ export const SingleChoiceTaskSchema = z.object({
   id: z.string().min(1),
   type: z.literal('single-choice'),
   prompt: z.string().min(1),
+  /** The sentence or question the task is about; prompt stays a short instruction. */
+  sentence: z.string().min(1).optional(),
   options: z.array(TestOptionSchema).min(2),
   answer: z.string().min(1),
   explanation: z.string().optional(),
@@ -328,6 +330,8 @@ export const MultipleChoiceTaskSchema = z.object({
   id: z.string().min(1),
   type: z.literal('multiple-choice'),
   prompt: z.string().min(1),
+  /** The sentence or question the task is about; prompt stays a short instruction. */
+  sentence: z.string().min(1).optional(),
   options: z.array(TestOptionSchema).min(2),
   answers: z.array(z.string().min(1)).min(1),
   explanation: z.string().optional(),
@@ -337,6 +341,8 @@ export const ShortAnswerTaskSchema = z.object({
   id: z.string().min(1),
   type: z.literal('short-answer'),
   prompt: z.string().min(1),
+  /** The sentence the task is about; prompt stays a short instruction. */
+  sentence: z.string().min(1).optional(),
   accepted: z.array(z.string().min(1)).min(1),
   explanation: z.string().optional(),
 });

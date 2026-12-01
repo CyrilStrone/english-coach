@@ -29,10 +29,12 @@ function normalize(value: string) {
 }
 
 const TASK_RULES: Record<TestTask['type'], string> = {
-  'single-choice': 'one prompt, 2-5 options, exactly one correct option id in "answer".',
-  'multiple-choice': 'one prompt, 2-6 options, one or more correct option ids in "answers".',
+  'single-choice':
+    'one short instruction in "prompt"; when the task is about a sentence or question, put it in "sentence" with the gap marked "___" instead of repeating it in "prompt"; 2-5 options, exactly one correct option id in "answer".',
+  'multiple-choice':
+    'one short instruction in "prompt"; when the task is about a sentence or question, put it in "sentence" with the gap marked "___" instead of repeating it in "prompt"; 2-6 options, one or more correct option ids in "answers".',
   'short-answer':
-    'one prompt and 1-4 accepted written answers. Use it for written transformations such as making a sentence negative or a question, or writing a short sentence; never use it for reordering words.',
+    'one short instruction in "prompt"; when the task transforms or completes a sentence, put the sentence in "sentence" instead of repeating it in "prompt"; 1-4 accepted written answers. Use it for written transformations such as making a sentence negative or a question, or writing a short sentence; never use it for reordering words.',
   'word-order':
     'a prompt asking to put words in the correct order, a shuffled "words" array of tokens, and 1-3 accepted full sentences. The words must be shuffled, not in the answer order.',
   'code-line':

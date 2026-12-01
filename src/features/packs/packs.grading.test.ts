@@ -127,6 +127,20 @@ describe('taskScore', () => {
     expect(taskScore(completion, 'She knows the answer')).toBe(0);
   });
 
+  it('rebuilds the completed sentence from a separate sentence field', () => {
+    const split: TestTask = {
+      accepted: ["doesn't know", 'does not know'],
+      id: 't8b',
+      prompt: 'Complete the sentence with the correct negative form.',
+      sentence: 'She ___ (not / know) the answer.',
+      type: 'short-answer',
+    };
+
+    expect(taskScore(split, 'She doesn’t know the answer')).toBe(100);
+    expect(taskScore(split, 'She does not know the answer.')).toBe(100);
+    expect(taskScore(split, "doesn't know")).toBe(100);
+  });
+
   it('uses the AI evaluation for open responses', () => {
     const open: TestTask = {
       id: 't5',
