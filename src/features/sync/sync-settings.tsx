@@ -20,6 +20,7 @@ import { useSync } from '@local/features/sync/sync.provider';
 import { formatDate } from '@local/lib/utils';
 
 import {
+  Bell,
   ChevronDown,
   Cloud,
   Eye,
@@ -591,6 +592,27 @@ export function SyncSettings() {
               title={t('auto.onEvent')}
             />
             {!configValid && <p className='text-xs leading-5 text-muted-foreground'>{t('auto.disabled')}</p>}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className='flex items-center gap-2'>
+              <Bell className='size-4 text-primary' />
+              {t('notifications.title')}
+            </CardTitle>
+            <CardDescription>{t('notifications.description')}</CardDescription>
+          </CardHeader>
+          <CardContent className='space-y-3'>
+            <AutoSyncRow
+              checked={preferences.notifications}
+              disabled={false}
+              hint={t('notifications.hint')}
+              id='sync-notifications'
+              onCheckedChange={(checked) => setPreferences({ notifications: checked })}
+              title={t('notifications.show')}
+            />
+            <p className='text-xs leading-5 text-muted-foreground'>{t('notifications.errors')}</p>
           </CardContent>
         </Card>
 

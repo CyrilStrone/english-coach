@@ -197,7 +197,7 @@ export function ProviderSync({ children }: PropsWithChildren) {
         return;
       }
 
-      const notify = origin !== 'event';
+      const notify = origin !== 'event' && preferencesRef.current.notifications;
 
       runningRef.current = true;
       setSyncing(true);
@@ -309,7 +309,8 @@ export function ProviderSync({ children }: PropsWithChildren) {
 
       runningRef.current = true;
       setSyncing(true);
-      toast.loading(t('syncing'), { id: SYNC_TOAST_ID });
+      const notify = preferencesRef.current.notifications;
+      if (notify) toast.loading(t('syncing'), { id: SYNC_TOAST_ID });
 
       try {
         writeSyncConfig(overrideConfig);
@@ -333,7 +334,7 @@ export function ProviderSync({ children }: PropsWithChildren) {
         await applyData(target.file.data);
         const hash = hashSyncData(target.file.data);
         markSynced(sha, hash, hash);
-        toast.success(t('restored'), { id: SYNC_TOAST_ID });
+        if (notify) toast.success(t('restored'), { id: SYNC_TOAST_ID });
       } catch (reason) {
         toast.dismiss(SYNC_TOAST_ID);
         throw reason;
@@ -452,14 +453,15 @@ export function ProviderSync({ children }: PropsWithChildren) {
     if (!conflict) return;
 
     setSyncing(true);
-    toast.loading(t('syncing'), { id: SYNC_TOAST_ID });
+    const notify = preferencesRef.current.notifications;
+    if (notify) toast.loading(t('syncing'), { id: SYNC_TOAST_ID });
     try {
       await applyData(conflict.remote.file.data);
       const remoteHash = hashSyncData(conflict.remote.file.data);
       markSynced(conflict.remote.sha, remoteHash, remoteHash);
       setConflict(null);
       resumePendingSync();
-      toast.success(t('pulled'), { id: SYNC_TOAST_ID });
+      if (notify) toast.success(t('pulled'), { id: SYNC_TOAST_ID });
     } catch (reason) {
       setConflict(null);
       setError(errorMessage(reason));
@@ -480,7 +482,8 @@ export function ProviderSync({ children }: PropsWithChildren) {
     }
 
     setSyncing(true);
-    toast.loading(t('syncing'), { id: SYNC_TOAST_ID });
+    const notify = preferencesRef.current.notifications;
+    if (notify) toast.loading(t('syncing'), { id: SYNC_TOAST_ID });
     try {
       const file = buildFile(conflict.local);
       let sha: string;
@@ -496,7 +499,7 @@ export function ProviderSync({ children }: PropsWithChildren) {
       markSynced(sha, localHash, localHash);
       setConflict(null);
       resumePendingSync();
-      toast.success(t('pushed'), { id: SYNC_TOAST_ID });
+      if (notify) toast.success(t('pushed'), { id: SYNC_TOAST_ID });
     } catch (reason) {
       setConflict(null);
       setError(

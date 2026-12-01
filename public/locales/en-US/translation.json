@@ -105,6 +105,13 @@
       "disabled": "Connect a repository and token first.",
       "auto": "Auto-sync, when enabled, runs on launch, after installing or updating a pack, adding a test, or finishing an attempt."
     },
+    "notifications": {
+      "title": "Notifications",
+      "description": "Pop-up messages about sync.",
+      "show": "Show notifications",
+      "hint": "Messages about starting, succeeding and restoring a version.",
+      "errors": "Sync errors and conflicts always open in their own dialog."
+    },
     "error": {
       "title": "Sync error",
       "text": "The data could not be synced. Check your connection and GitHub settings.",
@@ -277,6 +284,15 @@
       "structuredOutputs": "Structured outputs",
       "structuredOutputsHint": "Turn off if your provider does not support JSON schema.",
       "noReverify": "These options do not change the provider or model, so no extra check is needed."
+    },
+    "generation": {
+      "title": "Generation",
+      "description": "How the wait looks while AI builds a test set.",
+      "overlay": "Full-screen loading",
+      "overlayHint": "Show a full-screen animation while AI builds a test set. You can close it; generation keeps running.",
+      "loading": "Generating a test set",
+      "loadingHint": "Usually takes 10–30 seconds. You can close this window; generation keeps running.",
+      "close": "Close"
     },
     "security": {
       "title": "Security",

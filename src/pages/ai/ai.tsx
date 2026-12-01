@@ -25,6 +25,7 @@ import { listProviderModels, testProviderConnection } from '@local/features/ai/a
 import { type AiErrorCode, AiServiceError, asAiErrorCode } from '@local/features/ai/ai.errors';
 import { ModelCombobox } from '@local/features/ai/model-combobox';
 import { AppearanceSettings } from '@local/features/appearance/appearance-settings';
+import { readUiPreferences, writeUiPreferences } from '@local/features/preferences/preferences.storage';
 import {
   type AppSettings,
   createDefaultSettings,
@@ -102,6 +103,7 @@ export function PageSettings() {
   const [modelState, setModelState] = useState<ModelState>({ status: 'idle' });
   const [storageSize, setStorageSize] = useState<number | null>(null);
   const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [uiPreferences, setUiPreferences] = useState(readUiPreferences);
   const pwa = usePWA(['resetAppCache']);
 
   useEffect(() => {
@@ -158,6 +160,10 @@ export function PageSettings() {
 
   const patchPreferences = (values: Partial<AppSettings>) => {
     setForm((current) => (current ? { ...current, ...values } : current));
+  };
+
+  const setGenerationOverlay = (value: boolean) => {
+    setUiPreferences(writeUiPreferences({ generationOverlay: value }));
   };
 
   const handlePresetChange = (preset: ProviderPreset) => {
@@ -671,6 +677,29 @@ export function PageSettings() {
                       </span>
                     )}
                     <span className='ml-auto text-xs text-muted-foreground'>{preset.label}</span>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className='flex items-center gap-2'>
+                    <LoaderCircle className='size-4 text-primary' />
+                    {t('generation.title')}
+                  </CardTitle>
+                  <CardDescription>{t('generation.description')}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className='flex items-start justify-between gap-4 rounded-xl border p-4'>
+                    <div className='space-y-0.5'>
+                      <Label htmlFor='generation-overlay'>{t('generation.overlay')}</Label>
+                      <p className='text-xs leading-5 text-muted-foreground'>{t('generation.overlayHint')}</p>
+                    </div>
+                    <Switch
+                      checked={uiPreferences.generationOverlay}
+                      id='generation-overlay'
+                      onCheckedChange={setGenerationOverlay}
+                    />
                   </div>
                 </CardContent>
               </Card>

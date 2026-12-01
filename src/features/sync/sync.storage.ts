@@ -31,6 +31,7 @@ const DEFAULT_CONFIG: SyncConfig = {
 const DEFAULT_PREFERENCES: SyncPreferences = {
   autoOnLaunch: false,
   autoOnEvent: false,
+  notifications: false,
 };
 
 export function readSyncConfig(): SyncConfig {

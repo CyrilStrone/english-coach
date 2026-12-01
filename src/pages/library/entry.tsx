@@ -18,11 +18,13 @@ import { Label } from '@local/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@local/components/ui/select';
 import { Tabs, TabsList, TabsTrigger } from '@local/components/ui/tabs';
 import { type AiErrorCode, AiServiceError, asAiErrorCode } from '@local/features/ai/ai.errors';
+import { GenerationOverlay } from '@local/features/ai/generation-overlay';
 import { generatePackTestSet } from '@local/features/packs/pack-ai';
 import { CARD_TASK_TYPES, resolveModeSettings } from '@local/features/packs/packs.modes';
 import type { InstalledTestSet, TestMode, TestSet, TestTaskType } from '@local/features/packs/packs.schema';
 import { TestSetSchema } from '@local/features/packs/packs.schema';
 import { packTheory, selectCurrentAttempts } from '@local/features/packs/packs.selectors';
+import { readUiPreferences } from '@local/features/preferences/preferences.storage';
 import { isApiKeyRequired, toProviderConfig } from '@local/features/settings/settings.utils';
 import { readApiKey } from '@local/features/storage/api-key';
 import { useStorage } from '@local/features/storage/storage.provider';
@@ -77,6 +79,8 @@ export function PageEntry() {
   const [generating, setGenerating] = useState(false);
   const [generatingSectionId, setGeneratingSectionId] = useState<string | null>(null);
   const [generationError, setGenerationError] = useState<AiErrorCode | null>(null);
+  const [overlayClosed, setOverlayClosed] = useState(false);
+  const [overlayEnabled, setOverlayEnabled] = useState(false);
   const [addMode, setAddMode] = useState<TestMode>(mode);
   const [addUrl, setAddUrl] = useState('');
   const [adding, setAdding] = useState(false);
@@ -201,6 +205,8 @@ export function PageEntry() {
     setGenerating(true);
     setGeneratingSectionId(section?.id ?? 'summary');
     setGenerationError(null);
+    setOverlayEnabled(readUiPreferences().generationOverlay);
+    setOverlayClosed(false);
     try {
       const resolved = resolveModeSettings(activePack, entry, mode);
       const theorySection = mode === 'theory-review' ? section : undefined;
@@ -802,6 +808,8 @@ export function PageEntry() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {generating && overlayEnabled && !overlayClosed && <GenerationOverlay onClose={() => setOverlayClosed(true)} />}
     </div>
   );
 }

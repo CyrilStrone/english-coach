@@ -53,6 +53,7 @@ export const SyncConfigSchema = z.object({
 export const SyncPreferencesSchema = z.object({
   autoOnLaunch: z.boolean().default(false),
   autoOnEvent: z.boolean().default(false),
+  notifications: z.boolean().default(false),
 });
 
 export const SyncStateSchema = z.object({
