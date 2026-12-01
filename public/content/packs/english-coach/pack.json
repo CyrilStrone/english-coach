@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "english-coach",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "title": "English Coach",
   "description": "Английская грамматика по уровням A1–B1.",
   "language": "en",
@@ -344,6 +344,101 @@
         "Use everyday A1 nouns: bag, phone, car, house, dog, book, sister, brother.",
         "Distractors must be wrong for the specific owner, for example his/her or our/their.",
         "Keep sentences short and concrete."
+      ],
+      "validation": {
+        "cloze": {
+          "optionGroups": []
+        }
+      },
+      "group": "A1",
+      "prompts": {}
+    },
+    {
+      "id": "possessive-pronouns",
+      "order": 45,
+      "title": "Possessive Pronouns",
+      "description": "mine, yours, his, hers, ours, theirs — когда предмет уже понятен и существительное не повторяют.",
+      "rules": [
+        {
+          "id": "possessive-pronouns-set",
+          "name": "mine, yours, his, hers, ours, theirs",
+          "summary": "A possessive pronoun replaces a possessive adjective and its noun; the noun is not repeated.",
+          "keyPoints": [
+            "I → mine, you → yours",
+            "he → his, she → hers",
+            "we → ours, they → theirs",
+            "no noun after the possessive pronoun"
+          ],
+          "examples": [
+            "This book is mine.",
+            "Your phone is new, and mine is old.",
+            "Her car is red, and his is blue.",
+            "Their house is big, and ours is small."
+          ]
+        },
+        {
+          "id": "possessive-pronouns-vs-adjectives",
+          "name": "my or mine",
+          "summary": "A possessive adjective needs a noun; a possessive pronoun stands alone.",
+          "keyPoints": [
+            "my book / your book",
+            "mine / yours without a noun",
+            "not mine book",
+            "the possessive pronoun can be the subject or the object"
+          ],
+          "examples": [
+            "This is my book. — This book is mine.",
+            "Is this your pen? — Yes, it is mine.",
+            "Mine is the blue one.",
+            "I like yours more than mine."
+          ]
+        },
+        {
+          "id": "possessive-pronouns-forms",
+          "name": "hers and theirs",
+          "summary": "His does not change, hers and theirs take -s, and its has no apostrophe.",
+          "keyPoints": [
+            "his = his, never his's",
+            "her → hers, their → theirs",
+            "its = possessive; it's = it is",
+            "its is almost never used on its own"
+          ],
+          "examples": [
+            "The bag is hers.",
+            "The children have their books, and the teacher has hers.",
+            "That house is theirs.",
+            "The dog wags its tail."
+          ]
+        },
+        {
+          "id": "possessive-pronouns-of",
+          "name": "a friend of mine",
+          "summary": "Use of + possessive pronoun after a noun to talk about one of several things.",
+          "keyPoints": [
+            "a friend of mine / a friend of yours",
+            "a colleague of ours",
+            "not a friend of me",
+            "a photo of theirs"
+          ],
+          "examples": [
+            "She is a friend of mine.",
+            "Is he a colleague of yours?",
+            "This is a photo of ours.",
+            "A neighbour of theirs helped them."
+          ]
+        }
+      ],
+      "theory": "theory/possessive-pronouns.ru-RU.md",
+      "testSets": [],
+      "promptNotes": [
+        "Cloze blanks must ask for a possessive pronoun only.",
+        "Never create a blank where a noun follows: this is ___ book must be my, not mine.",
+        "Make the owner clear so his and hers have exactly one correct answer.",
+        "Test the contrast my book / mine and her car / hers across the set.",
+        "Keep his unchanged and never use his's; use hers and theirs with -s.",
+        "Contrast its with it's in explanations, not as a blank.",
+        "Use everyday A1 objects and situations: book, phone, car, bag, house, dog.",
+        "Distractors must be wrong for the specific owner or for the adjective/pronoun choice."
       ],
       "validation": {
         "cloze": {
