@@ -107,9 +107,9 @@
     },
     "notifications": {
       "title": "Notifications",
-      "description": "Pop-up messages about sync.",
+      "description": "Pop-up messages about sync, test sets and generation.",
       "show": "Show notifications",
-      "hint": "Messages about starting, succeeding and restoring a version.",
+      "hint": "Messages about sync, test sets and building a set.",
       "errors": "Sync errors and conflicts always open in their own dialog."
     },
     "error": {

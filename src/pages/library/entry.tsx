@@ -29,6 +29,7 @@ import { isApiKeyRequired, toProviderConfig } from '@local/features/settings/set
 import { readApiKey } from '@local/features/storage/api-key';
 import { useStorage } from '@local/features/storage/storage.provider';
 import { useSubject } from '@local/features/subjects/subject.provider';
+import { readSyncPreferences } from '@local/features/sync/sync.storage';
 import {
   parseTheorySections,
   stripPracticeSections,
@@ -207,6 +208,7 @@ export function PageEntry() {
     setGenerationError(null);
     setOverlayEnabled(readUiPreferences().generationOverlay);
     setOverlayClosed(false);
+    const notifications = readSyncPreferences().notifications;
     try {
       const resolved = resolveModeSettings(activePack, entry, mode);
       const theorySection = mode === 'theory-review' ? section : undefined;
@@ -234,16 +236,18 @@ export function PageEntry() {
           version: data.version,
         })
         .when('settled');
-      toast.success(t('generated', { mode: t(`modes.${mode}`) }));
+      if (notifications) toast.success(t('generated', { mode: t(`modes.${mode}`) }));
       void navigate({
         params: { entryId: entry.id, testSetId: data.id },
         to: '/catalog/$entryId/tests/$testSetId',
       });
     } catch (reason) {
       setGenerationError(asAiErrorCode(reason instanceof AiServiceError ? reason.code : 'unknown'));
-      toast.error(tCommon('error'), {
-        description: reason instanceof Error ? reason.message : String(reason),
-      });
+      if (notifications) {
+        toast.error(tCommon('error'), {
+          description: reason instanceof Error ? reason.message : String(reason),
+        });
+      }
     } finally {
       setGenerating(false);
       setGeneratingSectionId(null);
@@ -268,7 +272,7 @@ export function PageEntry() {
         })
         .when('settled');
       setAddUrl('');
-      toast.success(t('testAdded'));
+      if (readSyncPreferences().notifications) toast.success(t('testAdded'));
     } catch (reason) {
       toast.error(tCommon('error'), {
         description: reason instanceof Error ? reason.message : String(reason),
@@ -286,7 +290,7 @@ export function PageEntry() {
       if (relatedAttempts.length > 0) {
         await packAttempts.delete(relatedAttempts.map((attempt) => attempt.id)).when('settled');
       }
-      toast.success(t('setDeleted'));
+      if (readSyncPreferences().notifications) toast.success(t('setDeleted'));
     } catch (reason) {
       toast.error(tCommon('error'), {
         description: reason instanceof Error ? reason.message : String(reason),
@@ -307,7 +311,7 @@ export function PageEntry() {
         await packAttempts.delete(relatedAttempts.map((attempt) => attempt.id)).when('settled');
       }
       await packTestSets.delete(keys).when('settled');
-      toast.success(t('sectionDeleted'));
+      if (readSyncPreferences().notifications) toast.success(t('sectionDeleted'));
     } catch (reason) {
       toast.error(tCommon('error'), {
         description: reason instanceof Error ? reason.message : String(reason),
