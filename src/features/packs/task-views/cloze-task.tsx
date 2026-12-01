@@ -16,7 +16,7 @@ import { ChevronDown, GripVertical, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { clozeBankOptions, placeClozeWord } from './cloze-mode';
+import { type ClozeBankWord, clozeBankOptions, placeClozeWord } from './cloze-mode';
 import type { BaseTaskViewProps, ClozeTask } from './types';
 
 type Values = Record<string, string>;
@@ -38,11 +38,11 @@ function DraggableWord({
   disabled: boolean;
   onSelect: () => void;
   selected: boolean;
-  word: string;
+  word: ClozeBankWord;
 }) {
   const { attributes, isDragging, listeners, setNodeRef } = useDraggable({
     disabled,
-    id: word,
+    id: word.id,
   });
 
   return (
@@ -61,7 +61,7 @@ function DraggableWord({
       type='button'
     >
       <GripVertical className='size-3.5 text-muted-foreground' />
-      {word}
+      {word.word}
     </button>
   );
 }
@@ -220,9 +220,9 @@ export function ClozeTaskView({
   const { t } = useTranslation('translation', { keyPrefix: 'test.cloze' });
   const values = readValues(answer);
   const bank = clozeBankOptions(task);
-  const [activeWord, setActiveWord] = useState<string | null>(null);
+  const [activeWord, setActiveWord] = useState<ClozeBankWord | null>(null);
   const [announcement, setAnnouncement] = useState('');
-  const [selectedWord, setSelectedWord] = useState<string | null>(null);
+  const [selectedWord, setSelectedWord] = useState<ClozeBankWord | null>(null);
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
     // A short press-and-hold starts a drag on touch; a tap stays a tap.
@@ -230,21 +230,31 @@ export function ClozeTaskView({
   );
   const blankById = new Map(task.blanks.map((blank) => [blank.id, blank]));
   const blankNumber = new Map(task.blanks.map((blank, index) => [blank.id, index + 1]));
-  const usedWords = new Set(Object.values(values));
-  const unusedWords = bank?.filter((word) => !usedWords.has(word)) ?? [];
+  const usedCounts = new Map<string, number>();
+  for (const value of Object.values(values)) usedCounts.set(value, (usedCounts.get(value) ?? 0) + 1);
+  const remainingCopies = new Map(usedCounts);
+  const unusedWords =
+    bank?.filter((entry) => {
+      const remaining = remainingCopies.get(entry.word) ?? 0;
+      if (remaining === 0) return true;
+      remainingCopies.set(entry.word, remaining - 1);
+      return false;
+    }) ?? [];
+
+  const copiesOf = (word: string) => (bank ? bank.filter((entry) => entry.word === word).length : null);
 
   const place = (blankId: string, word: string) => {
     const blank = blankById.get(blankId);
     if (!blank || disabled || !blank.options.includes(word)) return;
 
-    onChange(placeClozeWord(values, blankId, word, Boolean(bank)));
+    onChange(placeClozeWord(values, blankId, word, copiesOf(word)));
     setSelectedWord(null);
     setAnnouncement(t('placed', { word }));
   };
 
   const remove = (blankId: string) => {
     if (selectedWord) {
-      place(blankId, selectedWord);
+      place(blankId, selectedWord.word);
       return;
     }
 
@@ -256,12 +266,14 @@ export function ClozeTaskView({
     setAnnouncement(t('removed'));
   };
 
+  const bankWord = (id: unknown) => bank?.find((entry) => entry.id === id) ?? null;
+
   const onDragEnd = (event: DragEndEvent) => {
     setActiveWord(null);
     const overId = event.over?.id;
-    const word = event.active.id;
-    if (typeof overId === 'string' && typeof word === 'string') {
-      place(overId, word);
+    const word = bankWord(event.active.id);
+    if (typeof overId === 'string' && word) {
+      place(overId, word.word);
     }
   };
 
@@ -312,7 +324,7 @@ export function ClozeTaskView({
       <DndContext
         onDragCancel={() => setActiveWord(null)}
         onDragEnd={onDragEnd}
-        onDragStart={(event) => setActiveWord(String(event.active.id))}
+        onDragStart={(event) => setActiveWord(bankWord(event.active.id))}
         sensors={sensors}
       >
         {bank && (
@@ -323,9 +335,9 @@ export function ClozeTaskView({
                 {unusedWords.map((word) => (
                   <DraggableWord
                     disabled={disabled}
-                    key={word}
-                    onSelect={() => setSelectedWord((current) => (current === word ? null : word))}
-                    selected={selectedWord === word}
+                    key={word.id}
+                    onSelect={() => setSelectedWord((current) => (current?.id === word.id ? null : word))}
+                    selected={selectedWord?.id === word.id}
                     word={word}
                   />
                 ))}
@@ -353,7 +365,7 @@ export function ClozeTaskView({
           {activeWord ? (
             <div className='pointer-events-none inline-flex items-center gap-1.5 rounded-lg border bg-card px-3 py-1.5 text-sm font-medium shadow-lg'>
               <GripVertical className='size-3.5 text-muted-foreground' />
-              {activeWord}
+              {activeWord.word}
             </div>
           ) : null}
         </DragOverlay>
@@ -364,7 +376,7 @@ export function ClozeTaskView({
       </p>
       {selectedWord && (
         <p className='text-xs text-primary'>
-          {t('selected', { word: selectedWord })} · {t('clickHint')}
+          {t('selected', { word: selectedWord.word })} · {t('clickHint')}
         </p>
       )}
     </div>
