@@ -41,6 +41,11 @@ function hasAnswer(task: TestTask, answer: AnswerValue | undefined) {
   return typeof answer === 'string' && answer.trim().length > 0;
 }
 
+/** The bottom navigation and the tight layout hide the actions on phones and tablets, so only scroll there. */
+function isCompactViewport() {
+  return window.matchMedia('(max-width: 1023px)').matches;
+}
+
 /** Top inset the run bar sticks to, read from its CSS instead of assuming a header size. */
 function stickyInset(bar: HTMLElement) {
   const sticky = bar.firstElementChild as HTMLElement | null;
@@ -84,6 +89,7 @@ export function PagePackTest() {
   const [runInset, setRunInset] = useState(0);
   const startedAt = useRef(new Date().toISOString());
   const resultRef = useRef<HTMLDivElement | null>(null);
+  const actionRef = useRef<HTMLDivElement | null>(null);
   const runBarRef = useRef<HTMLDivElement | null>(null);
   useRunActivity(!submitted);
   const sequential = testSet ? testSet.data.mode !== 'test' : false;
@@ -120,10 +126,16 @@ export function PagePackTest() {
   }, [testSet?.key]);
 
   useEffect(() => {
-    if (!submitted) return;
+    if (!submitted || !isCompactViewport()) return;
     // Only move if the result is actually out of view.
     resultRef.current?.scrollIntoView({ behavior: 'instant', block: 'nearest' });
   }, [submitted]);
+
+  useEffect(() => {
+    if (!checked || submitted || !isCompactViewport()) return;
+    // The verdict block grows the card and can push the next action below the fold.
+    actionRef.current?.scrollIntoView({ behavior: 'instant', block: 'nearest' });
+  }, [checked, submitted]);
 
   const theory = pack && testSet ? packTheory(pack, testSet.entryId) : '';
 
@@ -413,7 +425,7 @@ export function PagePackTest() {
         </div>
 
         {submitted && result ? (
-          <Card className='scroll-mt-24 scroll-mb-24 border-primary/30 bg-accent/20' ref={resultRef}>
+          <Card className='scroll-mt-24 scroll-mb-28 border-primary/30 bg-accent/20' ref={resultRef}>
             <CardContent className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
               <div>
                 <p className='text-lg font-semibold'>{t('score', { value: result.score })}</p>
@@ -438,34 +450,38 @@ export function PagePackTest() {
               </div>
             </CardContent>
           </Card>
-        ) : sequential ? (
-          !checked ? (
-            <Button className='w-full' disabled={!currentAnswered} onClick={() => setChecked(true)} size='lg'>
-              {t('check')}
-            </Button>
-          ) : lastStep ? (
-            <Button className='w-full' disabled={grading} onClick={() => void submit()} size='lg'>
-              {grading ? <LoaderCircle className='animate-spin' /> : null}
-              {grading ? t('grading') : t('finish')}
-            </Button>
-          ) : (
-            <Button
-              className='w-full'
-              onClick={() => {
-                setStep((value) => value + 1);
-                setChecked(false);
-                scrollToRunBar(runBarRef.current);
-              }}
-              size='lg'
-            >
-              {t('next')}
-            </Button>
-          )
         ) : (
-          <Button className='w-full' disabled={answered === 0 || grading} onClick={() => void submit()} size='lg'>
-            {grading ? <LoaderCircle className='animate-spin' /> : null}
-            {grading ? t('grading') : t('submit')}
-          </Button>
+          <div className='scroll-mb-28' ref={actionRef}>
+            {sequential ? (
+              !checked ? (
+                <Button className='w-full' disabled={!currentAnswered} onClick={() => setChecked(true)} size='lg'>
+                  {t('check')}
+                </Button>
+              ) : lastStep ? (
+                <Button className='w-full' disabled={grading} onClick={() => void submit()} size='lg'>
+                  {grading ? <LoaderCircle className='animate-spin' /> : null}
+                  {grading ? t('grading') : t('finish')}
+                </Button>
+              ) : (
+                <Button
+                  className='w-full'
+                  onClick={() => {
+                    setStep((value) => value + 1);
+                    setChecked(false);
+                    scrollToRunBar(runBarRef.current);
+                  }}
+                  size='lg'
+                >
+                  {t('next')}
+                </Button>
+              )
+            ) : (
+              <Button className='w-full' disabled={answered === 0 || grading} onClick={() => void submit()} size='lg'>
+                {grading ? <LoaderCircle className='animate-spin' /> : null}
+                {grading ? t('grading') : t('submit')}
+              </Button>
+            )}
+          </div>
         )}
       </div>
     </div>
