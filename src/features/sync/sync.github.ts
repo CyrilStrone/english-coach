@@ -46,7 +46,10 @@ function errorMessage(payload: unknown, fallback: string) {
 
 export async function ensurePrivateRepo(config: SyncConfig) {
   const repo = config.repo.trim().replace(/^\/+|\/+$/g, '');
-  const response = await fetch(`https://api.github.com/repos/${repo}`, { headers: headers(config.token) });
+  const response = await fetch(`https://api.github.com/repos/${repo}`, {
+    cache: 'no-store',
+    headers: headers(config.token),
+  });
 
   if (!response.ok) {
     const payload = await response.json().catch(() => null);
@@ -77,7 +80,7 @@ export interface RemoteSyncCommit {
 export async function listRemoteCommits(config: SyncConfig, limit = 30): Promise<RemoteSyncCommit[]> {
   const branch = config.branch.trim() || 'main';
   const url = `https://api.github.com/repos/${repoName(config)}/commits?path=${encodeURIComponent(repoPath(config))}&sha=${encodeURIComponent(branch)}&per_page=${limit}`;
-  const response = await fetch(url, { headers: headers(config.token) });
+  const response = await fetch(url, { cache: 'no-store', headers: headers(config.token) });
 
   if (response.status === 404 || response.status === 409) return [];
 
@@ -107,7 +110,7 @@ export async function listRemoteCommits(config: SyncConfig, limit = 30): Promise
 export async function listPrivateRepos(token: string): Promise<GitHubRepoSummary[]> {
   const response = await fetch(
     'https://api.github.com/user/repos?per_page=100&sort=updated&affiliation=owner,collaborator,organization_member',
-    { headers: headers(token) },
+    { cache: 'no-store', headers: headers(token) },
   );
   if (!response.ok) {
     const payload = await response.json().catch(() => null);
@@ -130,6 +133,7 @@ export async function listPrivateRepos(token: string): Promise<GitHubRepoSummary
 export async function listBranches(config: SyncConfig): Promise<string[]> {
   const repo = config.repo.trim().replace(/^\/+|\/+$/g, '');
   const response = await fetch(`https://api.github.com/repos/${repo}/branches?per_page=100`, {
+    cache: 'no-store',
     headers: headers(config.token),
   });
   if (response.status === 404 || response.status === 409) return [];
@@ -144,7 +148,7 @@ export async function listBranches(config: SyncConfig): Promise<string[]> {
 
 export async function readRemoteFileAt(config: SyncConfig, ref: string): Promise<RemoteSyncFile | null> {
   const url = `${fileUrl(config)}?ref=${encodeURIComponent(ref)}`;
-  const response = await fetch(url, { headers: headers(config.token) });
+  const response = await fetch(url, { cache: 'no-store', headers: headers(config.token) });
 
   if (response.status === 404) return null;
 
@@ -187,6 +191,7 @@ export async function writeRemoteFile(config: SyncConfig, file: unknown, sha?: s
 
     const response = await fetch(fileUrl(config), {
       body: JSON.stringify(body),
+      cache: 'no-store',
       headers: headers(config.token),
       method: 'PUT',
     });
