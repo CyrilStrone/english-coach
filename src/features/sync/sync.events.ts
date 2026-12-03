@@ -1,4 +1,4 @@
-export type SyncCollection = 'packs' | 'packTestSets' | 'packAttempts';
+export type SyncCollection = 'packs' | 'packTestSets' | 'packAttempts' | 'practiceSessions';
 
 export interface SyncChangeLike {
   type: 'insert' | 'update' | 'delete';

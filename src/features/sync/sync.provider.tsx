@@ -6,6 +6,7 @@ import {
   InstalledTestSetSchema,
   PackAttemptSchema,
 } from '@local/features/packs/packs.schema';
+import { PracticeSessionSchema } from '@local/features/practice/practice.schema';
 import { AppSettingsSchema } from '@local/features/settings/settings.schema';
 import type { AppStorage } from '@local/features/storage/storage.collections';
 import { useStorage } from '@local/features/storage/storage.provider';
@@ -86,6 +87,7 @@ function buildLocalData(storage: AppStorage): SyncData | null {
     packs: z.array(InstalledPackSchema).parse(storage.packs.toArray),
     packTestSets: z.array(InstalledTestSetSchema).parse(storage.packTestSets.toArray),
     packAttempts: z.array(PackAttemptSchema).parse(storage.packAttempts.toArray),
+    practiceSessions: z.array(PracticeSessionSchema).parse(storage.practiceSessions.toArray),
   };
 }
 
@@ -166,6 +168,7 @@ export function ProviderSync({ children }: PropsWithChildren) {
       await replaceRows(storage.packs, data.packs);
       await replacePackTestSets(storage.packTestSets, data.packTestSets);
       await replaceRows(storage.packAttempts, data.packAttempts);
+      await replaceRows(storage.practiceSessions, data.practiceSessions);
 
       setPrimary(data.appearance.primary);
       setTheme(data.appearance.theme);
@@ -403,6 +406,7 @@ export function ProviderSync({ children }: PropsWithChildren) {
       storage.packs.subscribeChanges(handleChanges('packs')),
       storage.packTestSets.subscribeChanges(handleChanges('packTestSets')),
       storage.packAttempts.subscribeChanges(handleChanges('packAttempts')),
+      storage.practiceSessions.subscribeChanges(handleChanges('practiceSessions')),
     ];
 
     return () => {

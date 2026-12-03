@@ -534,6 +534,7 @@ export function SyncSettings() {
                           {t('history.counts', {
                             attempts: preview.data.packAttempts.length,
                             packs: preview.data.packs.length,
+                            practice: preview.data.practiceSessions.length,
                             sets: preview.data.packTestSets.length,
                           })}
                         </p>

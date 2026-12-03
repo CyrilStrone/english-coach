@@ -1,4 +1,5 @@
 import { InstalledPackSchema, InstalledTestSetSchema, PackAttemptSchema } from '@local/features/packs/packs.schema';
+import { PracticeSessionSchema } from '@local/features/practice/practice.schema';
 import type { AppSettings } from '@local/features/settings/settings.schema';
 
 import {
@@ -54,10 +55,22 @@ function createPackAttemptsCollection(db: IndexedDBInstance) {
   );
 }
 
+function createPracticeSessionsCollection(db: IndexedDBInstance) {
+  return createCollection(
+    indexedDBCollectionOptions({
+      db,
+      name: 'practice-sessions',
+      schema: PracticeSessionSchema,
+      getKey: (item) => item.id,
+    }),
+  );
+}
+
 export type SettingsCollection = ReturnType<typeof createSettingsCollection>;
 export type PacksCollection = ReturnType<typeof createPacksCollection>;
 export type PackTestSetsCollection = ReturnType<typeof createPackTestSetsCollection>;
 export type PackAttemptsCollection = ReturnType<typeof createPackAttemptsCollection>;
+export type PracticeSessionsCollection = ReturnType<typeof createPracticeSessionsCollection>;
 
 export interface AppStorage {
   db: IndexedDBInstance;
@@ -65,6 +78,7 @@ export interface AppStorage {
   packs: PacksCollection;
   packTestSets: PackTestSetsCollection;
   packAttempts: PackAttemptsCollection;
+  practiceSessions: PracticeSessionsCollection;
 }
 
 let storagePromise: Promise<AppStorage> | null = null;
@@ -93,16 +107,23 @@ function readLegacySettings() {
 async function initStorage(): Promise<AppStorage> {
   const db = await createIndexedDB({
     name: 'openstudia',
-    version: 1,
-    stores: ['packs', 'pack-test-sets', 'pack-attempts'],
+    version: 2,
+    stores: ['packs', 'pack-test-sets', 'pack-attempts', 'practice-sessions'],
   });
 
   const settings = createSettingsCollection();
   const packs = createPacksCollection(db);
   const packTestSets = createPackTestSetsCollection(db);
   const packAttempts = createPackAttemptsCollection(db);
+  const practiceSessions = createPracticeSessionsCollection(db);
 
-  await Promise.all([settings.preload(), packs.preload(), packTestSets.preload(), packAttempts.preload()]);
+  await Promise.all([
+    settings.preload(),
+    packs.preload(),
+    packTestSets.preload(),
+    packAttempts.preload(),
+    practiceSessions.preload(),
+  ]);
 
   const legacyAttempts = packAttempts.toArray.filter((row) => !PackAttemptSchema.safeParse(row).success);
   if (legacyAttempts.length > 0) {
@@ -115,7 +136,7 @@ async function initStorage(): Promise<AppStorage> {
 
   window.localStorage.removeItem('english-coach:settings:v1');
 
-  return { db, packAttempts, packs, packTestSets, settings };
+  return { db, packAttempts, packs, packTestSets, practiceSessions, settings };
 }
 
 export function getAppStorage(): Promise<AppStorage> {

@@ -9,8 +9,9 @@ import { useRunActivity } from '@local/contexts/context-run-activity';
 import { type AiErrorCode, AiServiceError, asAiErrorCode } from '@local/features/ai/ai.errors';
 import { evaluateOpenTask } from '@local/features/packs/pack-ai';
 import { taskScore } from '@local/features/packs/packs.grading';
-import type { TaskAnswer, TestTask } from '@local/features/packs/packs.schema';
+import type { PackAttempt, TaskAnswer, TestTask } from '@local/features/packs/packs.schema';
 import { packTheory } from '@local/features/packs/packs.selectors';
+import { ReviewRatingPanel } from '@local/features/packs/review-rating';
 import { TaskSentence, TaskView } from '@local/features/packs/task-views';
 import type { AnswerValue } from '@local/features/packs/task-views/types';
 import { isApiKeyRequired, toProviderConfig } from '@local/features/settings/settings.utils';
@@ -86,6 +87,7 @@ export function PagePackTest() {
   const [gradingError, setGradingError] = useState<AiErrorCode | null>(null);
   const [step, setStep] = useState(0);
   const [checked, setChecked] = useState(false);
+  const [completedAttempt, setCompletedAttempt] = useState<PackAttempt | null>(null);
   const [runInset, setRunInset] = useState(0);
   const startedAt = useRef(new Date().toISOString());
   const resultRef = useRef<HTMLDivElement | null>(null);
@@ -248,23 +250,24 @@ export function PagePackTest() {
               : ''),
       }));
 
-      await packAttempts
-        .insert({
-          answers: taskAnswers,
-          completedAt: new Date().toISOString(),
-          correct,
-          evaluations: nextEvaluations,
-          id: crypto.randomUUID(),
-          mode: testSet.data.mode,
-          packId: pack.id,
-          score,
-          entryId: testSet.entryId,
-          startedAt: startedAt.current,
-          testSetKey: testSet.key,
-          testSetTitle: testSet.data.title,
-          total: nextDetails.length,
-        })
-        .when('settled');
+      const completed: PackAttempt = {
+        answers: taskAnswers,
+        completedAt: new Date().toISOString(),
+        correct,
+        evaluations: nextEvaluations,
+        id: crypto.randomUUID(),
+        mode: testSet.data.mode,
+        packId: pack.id,
+        score,
+        entryId: testSet.entryId,
+        startedAt: startedAt.current,
+        testSetKey: testSet.key,
+        testSetTitle: testSet.data.title,
+        total: nextDetails.length,
+      };
+
+      await packAttempts.insert(completed).when('settled');
+      setCompletedAttempt(completed);
 
       setSubmitted(true);
     } catch (reason) {
@@ -282,6 +285,7 @@ export function PagePackTest() {
     setEvaluations([]);
     setGradingError(null);
     setSubmitted(false);
+    setCompletedAttempt(null);
     setStep(0);
     setChecked(false);
     startedAt.current = new Date().toISOString();
@@ -319,6 +323,7 @@ export function PagePackTest() {
         actions={
           <div className='flex flex-wrap items-center gap-2'>
             <Badge variant='secondary'>{t(`mode.${testSet.data.mode}`)}</Badge>
+            {testSet.data.level && <Badge variant='outline'>{testSet.data.level}</Badge>}
             {testSet.data.sectionTitle && <Badge variant='outline'>{testSet.data.sectionTitle}</Badge>}
             <Badge variant='outline'>{t('tasksCount', { count: testSet.data.tasks.length })}</Badge>
             {testSet.data.mode === 'theory-review' && (
@@ -426,28 +431,36 @@ export function PagePackTest() {
 
         {submitted && result ? (
           <Card className='scroll-mt-24 scroll-mb-28 border-primary/30 bg-accent/20' ref={resultRef}>
-            <CardContent className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
-              <div>
-                <p className='text-lg font-semibold'>{t('score', { value: result.score })}</p>
-                <p className='text-sm text-muted-foreground'>
-                  {t('resultLine', { correct: result.correct, total: result.total })}
-                </p>
+            <CardContent className='space-y-3'>
+              <div className='flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
+                <div>
+                  <p className='text-lg font-semibold'>{t('score', { value: result.score })}</p>
+                  <p className='text-sm text-muted-foreground'>
+                    {t('resultLine', { correct: result.correct, total: result.total })}
+                  </p>
+                </div>
+                <div className='flex flex-wrap gap-2'>
+                  <Button onClick={again} variant='outline'>
+                    <RotateCcw />
+                    {t('again')}
+                  </Button>
+                  <Button asChild>
+                    <Link
+                      params={{ entryId: testSet.entryId }}
+                      search={{ type: testSet.data.mode }}
+                      to='/catalog/$entryId'
+                    >
+                      {t('toPack')}
+                    </Link>
+                  </Button>
+                </div>
               </div>
-              <div className='flex flex-wrap gap-2'>
-                <Button onClick={again} variant='outline'>
-                  <RotateCcw />
-                  {t('again')}
-                </Button>
-                <Button asChild>
-                  <Link
-                    params={{ entryId: testSet.entryId }}
-                    search={{ type: testSet.data.mode }}
-                    to='/catalog/$entryId'
-                  >
-                    {t('toPack')}
-                  </Link>
-                </Button>
-              </div>
+              {completedAttempt && (
+                <ReviewRatingPanel
+                  attempt={completedAttempt}
+                  onUpdated={(review) => setCompletedAttempt((current) => (current ? { ...current, review } : current))}
+                />
+              )}
             </CardContent>
           </Card>
         ) : (

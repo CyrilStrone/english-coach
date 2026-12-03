@@ -5,6 +5,7 @@ import { Button } from '@local/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@local/components/ui/card';
 import { Input } from '@local/components/ui/input';
 import { Progress } from '@local/components/ui/progress';
+import { isReviewDue, latestReviewForEntry } from '@local/features/packs/packs.review';
 import type { TestMode } from '@local/features/packs/packs.schema';
 import { groupTitle, selectCurrentAttempts } from '@local/features/packs/packs.selectors';
 import { useStorage } from '@local/features/storage/storage.provider';
@@ -13,7 +14,7 @@ import { cn, formatDate } from '@local/lib/utils';
 
 import { useLiveQuery } from '@tanstack/react-db';
 import { Link } from '@tanstack/react-router';
-import { Activity, BookOpen, Brain, ChartNoAxesColumn, Gauge, Layers, Search, Trophy } from 'lucide-react';
+import { Activity, BookOpen, Brain, CalendarClock, ChartNoAxesColumn, Gauge, Layers, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -90,16 +91,16 @@ export function PageProgress() {
         .map((entry) => {
           const entryAttempts = attempts.filter((attempt) => attempt.entryId === entry.id);
           const entrySets = testSetRowsList.filter((set) => set.packId === activePack?.id && set.entryId === entry.id);
-          const recent = entryAttempts.slice(0, 3);
-          const mastery = recent.length
-            ? Math.round(recent.reduce((sum, attempt) => sum + attempt.score, 0) / recent.length)
-            : null;
+          const mastery = entryAttempts[0]?.score ?? null;
+          const review = latestReviewForEntry(entryAttempts, entry.id);
 
           return {
+            due: isReviewDue(review),
             entry,
             entryAttempts,
             entrySets,
             mastery,
+            nextReviewAt: review?.dueAt ?? null,
             trend: entryAttempts
               .slice(0, 8)
               .reverse()
@@ -107,6 +108,8 @@ export function PageProgress() {
           };
         })
         .sort((a, b) => {
+          if (a.due !== b.due) return a.due ? -1 : 1;
+
           const aMastery = a.mastery ?? Number.POSITIVE_INFINITY;
           const bMastery = b.mastery ?? Number.POSITIVE_INFINITY;
           if (aMastery !== bMastery) return aMastery - bMastery;
@@ -130,9 +133,9 @@ export function PageProgress() {
   }, [allEntries, query]);
 
   const studied = allEntries.filter((item) => item.mastery !== null);
+  const dueTopics = allEntries.filter((item) => item.due);
   const average =
     attempts.length > 0 ? Math.round(attempts.reduce((sum, item) => sum + item.score, 0) / attempts.length) : null;
-  const best = attempts.length > 0 ? Math.max(...attempts.map((item) => item.score)) : null;
   const mastery =
     studied.length > 0
       ? Math.round(studied.reduce((sum, item) => sum + (item.mastery ?? 0), 0) / studied.length)
@@ -179,10 +182,11 @@ export function PageProgress() {
             value: average === null ? '—' : `${average}%`,
           },
           {
-            hint: t('bestHint'),
-            icon: Trophy,
-            label: t('best'),
-            value: best === null ? '—' : `${best}%`,
+            hint: t('dueHint'),
+            icon: CalendarClock,
+            label: t('due'),
+            tone: dueTopics.length > 0 ? 'warning' : 'default',
+            value: `${dueTopics.length}`,
           },
           {
             hint: t('attemptsHint'),
@@ -206,6 +210,36 @@ export function PageProgress() {
             <CardDescription>{t('topicsHint')}</CardDescription>
           </CardHeader>
           <CardContent className='space-y-3'>
+            {dueTopics.length > 0 && (
+              <div className='rounded-xl border border-warning/40 bg-warning/5 p-3'>
+                <div className='flex items-center gap-2 text-sm font-medium text-warning'>
+                  <CalendarClock className='size-4' />
+                  {t('dueCount', { count: dueTopics.length })}
+                </div>
+                <div className='mt-2 space-y-2'>
+                  {dueTopics.slice(0, 3).map(({ entry, nextReviewAt: dueAt }) => (
+                    <div className='flex items-center justify-between gap-3' key={entry.id}>
+                      <div className='min-w-0'>
+                        <p className='truncate text-sm'>{entry.title}</p>
+                        {dueAt && (
+                          <p className='text-xs text-muted-foreground'>
+                            {t('reviewDate', {
+                              date: formatDate(dueAt, i18n.language, { dateStyle: 'medium' }),
+                            })}
+                          </p>
+                        )}
+                      </div>
+                      <Button asChild size='sm' variant='outline'>
+                        <Link params={{ entryId: entry.id }} search={{ type: 'cards' }} to='/catalog/$entryId'>
+                          {t('dueAction')}
+                        </Link>
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div className='relative'>
               <Search className='pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground' />
               <Input
@@ -228,7 +262,7 @@ export function PageProgress() {
               <>
                 {entries
                   .slice(0, visibleLimit)
-                  .map(({ entry, entryAttempts, entrySets, mastery: entryMastery, trend }) => {
+                  .map(({ due, entry, entryAttempts, entrySets, mastery: entryMastery, nextReviewAt, trend }) => {
                     const active = selectedEntryId === entry.id;
                     const last = entryAttempts[0];
                     const status = masteryStatus(entryMastery);
@@ -252,7 +286,9 @@ export function PageProgress() {
                               <div className='flex flex-wrap items-center gap-2'>
                                 <p className='truncate font-medium'>{entry.title}</p>
                                 <Badge variant='outline'>{groupTitles.get(entry.group) ?? entry.group}</Badge>
-                                <Badge variant={STATUS_VARIANT[status]}>{t(status)}</Badge>
+                                <Badge variant={due ? 'warning' : STATUS_VARIANT[status]}>
+                                  {due ? t('due') : t(status)}
+                                </Badge>
                               </div>
                               <p className='mt-1.5 text-xs text-muted-foreground'>
                                 {t('last')}:{' '}
@@ -263,6 +299,14 @@ export function PageProgress() {
                                 {t('attemptsCount', { count: entryAttempts.length })}
                                 {' · '}
                                 {t('setsCount', { count: entrySets.length })}
+                                {nextReviewAt ? (
+                                  <>
+                                    {' · '}
+                                    {t('reviewDate', {
+                                      date: formatDate(nextReviewAt, i18n.language, { dateStyle: 'medium' }),
+                                    })}
+                                  </>
+                                ) : null}
                               </p>
                             </div>
                             <div className='flex shrink-0 flex-col items-end gap-1.5'>

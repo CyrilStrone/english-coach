@@ -23,6 +23,7 @@ export function hashSyncData(data: SyncData) {
     packs: byId(data.packs),
     packTestSets: [...data.packTestSets].sort((a, b) => a.key.localeCompare(b.key)),
     packAttempts: byId(data.packAttempts),
+    practiceSessions: byId(data.practiceSessions),
   };
 
   let hash = 5381;
@@ -34,7 +35,12 @@ export function hashSyncData(data: SyncData) {
 }
 
 export function isSyncDataEmpty(data: SyncData) {
-  return data.packs.length === 0 && data.packTestSets.length === 0 && data.packAttempts.length === 0;
+  return (
+    data.packs.length === 0 &&
+    data.packTestSets.length === 0 &&
+    data.packAttempts.length === 0 &&
+    data.practiceSessions.length === 0
+  );
 }
 
 export type SyncAction = 'none' | 'push' | 'pull' | 'conflict';

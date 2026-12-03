@@ -1,11 +1,12 @@
 import { PRIMARY_COLORS } from '@local/features/appearance/appearance.presets';
 import { DEFAULT_APPEARANCE } from '@local/features/appearance/appearance.storage';
 import { InstalledPackSchema, InstalledTestSetSchema, PackAttemptSchema } from '@local/features/packs/packs.schema';
+import { PracticeSessionSchema } from '@local/features/practice/practice.schema';
 import { AppSettingsSchema } from '@local/features/settings/settings.schema';
 
 import { z } from 'zod';
 
-export const SYNC_SCHEMA_VERSION = 3;
+export const SYNC_SCHEMA_VERSION = 4;
 
 export const SyncAppearanceSchema = z.object({
   primary: z.enum(PRIMARY_COLORS).default(DEFAULT_APPEARANCE.primary),
@@ -18,6 +19,7 @@ export const SyncDataSchema = z.object({
   packs: z.array(InstalledPackSchema).default([]),
   packTestSets: z.array(InstalledTestSetSchema).default([]),
   packAttempts: z.array(PackAttemptSchema).default([]),
+  practiceSessions: z.array(PracticeSessionSchema).default([]),
 });
 
 export const SyncFileSchema = z.object({
@@ -28,10 +30,16 @@ export const SyncFileSchema = z.object({
 });
 
 /**
- * Version 2 snapshots only lacked the appearance block, which SyncDataSchema
- * fills with defaults. Older versions changed the whole data model and are not
- * readable here.
+ * Version 4 added generated practice sessions; older files still read with an
+ * empty practice list. Version 2 only lacked the appearance block.
  */
+const SyncFileV3Schema = z.object({
+  schemaVersion: z.literal(3),
+  deviceId: z.string().min(1),
+  generatedAt: z.string(),
+  data: SyncDataSchema,
+});
+
 const SyncFileV2Schema = z.object({
   schemaVersion: z.literal(2),
   deviceId: z.string().min(1),
@@ -40,7 +48,7 @@ const SyncFileV2Schema = z.object({
 });
 
 export const ReadableSyncFileSchema = z
-  .union([SyncFileSchema, SyncFileV2Schema])
+  .union([SyncFileSchema, SyncFileV3Schema, SyncFileV2Schema])
   .transform((file): SyncFile => ({ ...file, schemaVersion: SYNC_SCHEMA_VERSION }));
 
 export const SyncConfigSchema = z.object({

@@ -12,6 +12,7 @@ function emptyData(now = '2026-01-01T00:00:00.000Z'): SyncData {
     packs: [],
     packTestSets: [],
     packAttempts: [],
+    practiceSessions: [],
   };
 }
 
@@ -36,6 +37,32 @@ describe('sync utils', () => {
 
     expect(hashSyncData(emptyData())).not.toBe(hashSyncData(custom));
     expect(isSyncDataEmpty(custom)).toBe(true);
+  });
+
+  it('counts practice sessions as progress', () => {
+    const now = '2026-01-01T00:00:00.000Z';
+    const withPractice: SyncData = {
+      ...emptyData(),
+      practiceSessions: [
+        {
+          answer: '',
+          createdAt: now,
+          entryIds: [],
+          id: 'practice',
+          kind: 'essay',
+          level: 'A1',
+          minWords: 100,
+          packId: 'pack',
+          prompt: 'Write an essay.',
+          rubric: 'Clear structure.',
+          title: 'Essay',
+          updatedAt: now,
+        },
+      ],
+    };
+
+    expect(isSyncDataEmpty(withPractice)).toBe(false);
+    expect(hashSyncData(withPractice)).not.toBe(hashSyncData(emptyData()));
   });
 
   it('hashes the data stably', () => {

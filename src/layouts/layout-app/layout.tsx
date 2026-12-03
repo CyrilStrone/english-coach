@@ -8,7 +8,7 @@ import { useSubject } from '@local/features/subjects/subject.provider';
 import { cn } from '@local/lib/utils';
 
 import { Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
-import { ArrowLeftRight, BookOpen, Boxes, ChartNoAxesColumn, LibraryBig, Settings, WifiOff } from 'lucide-react';
+import { ArrowLeftRight, Boxes, ChartNoAxesColumn, LibraryBig, PenLine, Settings, WifiOff } from 'lucide-react';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -16,7 +16,7 @@ import { toast } from 'sonner';
 const SUBJECT_NAV = [
   { to: '/progress', key: 'progress', icon: ChartNoAxesColumn },
   { to: '/catalog', key: 'catalog', icon: Boxes },
-  { to: '/theory', key: 'theory', icon: BookOpen },
+  { to: '/practice', key: 'practice', icon: PenLine },
   { to: '/settings', key: 'settings', icon: Settings },
 ] as const;
 
@@ -33,9 +33,11 @@ export function LayoutApp() {
   const { activePack, clearSubject, ready } = useSubject();
   const navigate = useNavigate();
   const subjectActive = Boolean(activePack);
-  const navItems = subjectActive ? SUBJECT_NAV : EMPTY_NAV;
+  const practiceEnabled = Boolean(activePack?.config.practice?.kinds.length);
+  const subjectNav = practiceEnabled ? SUBJECT_NAV : SUBJECT_NAV.filter((item) => item.key !== 'practice');
+  const navItems = subjectActive ? subjectNav : EMPTY_NAV;
   const mobileItems = subjectActive
-    ? [...SUBJECT_NAV, { to: '/subjects', key: 'changeSubject', icon: ArrowLeftRight } as const]
+    ? [...subjectNav, { to: '/subjects', key: 'changeSubject', icon: ArrowLeftRight } as const]
     : EMPTY_NAV;
 
   useEffect(() => {

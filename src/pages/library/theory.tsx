@@ -59,7 +59,7 @@ export function PageTheoryEntry() {
         </CardHeader>
         <CardContent>
           <Button asChild>
-            <Link to='/theory'>{tCommon('back')}</Link>
+            <Link to='/catalog'>{tCommon('back')}</Link>
           </Button>
         </CardContent>
       </Card>
@@ -88,9 +88,9 @@ export function PageTheoryEntry() {
   return (
     <div className='space-y-6'>
       <Button asChild className='-ml-2' size='sm' variant='ghost'>
-        <Link to='/theory'>
+        <Link to='/catalog'>
           <ArrowLeft />
-          {t('back')}
+          {tCommon('back')}
         </Link>
       </Button>
 

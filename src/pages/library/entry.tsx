@@ -132,10 +132,8 @@ export function PageEntry() {
   const modeSets = testSets.filter((set) => set.data.mode === mode).reverse();
   const ModeIcon = MODE_ICONS[mode];
   const modeAttempts = attempts.filter((attempt) => modeSets.some((set) => set.key === attempt.testSetKey));
-  const bestScore = modeAttempts.length > 0 ? Math.max(...modeAttempts.map((attempt) => attempt.score)) : null;
-  const recent = modeAttempts.slice(0, 3);
-  const mastery =
-    recent.length > 0 ? Math.round(recent.reduce((sum, attempt) => sum + attempt.score, 0) / recent.length) : null;
+  const topicMastery = attempts[0]?.score ?? null;
+  const lastModeScore = modeAttempts[0]?.score ?? null;
   const allowedTypes = activePack.config.generation.taskTypes;
   const selectableTypes =
     mode === 'cards' ? CARD_TASK_TYPES.filter((type) => allowedTypes.includes(type)) : allowedTypes;
@@ -599,6 +597,7 @@ export function PageEntry() {
                           </p>
                           <p className='mt-1 text-xs text-muted-foreground'>
                             {t('tasksCount', { count: set.data.tasks.length })}
+                            {set.data.level ? ` · ${set.data.level}` : ''}
                             {last && (
                               <>
                                 {' · '}
@@ -702,14 +701,14 @@ export function PageEntry() {
               <div className='flex flex-wrap items-center gap-2 text-sm'>
                 <Badge variant='outline'>{selectedLevel}</Badge>
                 <Badge variant='secondary'>{t(`modes.${mode}`)}</Badge>
-                {mastery !== null && (
-                  <span className='text-xs text-muted-foreground' title={t('modeMasteryHint')}>
-                    {t('modeMasteryValue', { value: mastery })}
+                {topicMastery !== null && (
+                  <span className='text-xs text-muted-foreground' title={t('topicMasteryHint')}>
+                    {t('topicMasteryValue', { value: topicMastery })}
                   </span>
                 )}
-                {bestScore !== null && (
+                {lastModeScore !== null && (
                   <span className='text-xs text-muted-foreground'>
-                    {t('best')}: <strong className='text-foreground'>{bestScore}%</strong>
+                    {t('lastMode')}: <strong className='text-foreground'>{lastModeScore}%</strong>
                   </span>
                 )}
               </div>

@@ -154,6 +154,10 @@ const PackCatalogEntryV1Schema = z.object({
   theory: z.record(z.string(), z.string()).default({}),
 });
 
+export const PackPracticeSchema = z.object({
+  kinds: z.array(z.enum(['essay', 'translation'])).default([]),
+});
+
 export const PackConfigSchemaV2 = z
   .object({
     schemaVersion: z.literal(2),
@@ -176,6 +180,7 @@ export const PackConfigSchemaV2 = z
       instructions: '',
       taskTypes: [...BASE_TASK_TYPES],
     }),
+    practice: PackPracticeSchema.default({ kinds: [] }),
     modeSettings: PackModeSettingsSchema.optional(),
   })
   .superRefine((pack, context) => {
@@ -434,6 +439,8 @@ export const TestSetSchema = z.object({
   id: z.string().min(1),
   version: z.string().min(1),
   mode: TestModeSchema.default('test'),
+  /** Level requested for a generated set, so the UI can show what the tasks were calibrated for. */
+  level: z.string().min(1).optional(),
   title: LocalizedTextSchema,
   description: LocalizedTextSchema.optional(),
   sectionId: z.string().min(1).optional(),
@@ -462,6 +469,23 @@ export const InstalledTestSetSchema = z.object({
   data: TestSetSchema,
 });
 
+export const ReviewRatingSchema = z.enum(['again', 'hard', 'good', 'easy']);
+
+/**
+ * A spaced-repetition review stored on the attempt that produced it. Only
+ * counted reviews move the schedule; same-day extra practice keeps the rating
+ * for history but leaves the interval alone.
+ */
+export const PackReviewSchema = z.object({
+  rating: ReviewRatingSchema,
+  ease: z.number().min(1.3).max(5),
+  intervalDays: z.number().int().min(1),
+  reps: z.number().int().min(0),
+  dueAt: z.string(),
+  reviewedAt: z.string(),
+  counted: z.boolean().default(true),
+});
+
 export const PackAttemptSchema = z.object({
   id: z.string().min(1),
   packId: z.string().min(1),
@@ -474,6 +498,7 @@ export const PackAttemptSchema = z.object({
   total: z.number().int().min(1),
   answers: z.array(TaskAnswerSchema),
   evaluations: z.array(TaskEvaluationSchema).default([]),
+  review: PackReviewSchema.optional(),
   startedAt: z.string(),
   completedAt: z.string(),
 });
@@ -489,6 +514,7 @@ export type Manifest = z.infer<typeof ManifestSchema>;
 export type InstalledPack = z.infer<typeof InstalledPackSchema>;
 export type ModeSettings = z.infer<typeof ModeSettingsSchema>;
 export type PackModeSettings = z.infer<typeof PackModeSettingsSchema>;
+export type PackPractice = z.infer<typeof PackPracticeSchema>;
 export type TestTaskType = z.infer<typeof TestTaskTypeSchema>;
 export type TestTask = z.infer<typeof TestTaskSchema>;
 export type TestSet = z.infer<typeof TestSetSchema>;
@@ -496,4 +522,6 @@ export type TaskAnswer = z.infer<typeof TaskAnswerSchema>;
 export type TaskEvaluation = z.infer<typeof TaskEvaluationSchema>;
 export type InstalledTestSet = z.infer<typeof InstalledTestSetSchema>;
 export type PackAttempt = z.infer<typeof PackAttemptSchema>;
+export type ReviewRating = z.infer<typeof ReviewRatingSchema>;
+export type PackReview = z.infer<typeof PackReviewSchema>;
 export type PackSection = PackCatalogEntry;

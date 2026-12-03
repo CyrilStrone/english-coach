@@ -55,14 +55,28 @@ export const PageRouteTheoryEntry = createRoute({
 
 export const PageRouteTheoryList = createRoute({
   getParentRoute: () => LayoutRouteRoot,
-  component: lazyRouteComponent(() => import('@local/pages/library'), 'PageTheoryList'),
   path: '/theory',
+  beforeLoad: () => {
+    throw redirect({ to: '/catalog' });
+  },
 });
 
 export const PageRoutePackTest = createRoute({
   getParentRoute: () => LayoutRouteRoot,
   component: lazyRouteComponent(() => import('@local/pages/library'), 'PagePackTest'),
   path: '/catalog/$entryId/tests/$testSetId',
+});
+
+export const PageRoutePractice = createRoute({
+  getParentRoute: () => LayoutRouteRoot,
+  component: lazyRouteComponent(() => import('@local/pages/practice'), 'PagePractice'),
+  path: '/practice',
+});
+
+export const PageRoutePracticeSession = createRoute({
+  getParentRoute: () => LayoutRouteRoot,
+  component: lazyRouteComponent(() => import('@local/pages/practice'), 'PagePracticeSession'),
+  path: '/practice/$sessionId',
 });
 
 export const PageRouteProgress = createRoute({
@@ -102,22 +116,6 @@ const LegacyTestsRoute = createRoute({
 const LegacyTestRoute = createRoute({
   getParentRoute: () => LayoutRouteRoot,
   path: '/tests/$testId',
-  beforeLoad: () => {
-    throw redirect({ to: '/subjects' });
-  },
-});
-
-const LegacyPracticeRoute = createRoute({
-  getParentRoute: () => LayoutRouteRoot,
-  path: '/practice',
-  beforeLoad: () => {
-    throw redirect({ to: '/subjects' });
-  },
-});
-
-const LegacyPracticeTestRoute = createRoute({
-  getParentRoute: () => LayoutRouteRoot,
-  path: '/practice/$testId',
   beforeLoad: () => {
     throw redirect({ to: '/subjects' });
   },
@@ -172,13 +170,13 @@ const routeTree = LayoutRouteRoot.addChildren({
   PageRouteTheoryList,
   PageRouteTheoryEntry,
   PageRoutePackTest,
+  PageRoutePractice,
+  PageRoutePracticeSession,
   PageRouteProgress,
   PageRouteSettings,
   PageRouteTaskTypes,
   LegacyTestsRoute,
   LegacyTestRoute,
-  LegacyPracticeRoute,
-  LegacyPracticeTestRoute,
   LegacyCardsRoute,
   LegacyAttemptRoute,
   LegacyCardSessionRoute,
